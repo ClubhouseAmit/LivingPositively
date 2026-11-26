@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DefaultMaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
@@ -172,6 +173,44 @@ void main() {
     tester.semantics.tap(find.semantics.byLabel('Tools'));
     expect(tapped, 2);
     handle.dispose();
+  });
+
+  testWidgets('with the app localizations, a tab says its position', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      Localizations(
+        locale: const Locale('en'),
+        delegates: const [
+          DefaultWidgetsLocalizations.delegate,
+          DefaultMaterialLocalizations.delegate,
+        ],
+        child: _host(selected: 1),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('My Plan')),
+      matchesSemantics(
+        label: 'My Plan',
+        hint: 'Tab 2 of 3',
+        isButton: true,
+        hasSelectedState: true,
+        isSelected: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('labels stop growing at 1.3x the system text size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(_host());
+    final BuildContext label = tester.element(find.text('Home'));
+    expect(MediaQuery.textScalerOf(label).scale(10), 13);
   });
 
   testWidgets('fails loudly with no AppColorScope above', (tester) async {
