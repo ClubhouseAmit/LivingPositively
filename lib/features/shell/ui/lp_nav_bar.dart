@@ -1,5 +1,7 @@
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' show ImageFilter, SemanticsRole;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart' hide Text;
 
 import 'package:mazilon/design_system/tokens/button_sizes.dart';
@@ -44,6 +46,10 @@ class LpNavBar extends StatelessWidget {
   static const iconPillHeight = 32.0;
   static const iconSize = 24.0;
 
+  /// Labels grow with the system text size up to this, then ellipsize:
+  /// Material's NavigationBar cap. A screen reader still reads the full label.
+  static const maxLabelTextScale = 1.3;
+
   /// Figma's background blur radius is 6.5; a Gaussian sigma is about half.
   static const blurSigma = 3.25;
 
@@ -68,11 +74,16 @@ class LpNavBar extends StatelessWidget {
               horizontal: AppSpacing.sm,
               vertical: AppSpacing.xs,
             ),
-            child: Row(
-              children: [
-                for (int i = 0; i < tabs.length; i++)
-                  Expanded(child: _tab(colors, i)),
-              ],
+            child: Semantics(
+              role: SemanticsRole.tabBar,
+              container: true,
+              explicitChildNodes: true,
+              child: Row(
+                children: [
+                  for (int i = 0; i < tabs.length; i++)
+                    Expanded(child: _tab(context, colors, i)),
+                ],
+              ),
             ),
           ),
         ),
@@ -80,13 +91,15 @@ class LpNavBar extends StatelessWidget {
     );
   }
 
-  Widget _tab(AppColorTokens colors, int index) {
+  Widget _tab(BuildContext context, AppColorTokens colors, int index) {
     final LpNavTab tab = tabs[index];
     final bool selected = index == selectedIndex;
     return Semantics(
+      role: SemanticsRole.tab,
       button: true,
       selected: selected,
       label: tab.label,
+      hint: _position(context, index),
       onTap: () => onSelected(index),
       excludeSemantics: true,
       child: GestureDetector(
@@ -103,15 +116,18 @@ class LpNavBar extends StatelessWidget {
               children: [
                 _iconPill(colors, tab, selected),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  tab.label,
-                  style: AppTextStyle.figmaLabelSmall,
-                  color: selected
-                      ? colors.contentPrimary
-                      : colors.contentSecondary,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: maxLabelTextScale,
+                  child: Text(
+                    tab.label,
+                    style: AppTextStyle.figmaLabelSmall,
+                    color: selected
+                        ? colors.contentPrimary
+                        : colors.contentSecondary,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -119,6 +135,17 @@ class LpNavBar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// "Tab 2 of 5", in the app's language, as Material's NavigationBar says
+  /// it. The web reads the position from the tab role itself; with no
+  /// MaterialApp above (tests, previews) there is no string to use.
+  String? _position(BuildContext context, int index) {
+    if (kIsWeb) return null;
+    return Localizations.of<MaterialLocalizations>(
+      context,
+      MaterialLocalizations,
+    )?.tabLabel(tabIndex: index + 1, tabCount: tabs.length);
   }
 
   Widget _iconPill(AppColorTokens colors, LpNavTab tab, bool selected) {
