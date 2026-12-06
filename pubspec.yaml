@@ -84,7 +84,8 @@ dependencies:
   upgrader: ^13.7.0
   country_code_picker: ^3.4.1
   flutter_svg: ^2.3.2
-  phosphoricons_flutter: ^1.1.1
+  lp_phosphor:
+    path: packages/lp_phosphor
   google_sign_in: 7.2.0
   sign_in_with_apple: 8.2.0
 dev_dependencies:

@@ -616,28 +616,33 @@ callbacks are required.
 
 ### 3.10 Icons (LP-DS)
 
-- **Phosphor** (the Figma "icons" page) comes from `phosphoricons_flutter`,
-  named as in Figma: `ShieldStar` → `PhosphorIcons.shieldStar` (a const
-  `IconData`, regular weight). Other weights: `PhosphorIconsBold.shieldStar`,
-  `PhosphorIconsFill.…`; use regular unless Figma shows another. Pass it
-  straight into a widget's `IconData` slot (`LpButton.icon`, `ListRow`,
-  `LpTextField`, `LpAlert`). Release builds keep only the glyphs used.
-  (The original `phosphor_flutter` no longer compiles: it extends
-  `IconData`, which is now `final`.)
-- **Duotone** is not an `IconData`, so it does not fit those slots; it needs
-  the package's `PhosphorIcon` widget.
-- **RTL:** every Phosphor glyph mirrors in Hebrew and Arabic
-  (`matchTextDirection: true`). Right for arrows and carets; check any
-  asymmetric icon on a migrated screen.
-- **Custom icons** (Figma icons outside the Phosphor set) are SVGs in
+- **Phosphor** (the Figma "icons" page, Phosphor 2.1.1) comes from the local
+  package `packages/lp_phosphor`, named as in Figma: `ShieldStar` →
+  `PhosphorIcons.shieldStar` (Regular) or `PhosphorIconsFill.shieldStar`
+  (Fill), both const `IconData`. Use the weight Figma shows. Pass it straight
+  into a widget's `IconData` slot (`LpButton.icon`, `ListRow`, `LpTextField`,
+  `LpAlert`). Every Phosphor icon is already there: using a new one needs no
+  step.
+- **Only Regular and Fill** are bundled, the two weights LP-DS uses. Release
+  builds shrink a weight's font to the glyphs used, but only if at least one
+  glyph of that weight is used: an unused weight ships whole (~0.5 MB). To add
+  a weight, follow `packages/lp_phosphor/README.md`, in the same change as its
+  first use. (Why a local package: `phosphor_flutter` no longer compiles on
+  Flutter 3.47, and every Phosphor package on pub.dev bundles all six
+  weights.)
+- **RTL:** Phosphor glyphs do not mirror (`matchTextDirection` is off). LP-DS
+  Figma draws its Hebrew screens explicitly, so use the icon Figma shows there
+  (e.g. `caretLeft` on an RTL screen). Custom SVGs don't mirror either.
+- **Custom icons** (Figma icons outside Phosphor 2.1.1) are SVGs in
   `assets/icons/`, named after the Figma name in snake_case (no leading dot or
   folder): `.alert triangle` → `alert_triangle.svg`. Show them with
   `SvgPicture.asset(…, colorFilter: ColorFilter.mode(context.colors.<token>,
-  BlendMode.srcIn))`. Only the ones a screen or LP-DS component uses are
-  exported: `sos` (Fill weight, as the screens use it), `plus`,
+  BlendMode.srcIn))`, except `google.svg`, which keeps its brand colors (no
+  color filter). Only the ones a screen or LP-DS component uses are exported:
+  `sos`, `apple`, `google` (Fill, as the screens use them), `plus`,
   `greatfull` (`category/greatfull`), `chevron_right`, `info`,
-  `alert_triangle`, `close_circle_new`, `check_circle_empty`. Most of the
-  other ~50 custom icons on the Figma page are not used by any LP screen.
+  `alert_triangle`, `close_circle_new`, `check_circle_empty`. To add one,
+  export it from Figma as SVG (32 × 32 frame) into `assets/icons/`.
 - A screen migrated to LP-DS uses only Phosphor and `assets/icons/` icons,
   no Material `Icons.*`. Do not bulk-replace Material icons on screens not yet
   migrated (same reason as §1A for widgets). No `AppIcons` wrapper class.
