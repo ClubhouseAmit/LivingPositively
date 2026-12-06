@@ -77,6 +77,22 @@ String _identifier(String kebab) {
       parts.skip(1).map((p) => p[0].toUpperCase() + p.substring(1)).join();
 }
 
+/// Icons that point along the reading direction, so they flip in RTL — the
+/// same idea as Flutter's Material icons (arrow_forward, logout, …). Media
+/// controls (play, skip-forward) don't flip, as in Material.
+const _directionalNames = {
+  'sign-in',
+  'sign-out',
+  'key-return',
+  'text-indent',
+  'text-outdent',
+};
+
+bool _isDirectional(String kebab) =>
+    kebab.startsWith('arrow') ||
+    kebab.startsWith('caret') ||
+    _directionalNames.contains(kebab);
+
 String _dart(
   String cls,
   String family,
@@ -98,14 +114,15 @@ String _dart(
     ..writeln('/// icons page: Figma `ShieldStar` → `$cls.shieldStar`.')
     ..writeln('///')
     ..writeln(
-      '/// Glyphs do not mirror in right-to-left layouts: the LP-DS Figma file',
+      '/// Directional icons (arrows, carets, sign in/out, …) mirror in',
     )
     ..writeln(
-      '/// draws its Hebrew screens explicitly, so pick the icon Figma shows',
+      '/// right-to-left layouts: write them as in the left-to-right design',
     )
     ..writeln(
-      '/// (e.g. `caretLeft` on an RTL screen) rather than relying on a flip.',
+      '/// (`caretRight` for "next") and they point left in Hebrew and Arabic.',
     )
+    ..writeln('/// Every other glyph keeps its shape.')
     ..writeln('abstract final class $cls {')
     ..writeln("  static const _family = '$family';")
     ..writeln("  static const _package = 'lp_phosphor';")
@@ -114,11 +131,12 @@ String _dart(
   for (final MapEntry(key: kebab, value: code) in icons.entries) {
     final id = _identifier(kebab);
     if (!seen.add(id)) throw StateError('two icons map to `$id`');
+    final mirror = _isDirectional(kebab) ? ', matchTextDirection: true' : '';
     b
       ..writeln('  /// `$kebab`')
       ..writeln(
         '  static const IconData $id = IconData(0x${code.toRadixString(16)}, '
-        'fontFamily: _family, fontPackage: _package);',
+        'fontFamily: _family, fontPackage: _package$mirror);',
       );
   }
   b.writeln('}');

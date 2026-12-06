@@ -6,9 +6,10 @@ import 'package:flutter/widgets.dart';
 /// Phosphor 2.1.1, regular weight. Names match the LP-DS Figma
 /// icons page: Figma `ShieldStar` → `PhosphorIcons.shieldStar`.
 ///
-/// Glyphs do not mirror in right-to-left layouts: the LP-DS Figma file
-/// draws its Hebrew screens explicitly, so pick the icon Figma shows
-/// (e.g. `caretLeft` on an RTL screen) rather than relying on a flip.
+/// Directional icons (arrows, carets, sign in/out, …) mirror in
+/// right-to-left layouts: write them as in the left-to-right design
+/// (`caretRight` for "next") and they point left in Hebrew and Arabic.
+/// Every other glyph keeps its shape.
 abstract final class PhosphorIcons {
   static const _family = 'PhosphorRegular';
   static const _package = 'lp_phosphor';
@@ -298,6 +299,7 @@ abstract final class PhosphorIcons {
     0xe014,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-arc-right`
@@ -305,6 +307,7 @@ abstract final class PhosphorIcons {
     0xe016,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-double-up-left`
@@ -312,6 +315,7 @@ abstract final class PhosphorIcons {
     0xe03a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-double-up-right`
@@ -319,6 +323,7 @@ abstract final class PhosphorIcons {
     0xe03c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-down-left`
@@ -326,6 +331,7 @@ abstract final class PhosphorIcons {
     0xe018,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-down-right`
@@ -333,6 +339,7 @@ abstract final class PhosphorIcons {
     0xe01a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-left-down`
@@ -340,6 +347,7 @@ abstract final class PhosphorIcons {
     0xe01c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-left-up`
@@ -347,6 +355,7 @@ abstract final class PhosphorIcons {
     0xe01e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-right-down`
@@ -354,6 +363,7 @@ abstract final class PhosphorIcons {
     0xe020,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-right-up`
@@ -361,6 +371,7 @@ abstract final class PhosphorIcons {
     0xe022,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-up-left`
@@ -368,6 +379,7 @@ abstract final class PhosphorIcons {
     0xe024,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-bend-up-right`
@@ -375,6 +387,7 @@ abstract final class PhosphorIcons {
     0xe026,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-down`
@@ -382,6 +395,7 @@ abstract final class PhosphorIcons {
     0xe028,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-down-left`
@@ -389,6 +403,7 @@ abstract final class PhosphorIcons {
     0xe02a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-down-right`
@@ -396,6 +411,7 @@ abstract final class PhosphorIcons {
     0xe02c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-left`
@@ -403,6 +419,7 @@ abstract final class PhosphorIcons {
     0xe05a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-right`
@@ -410,6 +427,7 @@ abstract final class PhosphorIcons {
     0xe02e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-up`
@@ -417,6 +435,7 @@ abstract final class PhosphorIcons {
     0xe030,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-up-left`
@@ -424,6 +443,7 @@ abstract final class PhosphorIcons {
     0xe032,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-circle-up-right`
@@ -431,6 +451,7 @@ abstract final class PhosphorIcons {
     0xe034,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-clockwise`
@@ -438,6 +459,7 @@ abstract final class PhosphorIcons {
     0xe036,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-counter-clockwise`
@@ -445,6 +467,7 @@ abstract final class PhosphorIcons {
     0xe038,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-down`
@@ -452,6 +475,7 @@ abstract final class PhosphorIcons {
     0xe03e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-down-left`
@@ -459,6 +483,7 @@ abstract final class PhosphorIcons {
     0xe040,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-down-right`
@@ -466,6 +491,7 @@ abstract final class PhosphorIcons {
     0xe042,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-down-left`
@@ -473,6 +499,7 @@ abstract final class PhosphorIcons {
     0xe044,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-down-right`
@@ -480,6 +507,7 @@ abstract final class PhosphorIcons {
     0xe046,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-left`
@@ -487,6 +515,7 @@ abstract final class PhosphorIcons {
     0xe048,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-left-down`
@@ -494,6 +523,7 @@ abstract final class PhosphorIcons {
     0xe04a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-left-up`
@@ -501,6 +531,7 @@ abstract final class PhosphorIcons {
     0xe04c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-right`
@@ -508,6 +539,7 @@ abstract final class PhosphorIcons {
     0xe04e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-right-down`
@@ -515,6 +547,7 @@ abstract final class PhosphorIcons {
     0xe050,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-right-up`
@@ -522,6 +555,7 @@ abstract final class PhosphorIcons {
     0xe052,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-up-left`
@@ -529,6 +563,7 @@ abstract final class PhosphorIcons {
     0xe054,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-elbow-up-right`
@@ -536,6 +571,7 @@ abstract final class PhosphorIcons {
     0xe056,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-down`
@@ -543,6 +579,7 @@ abstract final class PhosphorIcons {
     0xe518,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-left`
@@ -550,6 +587,7 @@ abstract final class PhosphorIcons {
     0xe51a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-line-down`
@@ -557,6 +595,7 @@ abstract final class PhosphorIcons {
     0xe51c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-line-left`
@@ -564,6 +603,7 @@ abstract final class PhosphorIcons {
     0xe51e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-line-right`
@@ -571,6 +611,7 @@ abstract final class PhosphorIcons {
     0xe520,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-line-up`
@@ -578,6 +619,7 @@ abstract final class PhosphorIcons {
     0xe522,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-lines-down`
@@ -585,6 +627,7 @@ abstract final class PhosphorIcons {
     0xe524,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-lines-left`
@@ -592,6 +635,7 @@ abstract final class PhosphorIcons {
     0xe526,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-lines-right`
@@ -599,6 +643,7 @@ abstract final class PhosphorIcons {
     0xe528,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-lines-up`
@@ -606,6 +651,7 @@ abstract final class PhosphorIcons {
     0xe52a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-right`
@@ -613,6 +659,7 @@ abstract final class PhosphorIcons {
     0xe52c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-fat-up`
@@ -620,6 +667,7 @@ abstract final class PhosphorIcons {
     0xe52e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-left`
@@ -627,6 +675,7 @@ abstract final class PhosphorIcons {
     0xe058,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-down`
@@ -634,6 +683,7 @@ abstract final class PhosphorIcons {
     0xe05c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-down-left`
@@ -641,6 +691,7 @@ abstract final class PhosphorIcons {
     0xe05e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-down-right`
@@ -648,6 +699,7 @@ abstract final class PhosphorIcons {
     0xe060,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-left`
@@ -655,6 +707,7 @@ abstract final class PhosphorIcons {
     0xe062,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-right`
@@ -662,6 +715,7 @@ abstract final class PhosphorIcons {
     0xe064,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-up`
@@ -669,6 +723,7 @@ abstract final class PhosphorIcons {
     0xe066,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-up-left`
@@ -676,6 +731,7 @@ abstract final class PhosphorIcons {
     0xe068,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-line-up-right`
@@ -683,6 +739,7 @@ abstract final class PhosphorIcons {
     0xe06a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-right`
@@ -690,6 +747,7 @@ abstract final class PhosphorIcons {
     0xe06c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-down`
@@ -697,6 +755,7 @@ abstract final class PhosphorIcons {
     0xe06e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-down-left`
@@ -704,6 +763,7 @@ abstract final class PhosphorIcons {
     0xe070,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-down-right`
@@ -711,6 +771,7 @@ abstract final class PhosphorIcons {
     0xe072,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-in`
@@ -718,6 +779,7 @@ abstract final class PhosphorIcons {
     0xe5dc,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-left`
@@ -725,6 +787,7 @@ abstract final class PhosphorIcons {
     0xe074,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-out`
@@ -732,6 +795,7 @@ abstract final class PhosphorIcons {
     0xe5de,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-right`
@@ -739,6 +803,7 @@ abstract final class PhosphorIcons {
     0xe076,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-up`
@@ -746,6 +811,7 @@ abstract final class PhosphorIcons {
     0xe078,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-up-left`
@@ -753,6 +819,7 @@ abstract final class PhosphorIcons {
     0xe07a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-square-up-right`
@@ -760,6 +827,7 @@ abstract final class PhosphorIcons {
     0xe07c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-down-left`
@@ -767,6 +835,7 @@ abstract final class PhosphorIcons {
     0xe07e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-down-right`
@@ -774,6 +843,7 @@ abstract final class PhosphorIcons {
     0xe080,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-left-down`
@@ -781,6 +851,7 @@ abstract final class PhosphorIcons {
     0xe082,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-left-up`
@@ -788,6 +859,7 @@ abstract final class PhosphorIcons {
     0xe084,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-right-down`
@@ -795,6 +867,7 @@ abstract final class PhosphorIcons {
     0xe086,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-right-up`
@@ -802,6 +875,7 @@ abstract final class PhosphorIcons {
     0xe088,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-up-left`
@@ -809,6 +883,7 @@ abstract final class PhosphorIcons {
     0xe08a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-u-up-right`
@@ -816,6 +891,7 @@ abstract final class PhosphorIcons {
     0xe08c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-up`
@@ -823,6 +899,7 @@ abstract final class PhosphorIcons {
     0xe08e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-up-left`
@@ -830,6 +907,7 @@ abstract final class PhosphorIcons {
     0xe090,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrow-up-right`
@@ -837,6 +915,7 @@ abstract final class PhosphorIcons {
     0xe092,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-clockwise`
@@ -844,6 +923,7 @@ abstract final class PhosphorIcons {
     0xe094,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-counter-clockwise`
@@ -851,6 +931,7 @@ abstract final class PhosphorIcons {
     0xe096,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-down-up`
@@ -858,6 +939,7 @@ abstract final class PhosphorIcons {
     0xe098,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-horizontal`
@@ -865,6 +947,7 @@ abstract final class PhosphorIcons {
     0xeb06,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-in`
@@ -872,6 +955,7 @@ abstract final class PhosphorIcons {
     0xe09a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-in-cardinal`
@@ -879,6 +963,7 @@ abstract final class PhosphorIcons {
     0xe09c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-in-line-horizontal`
@@ -886,6 +971,7 @@ abstract final class PhosphorIcons {
     0xe530,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-in-line-vertical`
@@ -893,6 +979,7 @@ abstract final class PhosphorIcons {
     0xe532,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-in-simple`
@@ -900,6 +987,7 @@ abstract final class PhosphorIcons {
     0xe09e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-left-right`
@@ -907,6 +995,7 @@ abstract final class PhosphorIcons {
     0xe0a0,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-merge`
@@ -914,6 +1003,7 @@ abstract final class PhosphorIcons {
     0xed3e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-out`
@@ -921,6 +1011,7 @@ abstract final class PhosphorIcons {
     0xe0a2,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-out-cardinal`
@@ -928,6 +1019,7 @@ abstract final class PhosphorIcons {
     0xe0a4,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-out-line-horizontal`
@@ -935,6 +1027,7 @@ abstract final class PhosphorIcons {
     0xe534,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-out-line-vertical`
@@ -942,6 +1035,7 @@ abstract final class PhosphorIcons {
     0xe536,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-out-simple`
@@ -949,6 +1043,7 @@ abstract final class PhosphorIcons {
     0xe0a6,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-split`
@@ -956,6 +1051,7 @@ abstract final class PhosphorIcons {
     0xed3c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `arrows-vertical`
@@ -963,6 +1059,7 @@ abstract final class PhosphorIcons {
     0xeb04,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `article`
@@ -1999,6 +2096,7 @@ abstract final class PhosphorIcons {
     0xe116,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-double-left`
@@ -2006,6 +2104,7 @@ abstract final class PhosphorIcons {
     0xe118,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-double-right`
@@ -2013,6 +2112,7 @@ abstract final class PhosphorIcons {
     0xe11a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-double-up`
@@ -2020,6 +2120,7 @@ abstract final class PhosphorIcons {
     0xe11c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-down`
@@ -2027,6 +2128,7 @@ abstract final class PhosphorIcons {
     0xe11e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-left`
@@ -2034,6 +2136,7 @@ abstract final class PhosphorIcons {
     0xe120,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-right`
@@ -2041,6 +2144,7 @@ abstract final class PhosphorIcons {
     0xe122,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-up`
@@ -2048,6 +2152,7 @@ abstract final class PhosphorIcons {
     0xe124,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-circle-up-down`
@@ -2055,6 +2160,7 @@ abstract final class PhosphorIcons {
     0xe13e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-double-down`
@@ -2062,6 +2168,7 @@ abstract final class PhosphorIcons {
     0xe126,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-double-left`
@@ -2069,6 +2176,7 @@ abstract final class PhosphorIcons {
     0xe128,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-double-right`
@@ -2076,6 +2184,7 @@ abstract final class PhosphorIcons {
     0xe12a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-double-up`
@@ -2083,6 +2192,7 @@ abstract final class PhosphorIcons {
     0xe12c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-down`
@@ -2090,6 +2200,7 @@ abstract final class PhosphorIcons {
     0xe136,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-left`
@@ -2097,6 +2208,7 @@ abstract final class PhosphorIcons {
     0xe138,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-line-down`
@@ -2104,6 +2216,7 @@ abstract final class PhosphorIcons {
     0xe134,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-line-left`
@@ -2111,6 +2224,7 @@ abstract final class PhosphorIcons {
     0xe132,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-line-right`
@@ -2118,6 +2232,7 @@ abstract final class PhosphorIcons {
     0xe130,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-line-up`
@@ -2125,6 +2240,7 @@ abstract final class PhosphorIcons {
     0xe12e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-right`
@@ -2132,6 +2248,7 @@ abstract final class PhosphorIcons {
     0xe13a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-up`
@@ -2139,6 +2256,7 @@ abstract final class PhosphorIcons {
     0xe13c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `caret-up-down`
@@ -2146,6 +2264,7 @@ abstract final class PhosphorIcons {
     0xe140,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `carrot`
@@ -5765,6 +5884,7 @@ abstract final class PhosphorIcons {
     0xe782,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `keyboard`
@@ -8600,6 +8720,7 @@ abstract final class PhosphorIcons {
     0xe428,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `sign-out`
@@ -8607,6 +8728,7 @@ abstract final class PhosphorIcons {
     0xe42a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `signature`
@@ -9636,6 +9758,7 @@ abstract final class PhosphorIcons {
     0xea1e,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `text-italic`
@@ -9650,6 +9773,7 @@ abstract final class PhosphorIcons {
     0xea1c,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `text-strikethrough`

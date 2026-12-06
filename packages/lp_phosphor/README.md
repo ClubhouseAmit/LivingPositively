@@ -29,9 +29,15 @@ uses at least one glyph from that font. A weight nobody uses ships whole, about
 0.5 MB each. So this package carries only the weights LP-DS uses. If Figma
 starts using another weight, add it (below) in the same change as its first use.
 
-Glyphs don't mirror in right-to-left layouts (`matchTextDirection` is off):
-LP-DS Figma draws its Hebrew screens explicitly, so use the icon Figma shows
-(`caretLeft` vs `caretRight`) instead of relying on a flip.
+## Right-to-left
+
+Directional icons mirror in right-to-left layouts (`matchTextDirection: true`):
+every `arrow…` and `caret…` icon, plus `signIn`, `signOut`, `keyReturn`,
+`textIndent` and `textOutdent` (`_directionalNames` in `tool/generate.dart`).
+Write them as in the left-to-right design: `caretRight` for "next" points
+right in English and left in Hebrew and Arabic. Every other icon keeps its
+shape, as Figma draws it. Media controls (`play`, `skipForward`) don't mirror,
+as in Flutter's Material icons.
 
 ## Updating or adding a weight
 

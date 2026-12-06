@@ -18,8 +18,12 @@ void main() {
     expect(PhosphorIconsFill.house.fontPackage, 'lp_phosphor');
   });
 
-  test('glyphs do not mirror in RTL (Figma draws Hebrew screens itself)', () {
-    expect(PhosphorIcons.caretRight.matchTextDirection, isFalse);
-    expect(PhosphorIconsFill.caretRight.matchTextDirection, isFalse);
+  test('directional icons mirror in RTL, others keep their shape', () {
+    expect(PhosphorIcons.caretRight.matchTextDirection, isTrue);
+    expect(PhosphorIconsFill.arrowLeft.matchTextDirection, isTrue);
+    expect(PhosphorIcons.signOut.matchTextDirection, isTrue);
+    expect(PhosphorIcons.question.matchTextDirection, isFalse);
+    expect(PhosphorIcons.phone.matchTextDirection, isFalse);
+    expect(PhosphorIcons.skipForward.matchTextDirection, isFalse);
   });
 }
