@@ -233,8 +233,8 @@ void main() {
     expect(
       tester.getSemantics(find.text('My Plan')),
       matchesSemantics(
-        label: 'My Plan',
-        hint: 'Tab 2 of 3',
+        // In the label, not a hint: iOS skips hints when Hints are off.
+        label: 'My Plan\nTab 2 of 3',
         isButton: true,
         hasSelectedState: true,
         isSelected: true,

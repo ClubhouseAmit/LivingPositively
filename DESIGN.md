@@ -522,8 +522,15 @@ Hide Flutter's names at the import if the file also uses Material.
   content/secondary label. Icons are content/primary. Tabs follow the text
   direction (first tab on the right in Hebrew). No centre or floating
   action: the facelift screens have none. The caller adds the side margin
-  (Figma: 12 on a 390 screen) and the bottom safe area. Each tab is a
-  button with its selected state announced. The Material bar in
+  (Figma: 12 on a 390 screen) and the bottom safe area. For screen
+  readers the bar has the tab bar role and each tab the tab role, a button
+  with its selected state announced. Each tab's label is followed by its
+  position, "Tab 2 of 5" in the app's language (from
+  `MaterialLocalizations`), in the label rather than a hint so iOS reads it
+  with Hints off; the web skips it because the tab role carries the
+  position. Labels grow with the system text size up to 1.3×, then
+  ellipsize (Material's cap); a screen reader still reads them whole.
+  Copy this for any new tab-like widget. The Material bar in
   `lib/menu.dart` stays until the switch is decided; then rename
   `LpNavBar` → `NavBar`.
 

@@ -98,8 +98,7 @@ class LpNavBar extends StatelessWidget {
       role: SemanticsRole.tab,
       button: true,
       selected: selected,
-      label: tab.label,
-      hint: _position(context, index),
+      label: _semanticLabel(context, index),
       onTap: () => onSelected(index),
       excludeSemantics: true,
       child: GestureDetector(
@@ -137,15 +136,18 @@ class LpNavBar extends StatelessWidget {
     );
   }
 
-  /// "Tab 2 of 5", in the app's language, as Material's NavigationBar says
-  /// it. The web reads the position from the tab role itself; with no
-  /// MaterialApp above (tests, previews) there is no string to use.
-  String? _position(BuildContext context, int index) {
-    if (kIsWeb) return null;
-    return Localizations.of<MaterialLocalizations>(
+  /// The tab's label, then "Tab 2 of 5" in the app's language, in the
+  /// label (not a hint, which iOS skips when Hints are off), as Material's
+  /// NavigationBar does. The web reads the position from the tab role
+  /// itself; with no MaterialApp above (tests, previews) there is no string.
+  String _semanticLabel(BuildContext context, int index) {
+    final String label = tabs[index].label;
+    if (kIsWeb) return label;
+    final String? position = Localizations.of<MaterialLocalizations>(
       context,
       MaterialLocalizations,
     )?.tabLabel(tabIndex: index + 1, tabCount: tabs.length);
+    return position == null ? label : '$label\n$position';
   }
 
   Widget _iconPill(AppColorTokens colors, LpNavTab tab, bool selected) {
