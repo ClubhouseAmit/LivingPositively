@@ -26,6 +26,9 @@ enum LpButtonVariant {
   /// Always hugs its content and has one size, so it ignores [LpButton.size]
   /// and [LpButton.fullWidth].
   text,
+
+  /// [text] with Figma's `purple` switch on: an accent label.
+  textAccent,
 }
 
 enum LpButtonSize { m, s }
@@ -70,7 +73,9 @@ class LpButton extends StatefulWidget {
     this.fullWidth = true,
     this.alignment = LpTextAlignment.center,
   }) : assert(
-         alignment == LpTextAlignment.center || variant == LpButtonVariant.text,
+         alignment == LpTextAlignment.center ||
+             variant == LpButtonVariant.text ||
+             variant == LpButtonVariant.textAccent,
          'alignment applies to the text variant only',
        ),
        _family = _Family.main,
@@ -118,7 +123,7 @@ class LpButton extends StatefulWidget {
   State<LpButton> createState() => _LpButtonState();
 
   Widget _face(BuildContext context, bool pressed) => switch (_family) {
-    _Family.main when variant == LpButtonVariant.text => _buildTextFace(
+    _Family.main when _isText => _buildTextFace(
       context,
       pressed,
     ),
