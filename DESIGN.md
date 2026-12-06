@@ -630,10 +630,15 @@ callbacks are required.
 - **RTL:** every Phosphor glyph mirrors in Hebrew and Arabic
   (`matchTextDirection: true`). Right for arrows and carets; check any
   asymmetric icon on a migrated screen.
-- **Custom icons** (not in Phosphor) are SVGs in `assets/icons/`, file name as
-  in Figma, shown with `SvgPicture.asset(…, colorFilter:
-  ColorFilter.mode(context.colors.<token>, BlendMode.srcIn))`. Today:
-  `sos.svg`, `greatfull.svg` (Figma `category/greatfull`).
+- **Custom icons** (Figma icons outside the Phosphor set) are SVGs in
+  `assets/icons/`, named after the Figma name in snake_case (no leading dot or
+  folder): `.alert triangle` → `alert_triangle.svg`. Show them with
+  `SvgPicture.asset(…, colorFilter: ColorFilter.mode(context.colors.<token>,
+  BlendMode.srcIn))`. Only the ones a screen or LP-DS component uses are
+  exported: `sos` (Fill weight, as the screens use it), `plus`,
+  `greatfull` (`category/greatfull`), `chevron_right`, `info`,
+  `alert_triangle`, `close_circle_new`, `check_circle_empty`. Most of the
+  other ~50 custom icons on the Figma page are not used by any LP screen.
 - A screen migrated to LP-DS uses only Phosphor and `assets/icons/` icons,
   no Material `Icons.*`. Do not bulk-replace Material icons on screens not yet
   migrated (same reason as §1A for widgets). No `AppIcons` wrapper class.
