@@ -596,7 +596,6 @@ callbacks are required.
   there), and all four use the 12 / 8 spacing (Figma's info has 8 / 4). The
   old `Alert` stays on existing screens.
 
-<<<<<<< HEAD
 ### 3.9 Empty state (LP-DS)
 
 - **Empty state:** Figma `Card` (273:138) is `EmptyState(icon: | emoji:,
@@ -614,8 +613,8 @@ callbacks are required.
   padding, so the block measures as in Figma and the tap areas don't
   overlap. With enlarged system text the link grows taller than 32, so the
   block uses the full 8 gap and 20 padding outside the tap area instead.
-=======
-### 3.9 Icons (LP-DS)
+
+### 3.10 Icons (LP-DS)
 
 - **Phosphor** (the Figma "icons" page) comes from `phosphoricons_flutter`,
   named as in Figma: `ShieldStar` → `PhosphorIcons.shieldStar` (a const
