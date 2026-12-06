@@ -9,6 +9,9 @@ import 'package:mazilon/design_system/tokens/spacing.dart';
 import 'package:mazilon/design_system/widgets/empty_state.dart';
 import 'package:mazilon/design_system/widgets/lp_button.dart';
 
+/// Figma's block width (273:121).
+const _figmaWidth = 350.0;
+
 /// No `MaterialApp` or `Theme`: only `Directionality` and the color tokens.
 Widget _host(
   Widget child, {
@@ -19,7 +22,9 @@ Widget _host(
     textDirection: direction,
     child: AppColorScope(
       tokens: colors,
-      child: Center(child: SizedBox(width: 350, child: child)),
+      child: Center(
+        child: SizedBox(width: _figmaWidth, child: child),
+      ),
     ),
   );
 }
@@ -130,6 +135,24 @@ void main() {
     // A tap in the invisible band just under the main button is the link's.
     await tester.tapAt(Offset(link.center.dx, link.top + 2));
     expect((primary, secondary), (0, 1));
+  });
+
+  testWidgets('with enlarged text the link keeps Figma gaps to its face', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _host(block()),
+      ),
+    );
+    final Rect card = tester.getRect(find.byType(EmptyState));
+    final Rect main = tester.getRect(find.byType(LpButton).first);
+    final Rect link = tester.getRect(find.byType(LpButton).last);
+    // No inset: the full gap and padding sit outside the link's tap area,
+    // so its taller face can't reach the button or the edge.
+    expect(link.top - main.bottom, AppSpacing.sm);
+    expect(card.bottom - link.bottom, AppSpacing.xl);
   });
 
   testWidgets('hidden parts take no space; emoji replaces the icon', (

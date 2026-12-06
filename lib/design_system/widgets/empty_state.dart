@@ -56,7 +56,8 @@ class EmptyState extends StatelessWidget {
   /// The link's 48 tap area is 8 taller than Figma's 32 link on each side.
   /// That 8 is laid over Figma's own gap and padding around the link, so
   /// the block keeps Figma's spacing and the tap area still overlaps
-  /// nothing else.
+  /// nothing else. Only at normal text size: enlarged text makes the link
+  /// taller than 32, and the inset would push it against the button.
   static const linkInset =
       (LpButtonSizes.minTapTarget - LpButtonSizes.textButtonHeight) / 2;
 
@@ -67,6 +68,11 @@ class EmptyState extends StatelessWidget {
     assert((icon == null) != (emoji == null), 'pass icon or emoji, not both');
     final AppColorTokens colors = context.colors;
     final bool link = secondaryActionLabel != null;
+    // shortcut: any enlarged text drops the inset, though it holds up to
+    // about 1.3x; measure the link's real height if that 16 matters.
+    final double inset = link && MediaQuery.textScalerOf(context).scale(1) <= 1
+        ? linkInset
+        : 0;
     return Semantics(
       container: true,
       child: DecoratedBox(
@@ -79,7 +85,7 @@ class EmptyState extends StatelessWidget {
             AppSpacing.xxl,
             AppSpacing.xl,
             AppSpacing.xxl,
-            link ? AppSpacing.xl - linkInset : AppSpacing.xl,
+            AppSpacing.xl - inset,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -92,10 +98,10 @@ class EmptyState extends StatelessWidget {
               if (actionLabel != null || link) ...[
                 SizedBox(
                   height: actionLabel == null
-                      ? AppSpacing.md - linkInset
+                      ? AppSpacing.md - inset
                       : AppSpacing.md,
                 ),
-                _actions(),
+                _actions(inset),
               ],
             ],
           ),
@@ -155,7 +161,7 @@ class EmptyState extends StatelessWidget {
     );
   }
 
-  Widget _actions() {
+  Widget _actions(double inset) {
     return Column(
       children: [
         if (actionLabel != null)
@@ -165,7 +171,9 @@ class EmptyState extends StatelessWidget {
             onPressed: onAction,
             variant: LpButtonVariant.emphasis,
           ),
-        // No gap before the link: its tap area's top 8 is Figma's 8 gap.
+        // At normal text size the link's tap area's top 8 is Figma's 8 gap.
+        if (actionLabel != null && secondaryActionLabel != null)
+          SizedBox(height: AppSpacing.sm - inset),
         if (secondaryActionLabel != null)
           LpButton(
             label: secondaryActionLabel!,

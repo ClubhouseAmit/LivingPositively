@@ -587,7 +587,8 @@ callbacks are required.
   `Show …` switches. The link keeps its 48 tap area without adding height:
   the extra 8 above and below it lies over Figma's 8 gap and the bottom
   padding, so the block measures as in Figma and the tap areas don't
-  overlap.
+  overlap. With enlarged system text the link grows taller than 32, so the
+  block uses the full 8 gap and 20 padding outside the tap area instead.
 ---
 
 ## 4. Theme Integration Code
