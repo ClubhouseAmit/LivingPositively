@@ -77,21 +77,40 @@ String _identifier(String kebab) {
       parts.skip(1).map((p) => p[0].toUpperCase() + p.substring(1)).join();
 }
 
-/// Icons that point along the reading direction, so they flip in RTL — the
-/// same idea as Flutter's Material icons (arrow_forward, logout, …). Media
-/// controls (play, skip-forward) don't flip, as in Material.
+/// Icons that flip in RTL: the Phosphor equivalents of the icons Flutter's
+/// Material set mirrors (`matchTextDirection: true` in material/icons.dart).
+/// When in doubt, follow Material. Not mirrored, as in Material: media
+/// controls (play, skip-forward), sign-in/out, key-return, list-numbers
+/// (its digits would read backwards), and `question` (Material mirrors
+/// `help` for Arabic's "؟", but Hebrew, the main language, uses "?").
 const _directionalNames = {
-  'sign-in',
-  'sign-out',
-  'key-return',
-  'text-indent',
-  'text-outdent',
+  'paper-plane-right', // send
+  'paper-plane-tilt', // send
+  'backspace',
+  'list-bullets', // list, format_list_bulleted
+  'list-dashes',
+  'star-half',
+  'trend-up', // trending_up
+  'trend-down', // trending_down
+  'chart-line-up', // show_chart
+  'phone-outgoing', // call_made
+  'phone-incoming', // call_received
+  'airplane-takeoff', // flight_takeoff
+  'airplane-landing', // flight_land
+  'text-indent', // format_indent_increase
+  'text-outdent', // format_indent_decrease
 };
 
+/// Refresh/sync: their spin is not a reading direction (Material doesn't
+/// mirror refresh or sync). The single-arrow arrow-clockwise /
+/// arrow-counter-clockwise still mirror, like Material's undo / redo.
+const _notDirectional = {'arrows-clockwise', 'arrows-counter-clockwise'};
+
 bool _isDirectional(String kebab) =>
-    kebab.startsWith('arrow') ||
-    kebab.startsWith('caret') ||
-    _directionalNames.contains(kebab);
+    !_notDirectional.contains(kebab) &&
+    (kebab.startsWith('arrow') ||
+        kebab.startsWith('caret') ||
+        _directionalNames.contains(kebab));
 
 String _dart(
   String cls,

@@ -631,14 +631,16 @@ callbacks are required.
   Flutter 3.47, and every Phosphor package on pub.dev bundles all six
   weights.)
 - **RTL:** the app runs in Hebrew and Arabic (right to left) and English
-  (left to right). Directional icons mirror on their own: every `arrow…` and
-  `caret…` icon, plus `signIn`, `signOut`, `keyReturn`, `textIndent` and
-  `textOutdent`. Write them as in the left-to-right design (`caretRight` for
-  "next"); they point left on Hebrew screens. Do not pick `caretLeft` from the
-  Hebrew Figma frame: it would point backwards in English. Every other icon
-  keeps its shape, as Figma draws it. A directional custom SVG
-  (`chevron_right.svg`) takes `SvgPicture.asset(…, matchTextDirection:
-  true)`.
+  (left to right). An icon mirrors on its own when Flutter's Material set
+  mirrors its equivalent: arrows and carets (not refresh/sync), send,
+  backspace, bulleted lists, half star, trend lines, text indent (full list in
+  `packages/lp_phosphor/tool/generate.dart`; when in doubt, follow Material).
+  Write them as in the left-to-right design (`caretRight` for "next"); they
+  point left on Hebrew screens. Do not pick `caretLeft` from the Hebrew Figma
+  frame: it would point backwards in English. Every other icon keeps its
+  shape, as Figma draws it; `question` deliberately doesn't mirror (Hebrew
+  uses "?"). A directional custom SVG (`chevron_right.svg`) takes
+  `SvgPicture.asset(…, matchTextDirection: true)`.
 - **Custom icons** (Figma icons outside Phosphor 2.1.1) are SVGs in
   `assets/icons/`, named after the Figma name in snake_case (no leading dot or
   folder): `.alert triangle` → `alert_triangle.svg`. Show them with

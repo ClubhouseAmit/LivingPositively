@@ -18,12 +18,16 @@ void main() {
     expect(PhosphorIconsFill.house.fontPackage, 'lp_phosphor');
   });
 
-  test('directional icons mirror in RTL, others keep their shape', () {
+  test('icons Material mirrors mirror in RTL, others keep their shape', () {
     expect(PhosphorIcons.caretRight.matchTextDirection, isTrue);
     expect(PhosphorIconsFill.arrowLeft.matchTextDirection, isTrue);
-    expect(PhosphorIcons.signOut.matchTextDirection, isTrue);
+    expect(PhosphorIcons.paperPlaneRight.matchTextDirection, isTrue); // send
+    expect(PhosphorIcons.arrowClockwise.matchTextDirection, isTrue); // redo
+    // Refresh/sync, sign-out, numbered list, question and media don't.
+    expect(PhosphorIcons.arrowsClockwise.matchTextDirection, isFalse);
+    expect(PhosphorIcons.signOut.matchTextDirection, isFalse);
+    expect(PhosphorIcons.listNumbers.matchTextDirection, isFalse);
     expect(PhosphorIcons.question.matchTextDirection, isFalse);
-    expect(PhosphorIcons.phone.matchTextDirection, isFalse);
     expect(PhosphorIcons.skipForward.matchTextDirection, isFalse);
   });
 }

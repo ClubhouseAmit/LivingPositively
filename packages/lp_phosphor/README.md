@@ -31,13 +31,20 @@ starts using another weight, add it (below) in the same change as its first use.
 
 ## Right-to-left
 
-Directional icons mirror in right-to-left layouts (`matchTextDirection: true`):
-every `arrow…` and `caret…` icon, plus `signIn`, `signOut`, `keyReturn`,
-`textIndent` and `textOutdent` (`_directionalNames` in `tool/generate.dart`).
+An icon mirrors in right-to-left layouts (`matchTextDirection: true`) when
+Flutter's Material set mirrors its equivalent: every `arrow…` and `caret…`
+icon except refresh/sync (`arrowsClockwise`, `arrowsCounterClockwise`), plus
+send (`paperPlaneRight`, `paperPlaneTilt`), `backspace`, bulleted lists,
+`starHalf`, trend and chart lines, call and flight arrows, and text indent.
+The full list, with the Material name for each, is in `tool/generate.dart`;
+when in doubt, follow Material.
+
 Write them as in the left-to-right design: `caretRight` for "next" points
 right in English and left in Hebrew and Arabic. Every other icon keeps its
-shape, as Figma draws it. Media controls (`play`, `skipForward`) don't mirror,
-as in Flutter's Material icons.
+shape, as Figma draws it. Deliberate exceptions: `question` doesn't mirror
+(Material mirrors `help` for Arabic's "؟"; Hebrew, the main language, uses
+"?"), and neither do `listNumbers` (its digits would read backwards), media
+controls or sign-in/out, as in Material.
 
 ## Updating or adding a weight
 

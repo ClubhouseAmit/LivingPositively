@@ -61,6 +61,7 @@ abstract final class PhosphorIconsFill {
     0xe502,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `airplane-takeoff`
@@ -68,6 +69,7 @@ abstract final class PhosphorIconsFill {
     0xe504,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `airplane-taxiing`
@@ -923,7 +925,6 @@ abstract final class PhosphorIconsFill {
     0xe094,
     fontFamily: _family,
     fontPackage: _package,
-    matchTextDirection: true,
   );
 
   /// `arrows-counter-clockwise`
@@ -931,7 +932,6 @@ abstract final class PhosphorIconsFill {
     0xe096,
     fontFamily: _family,
     fontPackage: _package,
-    matchTextDirection: true,
   );
 
   /// `arrows-down-up`
@@ -1165,6 +1165,7 @@ abstract final class PhosphorIconsFill {
     0xe0ae,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `bag`
@@ -2447,6 +2448,7 @@ abstract final class PhosphorIconsFill {
     0xe156,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `chart-pie`
@@ -5884,7 +5886,6 @@ abstract final class PhosphorIconsFill {
     0xe782,
     fontFamily: _family,
     fontPackage: _package,
-    matchTextDirection: true,
   );
 
   /// `keyboard`
@@ -6172,6 +6173,7 @@ abstract final class PhosphorIconsFill {
     0xe2f2,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `list-checks`
@@ -6186,6 +6188,7 @@ abstract final class PhosphorIconsFill {
     0xe2f4,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `list-heart`
@@ -7285,6 +7288,7 @@ abstract final class PhosphorIconsFill {
     0xe396,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `paper-plane-tilt`
@@ -7292,6 +7296,7 @@ abstract final class PhosphorIconsFill {
     0xe398,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `paperclip`
@@ -7621,6 +7626,7 @@ abstract final class PhosphorIconsFill {
     0xe3be,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `phone-list`
@@ -7635,6 +7641,7 @@ abstract final class PhosphorIconsFill {
     0xe3c0,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `phone-pause`
@@ -8720,7 +8727,6 @@ abstract final class PhosphorIconsFill {
     0xe428,
     fontFamily: _family,
     fontPackage: _package,
-    matchTextDirection: true,
   );
 
   /// `sign-out`
@@ -8728,7 +8734,6 @@ abstract final class PhosphorIconsFill {
     0xe42a,
     fontFamily: _family,
     fontPackage: _package,
-    matchTextDirection: true,
   );
 
   /// `signature`
@@ -9275,6 +9280,7 @@ abstract final class PhosphorIconsFill {
     0xe70a,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `star-of-david`
@@ -10173,6 +10179,7 @@ abstract final class PhosphorIconsFill {
     0xe4ac,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `trend-up`
@@ -10180,6 +10187,7 @@ abstract final class PhosphorIconsFill {
     0xe4ae,
     fontFamily: _family,
     fontPackage: _package,
+    matchTextDirection: true,
   );
 
   /// `triangle`
