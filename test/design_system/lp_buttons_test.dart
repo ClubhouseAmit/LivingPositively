@@ -379,4 +379,27 @@ void main() {
       await gesture.up();
     });
   });
+
+  testWidgets('textAccent is accent idle, pressed and disabled', (
+    tester,
+  ) async {
+    Widget button(VoidCallback? onPressed) => _host(
+      LpButton(
+        variant: LpButtonVariant.textAccent,
+        label: 'Not now',
+        onPressed: onPressed,
+        icon: Icons.add,
+      ),
+    );
+    await tester.pumpWidget(button(() {}));
+    expect(_iconColorIn(tester, LpButton), AppColors.accentPrimary);
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(find.text('Not now')),
+    );
+    await tester.pump();
+    expect(_iconColorIn(tester, LpButton), AppColors.accentPressed);
+    await gesture.up();
+    await tester.pumpWidget(button(null));
+    expect(_iconColorIn(tester, LpButton), AppColors.accentMuted);
+  });
 }

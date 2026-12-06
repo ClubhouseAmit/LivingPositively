@@ -16,6 +16,7 @@ import 'package:mazilon/design_system/tokens/colors.dart';
 /// Tokens are added when a widget first needs them.
 enum AppColorTokens {
   light(
+    accentContainer: AppColors.accentContainer,
     accentMuted: AppColors.accentMuted,
     accentPressed: AppColors.accentPressed,
     accentPrimary: AppColors.accentPrimary,
@@ -45,6 +46,7 @@ enum AppColorTokens {
     surfaceWhite75: AppColors.surfaceWhite75,
   ),
   dark(
+    accentContainer: AppColors.darkAccentContainer,
     accentMuted: AppColors.darkAccentMuted,
     accentPressed: AppColors.darkAccentPressed,
     accentPrimary: AppColors.darkAccentPrimary,
@@ -75,6 +77,7 @@ enum AppColorTokens {
   );
 
   const AppColorTokens({
+    required this.accentContainer,
     required this.accentMuted,
     required this.accentPressed,
     required this.accentPrimary,
@@ -104,6 +107,7 @@ enum AppColorTokens {
     required this.surfaceWhite75,
   });
 
+  final Color accentContainer;
   final Color accentMuted;
   final Color accentPressed;
   final Color accentPrimary;

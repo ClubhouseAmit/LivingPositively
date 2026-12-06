@@ -7,9 +7,15 @@ part of 'lp_button.dart';
 typedef _Look = ({Color? fill, Color? border, Color content});
 
 extension _LpButtonLooks on LpButton {
+  bool get _isText =>
+      variant == LpButtonVariant.text || variant == LpButtonVariant.textAccent;
+
   _Look _disabledMainLook(AppColorTokens colors) {
     if (variant == LpButtonVariant.text) {
       return (fill: null, border: null, content: colors.contentTertiary);
+    }
+    if (variant == LpButtonVariant.textAccent) {
+      return (fill: null, border: null, content: colors.accentMuted);
     }
     return variant == LpButtonVariant.emphasis
         ? (
@@ -63,6 +69,11 @@ extension _LpButtonLooks on LpButton {
         fill: null,
         border: null,
         content: pressed ? colors.contentSecondary : content,
+      ),
+      LpButtonVariant.textAccent => (
+        fill: null,
+        border: null,
+        content: pressed ? colors.accentPressed : colors.accentPrimary,
       ),
     };
   }

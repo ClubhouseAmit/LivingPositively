@@ -417,7 +417,9 @@ For the remaining ~6 DESIGN.md text categories that do not yet have named `AppTe
 ### 3.2 Action Buttons
 
 The LP-DS button (`LpButton`, with `LpButton.icon` and the `text` variant, in
-`lib/design_system/widgets/lp_button.dart`) is the new-design button; see §1A
+`lib/design_system/widgets/lp_button.dart`) is the new-design button. The
+`textAccent` variant is Figma `button-text` with `purple` on: accent/primary,
+accent/pressed while held, accent/muted disabled. See §1A
 for when screens may use it. Until a screen is migrated, it keeps the widgets
 below.
 
@@ -593,6 +595,24 @@ callbacks are required.
   designer: warning text uses `warning-content` (Figma uses `error-content`
   there), and all four use the 12 / 8 spacing (Figma's info has 8 / 4). The
   old `Alert` stays on existing screens.
+
+### 3.9 Empty state (LP-DS)
+
+- **Empty state:** Figma `Card` (273:138) is `EmptyState(icon: | emoji:,
+  title:, body:, actionLabel:, onAction:, secondaryActionLabel:,
+  onSecondaryAction:)` (`lib/design_system/widgets/empty_state.dart`), not
+  the existing `Card`. surface/raised, radius 24, padding 24 × 20, no
+  shadow, all centered with 12 between parts. A 56 accent/container circle
+  holds a 28 accent/primary icon or a 26 emoji (exactly one). Title in
+  Title/Large (17/600, content/primary) over the body in 14/400
+  content/secondary, 8 apart (Figma's RTL look has 12; pending the
+  designer). Then a full-width `LpButton` emphasis and an `LpButton` textAccent
+  below it, 8 apart. Every part but the circle is optional, as Figma's
+  `Show …` switches. The link keeps its 48 tap area without adding height:
+  the extra 8 above and below it lies over Figma's 8 gap and the bottom
+  padding, so the block measures as in Figma and the tap areas don't
+  overlap. With enlarged system text the link grows taller than 32, so the
+  block uses the full 8 gap and 20 padding outside the tap area instead.
 ---
 
 ## 4. Theme Integration Code
