@@ -596,6 +596,7 @@ callbacks are required.
   there), and all four use the 12 / 8 spacing (Figma's info has 8 / 4). The
   old `Alert` stays on existing screens.
 
+<<<<<<< HEAD
 ### 3.9 Empty state (LP-DS)
 
 - **Empty state:** Figma `Card` (273:138) is `EmptyState(icon: | emoji:,
@@ -613,6 +614,29 @@ callbacks are required.
   padding, so the block measures as in Figma and the tap areas don't
   overlap. With enlarged system text the link grows taller than 32, so the
   block uses the full 8 gap and 20 padding outside the tap area instead.
+=======
+### 3.9 Icons (LP-DS)
+
+- **Phosphor** (the Figma "icons" page) comes from `phosphoricons_flutter`,
+  named as in Figma: `ShieldStar` → `PhosphorIcons.shieldStar` (a const
+  `IconData`, regular weight). Other weights: `PhosphorIconsBold.shieldStar`,
+  `PhosphorIconsFill.…`; use regular unless Figma shows another. Pass it
+  straight into a widget's `IconData` slot (`LpButton.icon`, `ListRow`,
+  `LpTextField`, `LpAlert`). Release builds keep only the glyphs used.
+  (The original `phosphor_flutter` no longer compiles: it extends
+  `IconData`, which is now `final`.)
+- **Duotone** is not an `IconData`, so it does not fit those slots; it needs
+  the package's `PhosphorIcon` widget.
+- **RTL:** every Phosphor glyph mirrors in Hebrew and Arabic
+  (`matchTextDirection: true`). Right for arrows and carets; check any
+  asymmetric icon on a migrated screen.
+- **Custom icons** (not in Phosphor) are SVGs in `assets/icons/`, file name as
+  in Figma, shown with `SvgPicture.asset(…, colorFilter:
+  ColorFilter.mode(context.colors.<token>, BlendMode.srcIn))`. Today:
+  `sos.svg`, `greatfull.svg` (Figma `category/greatfull`).
+- A screen migrated to LP-DS uses only Phosphor and `assets/icons/` icons,
+  no Material `Icons.*`. Do not bulk-replace Material icons on screens not yet
+  migrated (same reason as §1A for widgets). No `AppIcons` wrapper class.
 ---
 
 ## 4. Theme Integration Code
