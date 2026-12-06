@@ -613,6 +613,47 @@ callbacks are required.
   padding, so the block measures as in Figma and the tap areas don't
   overlap. With enlarged system text the link grows taller than 32, so the
   block uses the full 8 gap and 20 padding outside the tap area instead.
+
+### 3.10 Icons (LP-DS)
+
+- **Phosphor** (the Figma "icons" page, Phosphor 2.1.1) comes from the local
+  package `packages/lp_phosphor`, named as in Figma: `ShieldStar` →
+  `PhosphorIcons.shieldStar` (Regular) or `PhosphorIconsFill.shieldStar`
+  (Fill), both const `IconData`. Use the weight Figma shows. Pass it straight
+  into a widget's `IconData` slot (`LpButton.icon`, `ListRow`, `LpTextField`,
+  `LpAlert`). Every Phosphor icon is already there: using a new one needs no
+  step.
+- **Only Regular and Fill** are bundled, the two weights LP-DS uses. Release
+  builds shrink a weight's font to the glyphs used, but only if at least one
+  glyph of that weight is used: an unused weight ships whole (~0.5 MB). To add
+  a weight, follow `packages/lp_phosphor/README.md`, in the same change as its
+  first use. (Why a local package: `phosphor_flutter` no longer compiles on
+  Flutter 3.47, and every Phosphor package on pub.dev bundles all six
+  weights.)
+- **RTL:** the app runs in Hebrew and Arabic (right to left) and English
+  (left to right). An icon mirrors on its own when Flutter's Material set
+  mirrors its equivalent: arrows and carets (not refresh/sync), send,
+  backspace, bulleted lists, half star, trend lines, text indent (full list in
+  `packages/lp_phosphor/tool/generate.dart`; when in doubt, follow Material).
+  Write them as in the left-to-right design (`caretRight` for "next"); they
+  point left on Hebrew screens. Do not pick `caretLeft` from the Hebrew Figma
+  frame: it would point backwards in English. Every other icon keeps its
+  shape, as Figma draws it; `question` deliberately doesn't mirror (Hebrew
+  uses "?"). A directional custom SVG (`chevron_right.svg`) takes
+  `SvgPicture.asset(…, matchTextDirection: true)`.
+- **Custom icons** (Figma icons outside Phosphor 2.1.1) are SVGs in
+  `assets/icons/`, named after the Figma name in snake_case (no leading dot or
+  folder): `.alert triangle` → `alert_triangle.svg`. Show them with
+  `SvgPicture.asset(…, colorFilter: ColorFilter.mode(context.colors.<token>,
+  BlendMode.srcIn))`, except `google.svg`, which keeps its brand colors (no
+  color filter). Only the ones a screen or LP-DS component uses are exported:
+  `sos`, `apple`, `google` (Fill, as the screens use them), `plus`,
+  `greatfull` (`category/greatfull`), `chevron_right`, `info`,
+  `alert_triangle`, `close_circle_new`, `check_circle_empty`. To add one,
+  export it from Figma as SVG (32 × 32 frame) into `assets/icons/`.
+- A screen migrated to LP-DS uses only Phosphor and `assets/icons/` icons,
+  no Material `Icons.*`. Do not bulk-replace Material icons on screens not yet
+  migrated (same reason as §1A for widgets). No `AppIcons` wrapper class.
 ---
 
 ## 4. Theme Integration Code
