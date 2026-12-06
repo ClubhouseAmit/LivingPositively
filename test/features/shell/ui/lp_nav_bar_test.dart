@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart' show DefaultMaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +71,28 @@ Color? _barFill(WidgetTester tester) =>
             as ShapeDecoration)
         .color;
 
+/// The bar's outline: the stadium shape's side.
+Color _border(WidgetTester tester) =>
+    ((tester
+                        .widgetList<DecoratedBox>(
+                          find.descendant(
+                            of: find.byType(LpNavBar),
+                            matching: find.byType(DecoratedBox),
+                          ),
+                        )
+                        .first
+                        .decoration
+                    as ShapeDecoration)
+                .shape
+            as StadiumBorder)
+        .side
+        .color;
+
+List<Color?> _iconColors(WidgetTester tester) => [
+  for (final Icon icon in tester.widgetList<Icon>(find.byType(Icon)))
+    icon.color,
+];
+
 Color? _labelColor(WidgetTester tester, String label) => tester
     .widget<RichText>(
       find.descendant(
@@ -97,6 +121,8 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(selected: 1));
     expect(_barFill(tester), AppColors.surfaceRaisedHighest90);
+    expect(_border(tester), AppColors.effectHairline);
+    expect(_iconColors(tester), everyElement(AppColors.contentPrimary));
     expect(_pills(tester), [null, AppColors.contentPrimary12, null]);
     expect(_labelColor(tester, 'My Plan'), AppColors.contentPrimary);
     expect(_labelColor(tester, 'Home'), AppColors.contentSecondary);
@@ -105,9 +131,24 @@ void main() {
   testWidgets('dark uses the dark tokens', (tester) async {
     await tester.pumpWidget(_host(colors: AppColorTokens.dark));
     expect(_barFill(tester), AppColors.darkSurfaceRaisedHighest90);
+    expect(_border(tester), AppColors.darkEffectHairline);
+    expect(_iconColors(tester), everyElement(AppColors.darkContentPrimary));
     expect(_pills(tester), [AppColors.darkContentPrimary12, null, null]);
     expect(_labelColor(tester, 'Home'), AppColors.darkContentPrimary);
     expect(_labelColor(tester, 'Tools'), AppColors.darkContentSecondary);
+  });
+
+  testWidgets('the bar blurs what is behind it at Figma\'s radius', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host());
+    expect(
+      tester.widget<BackdropFilter>(find.byType(BackdropFilter)).filter,
+      ImageFilter.blur(
+        sigmaX: LpNavBar.blurSigma,
+        sigmaY: LpNavBar.blurSigma,
+      ),
+    );
   });
 
   testWidgets('the selected tab shows its filled icon, if it has one', (
