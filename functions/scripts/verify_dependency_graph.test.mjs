@@ -54,7 +54,7 @@ test("rejects an unpatched glob under rimraf", (t) => {
     JSON.stringify({name: "glob", version: "14.0.5", main: "index.js"}));
   const result = graph.run();
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /14.0.5/);
+  assert.match(result.stderr, /14\.0\.5/);
 });
 
 test("rejects an unpatched UUID from the consuming package", (t) => {
