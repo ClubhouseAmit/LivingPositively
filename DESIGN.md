@@ -561,8 +561,9 @@ callbacks are required.
   16/400 content/primary (Figma names the style Title/Base but sets 16/400)
   over an optional description in Label/Small content/secondary. No fill or
   border: screens stack several inside their own card. 4 above and below,
-  at least 48 high; the whole block is the tap target and one checkbox to a
-  screen reader (title and description as its label). Checked changes only
+  with no 48 minimum: Figma's screens have it 41 high (Rubik), which stays
+  above WCAG 2.2 AA's 24. The whole block is the tap target and one checkbox
+  to a screen reader (title and description as its label). Checked changes only
   the box. A null `onChanged` disables it at 50% opacity (Figma has no
   disabled look). Figma's hidden "Edit" link is on no screen and isn't built.
 - **List row:** `ListRow(title:, checked:, onChanged:, actionIcon:,

@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
+import 'package:mazilon/design_system/tokens/spacing.dart';
 import 'package:mazilon/design_system/widgets/checkbox_block.dart';
 import 'package:mazilon/design_system/widgets/lp_checkbox.dart';
 
@@ -19,7 +20,9 @@ Widget _host(
     textDirection: direction,
     child: AppColorScope(
       tokens: colors,
-      child: Center(child: SizedBox(width: _screenWidth, child: child)),
+      child: Center(
+        child: SizedBox(width: _screenWidth, child: child),
+      ),
     ),
   );
 }
@@ -63,34 +66,76 @@ void main() {
     expect(values, [false]);
   });
 
-  testWidgets('a null onChanged disables it: no toggle, half opacity', (
-    tester,
-  ) async {
+  testWidgets('a null onChanged dims it to half opacity', (tester) async {
     await tester.pumpWidget(
       _host(
         const CheckboxBlock(title: 'Music', checked: false, onChanged: null),
       ),
     );
-    await tester.tap(find.text('Music'));
     expect(
       tester.widget<Opacity>(find.byType(Opacity)).opacity,
       CheckboxBlock.disabledOpacity,
     );
   });
 
-  testWidgets('the tap target is at least 48 high, title only', (
+  // The test font makes both contents 28 high, like the box, so the block is
+  // 4 + 28 + 4 with no 48 minimum, in a host that could give it 600.
+  for (final String? description in [null, 'Dopamine']) {
+    testWidgets('hugs its content at 36 high, description: $description', (
+      tester,
+    ) async {
+      final values = <bool>[];
+      await tester.pumpWidget(
+        _host(
+          CheckboxBlock(
+            title: 'Music',
+            description: description,
+            checked: false,
+            onChanged: values.add,
+          ),
+        ),
+      );
+      final Rect r = tester.getRect(find.byType(CheckboxBlock));
+      expect(r.height, LpCheckbox.squareSize + 2 * AppSpacing.xs);
+      await tester.tapAt(r.bottomRight - const Offset(2, 2));
+      expect(values, [true]);
+    });
+  }
+
+  testWidgets('a lone title is centered with the box', (tester) async {
+    await tester.pumpWidget(
+      _host(CheckboxBlock(title: 'Music', checked: false, onChanged: (_) {})),
+    );
+    final double middle = tester.getCenter(find.byType(CheckboxBlock)).dy;
+    expect(tester.getCenter(find.byType(LpCheckbox)).dy, middle);
+    expect(tester.getCenter(find.text('Music')).dy, middle);
+  });
+
+  testWidgets('with a description: box and title top 4 in, 8 apart', (
     tester,
   ) async {
-    final values = <bool>[];
+    // Large text, so the text, not the box, sets the height.
     await tester.pumpWidget(
-      _host(
-        CheckboxBlock(title: 'Music', checked: false, onChanged: values.add),
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _host(
+          CheckboxBlock(
+            title: 'Music',
+            description: 'Dopamine',
+            checked: false,
+            onChanged: (_) {},
+          ),
+        ),
       ),
     );
-    final Rect r = tester.getRect(find.byType(CheckboxBlock));
-    expect(r.height, greaterThanOrEqualTo(48));
-    await tester.tapAt(r.bottomRight - const Offset(2, 2));
-    expect(values, [true]);
+    final Rect block = tester.getRect(find.byType(CheckboxBlock));
+    final Rect box = tester.getRect(find.byType(LpCheckbox));
+    final Rect title = tester.getRect(find.text('Music'));
+    final Rect desc = tester.getRect(find.text('Dopamine'));
+    expect(box.top - block.top, AppSpacing.xs);
+    expect(title.top - block.top, AppSpacing.xs);
+    expect(block.bottom - desc.bottom, AppSpacing.xs);
+    expect(title.left - box.right, AppSpacing.sm);
   });
 
   testWidgets('a screen reader hears one checkbox with title and description', (

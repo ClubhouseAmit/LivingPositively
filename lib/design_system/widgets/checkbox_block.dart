@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart' hide Text;
 
-import 'package:mazilon/design_system/tokens/button_sizes.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/spacing.dart';
 import 'package:mazilon/design_system/widgets/lp_checkbox.dart';
@@ -14,7 +13,8 @@ import 'package:mazilon/design_system/widgets/text.dart';
 /// Checked is [checked] and disabled is a null [onChanged]: state, not
 /// variants. Figma's four variants are LTR/RTL × checked, one look, so there
 /// is no variant enum. Checked changes only the box. The whole block is the
-/// tap target (at least 48 high) and one checkbox to a screen reader.
+/// tap target, Figma's height with no 48 minimum, and one checkbox to a
+/// screen reader.
 /// Figma's hidden "Edit" link is used on no screen, so it isn't built.
 class CheckboxBlock extends StatelessWidget {
   const CheckboxBlock({
@@ -62,47 +62,47 @@ class CheckboxBlock extends StatelessWidget {
   }
 
   Widget _content(AppColorTokens colors, String? description) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: LpButtonSizes.minTapTarget),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Row(
-          // Figma tops the box with the title; a lone title sits centered.
-          crossAxisAlignment: description == null
-              ? CrossAxisAlignment.center
-              : CrossAxisAlignment.start,
-          children: [
-            // The block handles the tap; the box only draws.
-            IgnorePointer(
-              child: LpCheckbox(
-                value: checked,
-                onChanged: _noop,
-                semanticLabel: title,
-              ),
+    // No 48 minimum: Figma's blocks are 41 on screens (above WCAG's 24).
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        // Figma tops the box with the title; a lone title sits centered.
+        crossAxisAlignment: description == null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          // The block handles the tap; the box only draws.
+          IgnorePointer(
+            child: LpCheckbox(
+              value: checked,
+              onChanged: _noop,
+              semanticLabel: title,
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Figma's style is named Title/Base but set to 16/400.
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              // Hug the text, or a bounded parent stretches the block.
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Figma's style is named Title/Base but set to 16/400.
+                Text(
+                  title,
+                  color: colors.contentPrimary,
+                  textAlign: TextAlign.start,
+                ),
+                if (description != null)
                   Text(
-                    title,
-                    color: colors.contentPrimary,
+                    description,
+                    style: AppTextStyle.figmaLabelSmall,
+                    color: colors.contentSecondary,
                     textAlign: TextAlign.start,
                   ),
-                  if (description != null)
-                    Text(
-                      description,
-                      style: AppTextStyle.figmaLabelSmall,
-                      color: colors.contentSecondary,
-                      textAlign: TextAlign.start,
-                    ),
-                ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
