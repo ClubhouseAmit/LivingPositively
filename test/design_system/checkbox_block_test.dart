@@ -6,6 +6,7 @@ import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/tokens/spacing.dart';
 import 'package:mazilon/design_system/widgets/checkbox_block.dart';
 import 'package:mazilon/design_system/widgets/lp_checkbox.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 
 // A phone-width column, like the Figma screens.
 const _screenWidth = 350.0;
@@ -173,6 +174,29 @@ void main() {
     );
     tester.semantics.tap(find.semantics.byLabel('Music\nDopamine'));
     expect(values, [false]);
+    handle.dispose();
+  });
+
+  testWidgets('nearby text is not read as part of the checkbox', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _host(
+        Semantics(
+          container: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Pick what helps'),
+              CheckboxBlock(title: 'Music', checked: true, onChanged: (_) {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.semantics.byLabel('Music'), findsOneWidget);
+    expect(find.semantics.byLabel('Pick what helps'), findsOneWidget);
     handle.dispose();
   });
 

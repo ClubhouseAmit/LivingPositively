@@ -44,6 +44,8 @@ class CheckboxBlock extends StatelessWidget {
         : () => onChanged(!checked);
     final String? description = this.description;
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       checked: checked,
       enabled: toggle != null,
       label: description == null ? title : '$title\n$description',
