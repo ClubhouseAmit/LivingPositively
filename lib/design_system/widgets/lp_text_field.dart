@@ -193,7 +193,6 @@ class _LpTextFieldState extends State<LpTextField>
   bool get _showClear =>
       widget.enabled &&
       widget.clearIcon != null &&
-      widget.errorText == null && // Figma's error look keeps its icon
       _focus.hasFocus &&
       !_empty;
 

@@ -489,7 +489,8 @@ Hide Flutter's names at the import if the file also uses Material.
     surface/disabled. In the error state, the message shows under the box.
     The icon at the end is decorative. With `clearIcon:`/`clearLabel:` a
     clear button takes its place while the field is focused and has text,
-    except in the error state, which keeps the icon. An empty `errorText`
+    in the error state too, so the user can clear the field and start
+    again (tapping it calls `onChanged('')`). An empty `errorText`
     draws the error look with no message under it.
   - `LpTextField.line(placeholder:, size:, clearIcon:, clearLabel:)` is Figma
     `text field`. It's bare text on the canvas with a content/tertiary

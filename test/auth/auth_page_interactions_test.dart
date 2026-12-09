@@ -587,6 +587,16 @@ void main() {
         ),
       );
       semantics.dispose();
+
+      // Back in a field in error: the x replaces the warning, and clears.
+      await tester.tap(fields.at(0));
+      await tester.pump();
+      expect(find.byIcon(PhosphorIconsFill.xCircle), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsFill.warning), findsOneWidget);
+      await tester.tap(find.byIcon(PhosphorIconsFill.xCircle));
+      await tester.pump();
+      expect(tester.widget<EditableText>(fields.at(0)).controller.text, '');
+      expect(find.byIcon(PhosphorIconsFill.warning), findsNothing);
     });
 
     testWidgets('should report email sign-up failures', (tester) async {
