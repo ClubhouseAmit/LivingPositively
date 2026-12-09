@@ -555,6 +555,17 @@ callbacks are required.
   16. Idle is surface/raised with an effect/hairline border. Pressed (on) is
   accent/primary with a surface/white label. Figma's `chip empty` (the
   dashed "add" pill) is an add action, not a chip, and isn't built yet.
+- **Checkbox block:** `CheckboxBlock(title:, description:, checked:,
+  onChanged:)` (`lib/design_system/widgets/checkbox_block.dart`), Figma
+  `Checkbox-block` (3:70). A square `LpCheckbox`, 8 apart from the title in
+  16/400 content/primary (Figma names the style Title/Base but sets 16/400)
+  over an optional description in Label/Small content/secondary. No fill or
+  border: screens stack several inside their own card. 4 above and below,
+  with no 48 minimum: Figma's screens have it 41 high (Rubik), which stays
+  above WCAG 2.2 AA's 24. The whole block is the tap target and one checkbox
+  to a screen reader (title and description as its label). Checked changes only
+  the box. A null `onChanged` disables it at 50% opacity (Figma has no
+  disabled look). Figma's hidden "Edit" link is on no screen and isn't built.
 - **List row:** `ListRow(title:, checked:, onChanged:, actionIcon:,
   actionLabel:, onAction:)` (`lib/design_system/widgets/list_row.dart`),
   Figma `List` (its `checked` and `to do` looks). surface/raised card,
