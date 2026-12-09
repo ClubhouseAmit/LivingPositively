@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart' hide Text;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/design_system/tokens/button_sizes.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
@@ -251,6 +252,53 @@ void main() {
         tester.getCenter(find.byType(Icon)).dx,
         greaterThan(tester.getCenter(find.text('Go')).dx),
       );
+    });
+
+    testWidgets('iconPosition end puts the icon after the label in RTL', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          LpButton(
+            label: 'Go',
+            onPressed: () {},
+            icon: Icons.arrow_back,
+            iconPosition: LpIconPosition.end,
+          ),
+          direction: TextDirection.rtl,
+        ),
+      );
+      expect(
+        tester.getCenter(find.byType(Icon)).dx,
+        lessThan(tester.getCenter(find.text('Go')).dx),
+      );
+    });
+
+    testWidgets('iconAsset draws an SVG, tinted unless keepIconColors', (
+      tester,
+    ) async {
+      Future<SvgPicture> pumpAsset({required bool keep}) async {
+        await tester.pumpWidget(
+          _host(
+            LpButton(
+              label: 'Go',
+              onPressed: () {},
+              iconAsset: 'assets/icons/apple.svg',
+              keepIconColors: keep,
+            ),
+          ),
+        );
+        return tester.widget<SvgPicture>(find.byType(SvgPicture));
+      }
+
+      final SvgPicture tinted = await pumpAsset(keep: false);
+      expect(find.byType(Icon), findsNothing);
+      expect(
+        tester.getSize(find.byType(SvgPicture)).width,
+        LpButtonSizes.iconM,
+      );
+      expect(tinted.colorFilter, isNotNull);
+      expect((await pumpAsset(keep: true)).colorFilter, isNull);
     });
   });
 

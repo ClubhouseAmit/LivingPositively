@@ -1,25 +1,33 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:mazilon/features/auth/ui/auth_error_reporting.dart';
-import 'package:mazilon/pages/forgot_password_page.dart';
+import 'package:lp_phosphor/lp_phosphor.dart';
+import 'package:mazilon/design_system/tokens/button_sizes.dart';
+import 'package:mazilon/design_system/tokens/color_tokens.dart';
+import 'package:mazilon/design_system/tokens/spacing.dart';
+import 'package:mazilon/design_system/widgets/lp_alert.dart';
+import 'package:mazilon/design_system/widgets/lp_button.dart';
+import 'package:mazilon/design_system/widgets/lp_text_field.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 import 'package:mazilon/features/auth/data/auth_repository.dart';
 import 'package:mazilon/features/auth/data/google_auth_models.dart';
+import 'package:mazilon/features/auth/ui/auth_error_reporting.dart';
 import 'package:mazilon/features/notifications/data/fcm_scheduled_notification_service.dart';
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
 import 'package:mazilon/features/shell/ui/LP_extended_state.dart';
-import 'package:mazilon/features/shell/ui/styles.dart';
+import 'package:mazilon/features/shell/ui/directional_widgets.dart';
+import 'package:mazilon/l10n/app_localizations.dart';
+import 'package:mazilon/pages/forgot_password_page.dart';
 import 'package:mazilon/util/userInformation.dart';
-import 'package:mazilon/design_system/tokens/spacing.dart';
-import 'package:mazilon/design_system/widgets/button.dart';
-import 'package:mazilon/design_system/widgets/text.dart' as design;
 import 'package:provider/provider.dart';
 
 part '../features/auth/ui/auth_login_form.dart';
 part '../features/auth/ui/auth_signup_form.dart';
 part '../features/auth/ui/auth_form_widgets.dart';
+part '../features/auth/ui/auth_landing.dart';
 
 @visibleForTesting
 bool isSocialSignInCancellation(Object error) =>
@@ -83,22 +91,15 @@ mixin _SocialSignIn<T extends StatefulWidget> on LPExtendedState<T> {
 
   Future<void> _signInWithApple() =>
       _runSocialSignIn(AuthService.signInWithApple, 'Apple');
-
-  String _resolveError(String? key) {
-    switch (key) {
-      case 'authErrorInvalidEmail':
-        return appLocale.authErrorInvalidEmail;
-      case 'authErrorWeakPassword':
-        return appLocale.authErrorWeakPassword;
-      case 'authErrorUserNotFound':
-        return appLocale.authErrorUserNotFound;
-      case 'authErrorEmailInUse':
-        return appLocale.authErrorEmailInUse;
-      default:
-        return appLocale.authErrorGeneric;
-    }
-  }
 }
+
+String _resolveError(AppLocalizations appLocale, String? key) => switch (key) {
+  'authErrorInvalidEmail' => appLocale.authErrorInvalidEmail,
+  'authErrorWeakPassword' => appLocale.authErrorWeakPassword,
+  'authErrorUserNotFound' => appLocale.authErrorUserNotFound,
+  'authErrorEmailInUse' => appLocale.authErrorEmailInUse,
+  _ => appLocale.authErrorGeneric,
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -115,8 +116,15 @@ class AuthPage extends StatefulWidget {
   State<AuthPage> createState() => _AuthPageState();
 }
 
+/// Which of the page's three views is showing. The email views have a back
+/// button to [landing]; there is no route per view, so `fromNotifications`
+/// and the success handling stay in one place.
+enum _AuthView { landing, login, signup }
+
 class _AuthPageState extends LPExtendedState<AuthPage> {
-  bool _isLoginMode = true;
+  _AuthView _view = _AuthView.landing;
+
+  void _show(_AuthView view) => setState(() => _view = view);
 
   Future<void> _onAuthSuccess(
     User user,
@@ -156,69 +164,54 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
     userInfo.updateAuthDecisionMade(true);
   }
 
+  void _onPopInvoked(bool didPop, Object? result) {
+    if (!didPop) _show(_AuthView.landing);
+  }
+
+  Widget _buildView(UserInformation userInfo) {
+    final fromNotifications = widget.fromNotifications;
+    Future<void> onSuccess(User user) =>
+        _onAuthSuccess(user, userInfo, fromNotifications: fromNotifications);
+    void onBack() => _show(_AuthView.landing);
+    return switch (_view) {
+      _AuthView.landing => _AuthLanding(
+        key: const ValueKey(_AuthView.landing),
+        fromNotifications: fromNotifications,
+        onSuccess: onSuccess,
+        onSkip: _onSkip,
+        onEmail: () => _show(_AuthView.login),
+      ),
+      _AuthView.login => _LoginForm(
+        key: const ValueKey(_AuthView.login),
+        onSuccess: onSuccess,
+        onBack: onBack,
+        onSignup: () => _show(_AuthView.signup),
+      ),
+      _AuthView.signup => _SignupForm(
+        key: const ValueKey(_AuthView.signup),
+        onSuccess: onSuccess,
+        onBack: onBack,
+        onLogin: () => _show(_AuthView.login),
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final userInfo = Provider.of<UserInformation>(context, listen: false);
-    final fromNotifications = widget.fromNotifications;
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xxl,
-            vertical: AppSpacing.lg,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: AppSpacing.xxxl),
-              myText(
-                appLocale.authWelcomeTitle,
-                TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w500,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.xxxl),
-              _ModeToggle(
-                isLogin: _isLoginMode,
-                loginLabel: appLocale.authLoginTab,
-                signupLabel: appLocale.authSignupTab,
-                onToggle: () => setState(() => _isLoginMode = !_isLoginMode),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: _isLoginMode
-                    ? _LoginForm(
-                        key: const ValueKey('login'),
-                        fromNotifications: fromNotifications,
-                        onSuccess: (user) => _onAuthSuccess(
-                          user,
-                          userInfo,
-                          fromNotifications: fromNotifications,
-                        ),
-                        onSkip: _onSkip,
-                      )
-                    : _SignupForm(
-                        key: const ValueKey('signup'),
-                        fromNotifications: fromNotifications,
-                        onSuccess: (user) => _onAuthSuccess(
-                          user,
-                          userInfo,
-                          fromNotifications: fromNotifications,
-                        ),
-                        onSkip: _onSkip,
-                      ),
-              ),
-            ],
+    return PopScope(
+      // System back on an email view returns to the landing view first.
+      canPop: _view == _AuthView.landing,
+      onPopInvokedWithResult: _onPopInvoked,
+      child: Scaffold(
+        backgroundColor: context.colors.surfaceCanvas,
+        body: SafeArea(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: _buildView(userInfo),
           ),
         ),
       ),
     );
   }
 }
-
-// ─── Login Form ───────────────────────────────────────────────────────────────

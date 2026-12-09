@@ -24,7 +24,7 @@ enum _Family { box, line }
 ///
 /// - `LpTextField(...)`: `Input Field` (68:2106). A filled box whose [label]
 ///   sits inside it while empty and moves above the value once focused or
-///   filled, an optional end [icon], and [errorText] under it.
+///   filled, an optional end [icon] or clear button, and [errorText] under it.
 /// - `LpTextField.line(...)`: `text field` (111:910). Bare text on a line,
 ///   the building block of `text field list` and the `List` typing bar
 ///   (#450), with an optional clear button while typing.
@@ -39,15 +39,15 @@ class LpTextField extends StatefulWidget {
     this.focusNode,
     this.onChanged,
     this.icon,
+    this.clearIcon,
+    this.clearLabel,
     this.errorText,
     this.enabled = true,
     this.obscureText = false,
     this.keyboardType,
   }) : _family = _Family.box,
        placeholder = null,
-       size = LpTextFieldSize.m,
-       clearIcon = null,
-       clearLabel = null;
+       size = LpTextFieldSize.m;
 
   const LpTextField.line({
     super.key,
@@ -91,6 +91,7 @@ class LpTextField extends StatefulWidget {
   final IconData? icon;
 
   /// Box field only: non-null draws the error look and shows this under it.
+  /// Empty: the error look with no message.
   final String? errorText;
 
   final bool enabled;
@@ -99,12 +100,12 @@ class LpTextField extends StatefulWidget {
 
   final LpTextFieldSize size;
 
-  /// Line field only: the clear button's icon (Figma XCircle). Null: no
-  /// button. It shows while the field is focused and not empty.
+  /// The clear button's icon (Figma XCircle). Null: no button. It shows
+  /// while the field is focused and not empty, in place of a box's [icon].
   final IconData? clearIcon;
 
   /// What a screen reader announces for the clear button. Required with
-  /// [clearIcon]; release builds fall back to [placeholder].
+  /// [clearIcon]; release builds fall back to [label] or [placeholder].
   final String? clearLabel;
 
   // Figma measurements, owned here like ListRow's.
@@ -189,6 +190,12 @@ class _LpTextFieldState extends State<LpTextField>
 
   bool get _empty => _controller.text.isEmpty;
 
+  bool get _showClear =>
+      widget.enabled &&
+      widget.clearIcon != null &&
+      _focus.hasFocus &&
+      !_empty;
+
   Widget _interactive(Widget child) {
     return IgnorePointer(
       ignoring: !widget.enabled,
@@ -244,7 +251,9 @@ class _LpTextFieldState extends State<LpTextField>
           child: Row(
             children: [
               Expanded(child: _boxText(look)),
-              if (widget.icon != null)
+              if (_showClear)
+                _clearButton(colors)
+              else if (widget.icon != null)
                 ExcludeSemantics(
                   child: Icon(
                     widget.icon,
@@ -262,7 +271,7 @@ class _LpTextFieldState extends State<LpTextField>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _interactive(box),
-        if (widget.errorText != null)
+        if (widget.errorText?.isNotEmpty ?? false)
           Padding(
             padding: const EdgeInsetsDirectional.only(
               top: AppSpacing.sm,
@@ -323,11 +332,6 @@ class _LpTextFieldState extends State<LpTextField>
 
   Widget _line(AppColorTokens colors) {
     final bool m = widget.size == LpTextFieldSize.m;
-    final bool showClear =
-        widget.enabled &&
-        widget.clearIcon != null &&
-        _focus.hasFocus &&
-        !_empty;
     final Widget row = ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: m ? LpTextField.lineHeight : LpTextField.subLineHeight,
@@ -360,7 +364,7 @@ class _LpTextFieldState extends State<LpTextField>
               ],
             ),
           ),
-          if (showClear) ...[
+          if (_showClear) ...[
             const SizedBox(width: AppSpacing.lg),
             _clearButton(colors),
           ],

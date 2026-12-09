@@ -1,32 +1,30 @@
 part of '../../../pages/auth_page.dart';
 
+/// Figma `01 - Email Sign In` and its `error` frame.
 class _LoginForm extends StatefulWidget {
-  final bool fromNotifications;
   final Future<void> Function(User user) onSuccess;
-  final VoidCallback onSkip;
+  final VoidCallback onBack;
+  final VoidCallback onSignup;
 
   const _LoginForm({
     super.key,
-    required this.fromNotifications,
     required this.onSuccess,
-    required this.onSkip,
+    required this.onBack,
+    required this.onSignup,
   });
 
   @override
   State<_LoginForm> createState() => _LoginFormState();
 }
 
-class _LoginFormState extends LPExtendedState<_LoginForm>
-    with _SocialSignIn<_LoginForm> {
+class _LoginFormState extends LPExtendedState<_LoginForm> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  @override
-  Future<void> Function(User) get _socialSuccessCallback => widget.onSuccess;
-  @override
-  void _setSocialLoading(bool v) => setState(() => _isLoading = v);
-  @override
-  void _setSocialError(String? msg) => setState(() => _errorMessage = msg);
+  /// Figma `error` frame: the field's own error. Empty marks it red with no
+  /// message (wrong email or password marks both, and the alert explains).
+  String? _emailError;
+  String? _passwordError;
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -39,13 +37,22 @@ class _LoginFormState extends LPExtendedState<_LoginForm>
   }
 
   Future<void> _submit() async {
+    // The result shows below the fold; the open keyboard would hide it.
+    FocusScope.of(context).unfocus();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (email.isEmpty || password.isEmpty) return;
+    if (email.isEmpty || password.isEmpty) {
+      setState(() {
+        _emailError = email.isEmpty ? appLocale.authFieldRequired : null;
+        _passwordError = password.isEmpty ? appLocale.authFieldRequired : null;
+      });
+      return;
+    }
 
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _clearFieldErrors();
     });
     try {
       final result = await AuthService.signInWithEmail(email, password);
@@ -57,95 +64,102 @@ class _LoginFormState extends LPExtendedState<_LoginForm>
     } catch (error, stackTrace) {
       await reportAuthenticationError(error, stackTrace);
       if (mounted) {
-        setState(
-          () =>
-              _errorMessage = _resolveError(AuthService.localizedError(error)),
-        );
+        setState(() => _showError(AuthService.localizedError(error)));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
+  void _showError(String? key) {
+    final message = _resolveError(appLocale, key);
+    switch (key) {
+      case 'authErrorInvalidEmail':
+        _emailError = message;
+      case 'authErrorUserNotFound':
+        _emailError = '';
+        _passwordError = '';
+        _errorMessage = message;
+      default:
+        _errorMessage = message;
+    }
+  }
+
+  void _clearFieldErrors() {
+    _emailError = null;
+    _passwordError = null;
+  }
+
+  void _onFieldChanged(String _) {
+    if (_emailError != null || _passwordError != null) {
+      setState(_clearFieldErrors);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final clearLabel = MaterialLocalizations.of(context).clearButtonTooltip;
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
       children: [
-        _AuthField(
+        _EmailHeader(title: appLocale.authEmailSignIn, onBack: widget.onBack),
+        const SizedBox(height: AppSpacing.xxxl),
+        LpTextField(
+          clearIcon: PhosphorIconsFill.xCircle,
+          clearLabel: clearLabel,
           controller: _emailController,
-          label: appLocale.authEmailHint,
-          icon: Icons.email_outlined,
+          label: appLocale.authEmailFieldLabel,
           keyboardType: TextInputType.emailAddress,
+          errorText: _emailError,
+          icon: _emailError == null ? null : PhosphorIconsFill.warning,
+          onChanged: _onFieldChanged,
         ),
-        _AuthField(
+        const SizedBox(height: AppSpacing.xxl),
+        LpTextField(
+          clearIcon: PhosphorIconsFill.xCircle,
+          clearLabel: clearLabel,
           controller: _passwordController,
           label: appLocale.authPasswordHint,
-          icon: Icons.lock_outline,
-          obscure: true,
+          obscureText: true,
+          errorText: _passwordError,
+          icon: _passwordError == null ? null : PhosphorIconsFill.warning,
+          onChanged: _onFieldChanged,
         ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Button(
+        const SizedBox(height: _AuthLayout.fieldsToActions),
+        LpButton(
+          label: appLocale.authLoginButton,
+          variant: LpButtonVariant.emphasis,
+          icon: PhosphorIcons.arrowRight, // points left in Hebrew, as in Figma
+          iconPosition: LpIconPosition.end,
+          onPressed: _isLoading ? null : _submit,
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Center(
+          child: LpButton(
             label: appLocale.authForgotPassword,
-            variant: ButtonVariant.secondary,
-            fullWidth: false,
+            variant: LpButtonVariant.text,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ForgotPasswordPage()),
             ),
           ),
         ),
-        if (_errorMessage != null) ...[
-          myText(
-            _errorMessage!,
-            TextStyle(color: Theme.of(context).colorScheme.error),
-            TextAlign.center,
+        // shortcut: Figma has no sign-up screen (designer question 4), so
+        // sign-up is this same layout, reached from here. Replace with its
+        // design when there is one.
+        Center(
+          child: LpButton(
+            label: appLocale.authSignupTab,
+            variant: LpButtonVariant.textAccent,
+            onPressed: _isLoading ? null : widget.onSignup,
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        _AuthSubmitButton(
-          label: appLocale.authLoginButton,
-          isLoading: _isLoading,
-          onPressed: _submit,
         ),
-        if (AuthService.isSocialSignInAvailable) ...[
-          const SizedBox(height: AppSpacing.xxl),
-          _OrDivider(label: appLocale.authOr),
-          const SizedBox(height: AppSpacing.lg),
-          if (AuthService.isGoogleSignInAvailable)
-            _SocialButton(
-              label: appLocale.authGoogleButton,
-              icon: Icons.g_mobiledata,
-              onPressed: _isLoading ? null : _signInWithGoogle,
-            ),
-          if (AuthService.isAppleSignInAvailable) ...[
-            if (AuthService.isGoogleSignInAvailable)
-              const SizedBox(height: AppSpacing.md),
-            _SocialButton(
-              label: appLocale.authAppleButton,
-              icon: Icons.apple,
-              onPressed: _isLoading ? null : _signInWithApple,
-            ),
-          ],
+        if (_isLoading || _errorMessage != null) ...[
+          const SizedBox(height: AppSpacing.xxxl),
+          _AuthStatus(isLoading: _isLoading, errorMessage: _errorMessage),
         ],
-        const SizedBox(height: AppSpacing.xxl),
-        if (!widget.fromNotifications)
-          Button(
-            onPressed: _isLoading ? null : widget.onSkip,
-            label: appLocale.authSkip,
-            variant: ButtonVariant.secondary,
-          )
-        else
-          Button(
-            onPressed: () => Navigator.pop(context),
-            label: appLocale.closeButton(''),
-            variant: ButtonVariant.secondary,
-          ),
         const SizedBox(height: AppSpacing.lg),
       ],
     );
   }
 }
-
-// ─── Signup Form ──────────────────────────────────────────────────────────────

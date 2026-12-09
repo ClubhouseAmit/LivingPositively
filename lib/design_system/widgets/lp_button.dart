@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart' hide Text;
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:mazilon/design_system/tokens/button_sizes.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
@@ -51,6 +52,10 @@ enum LpIconSize { xs, s, m }
 /// padding so the label lines up with the content edge above it.
 enum LpTextAlignment { center, start }
 
+/// Which side of the label the icon sits on, in reading order. Figma's
+/// login screen draws it after the Hebrew label ([end]).
+enum LpIconPosition { start, end }
+
 enum _Family { main, icon }
 
 /// The LP-DS button. One widget for the Figma button components:
@@ -70,6 +75,9 @@ class LpButton extends StatefulWidget {
     this.variant = LpButtonVariant.primary,
     this.size = LpButtonSize.m,
     this.icon,
+    this.iconAsset,
+    this.keepIconColors = false,
+    this.iconPosition = LpIconPosition.start,
     this.fullWidth = true,
     this.alignment = LpTextAlignment.center,
   }) : assert(
@@ -101,6 +109,9 @@ class LpButton extends StatefulWidget {
        variant = LpButtonVariant.primary,
        size = LpButtonSize.m,
        fullWidth = false,
+       iconPosition = LpIconPosition.start,
+       iconAsset = null,
+       keepIconColors = false,
        alignment = LpTextAlignment.center;
 
   final _Family _family;
@@ -112,6 +123,16 @@ class LpButton extends StatefulWidget {
   final String? semanticLabel;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Main button only: a custom SVG icon from `assets/icons/` (DESIGN.md
+  /// 3.10) in place of [icon], drawn at icon size in the label's color.
+  final String? iconAsset;
+
+  /// Draw [iconAsset] in its own colors, untinted (`google.svg`).
+  final bool keepIconColors;
+
+  /// Where [icon] sits for the main button. Ignored by [LpButton.icon].
+  final LpIconPosition iconPosition;
   final LpButtonVariant variant;
   final LpButtonSize size;
   final LpIconVariant iconVariant;
@@ -164,17 +185,26 @@ class LpButton extends StatefulWidget {
   }
 
   Widget _mainContent(bool m, Color color) {
+    assert(icon == null || iconAsset == null, 'pass icon or iconAsset');
+    final atEnd = iconPosition == LpIconPosition.end;
+    final double glyphSize = m ? LpButtonSizes.iconM : LpButtonSizes.iconS;
+    final Widget? glyph = iconAsset != null
+        ? SvgPicture.asset(
+            iconAsset!,
+            width: glyphSize,
+            height: glyphSize,
+            colorFilter: keepIconColors
+                ? null
+                : ColorFilter.mode(color, BlendMode.srcIn),
+          )
+        : icon == null
+        ? null
+        : Icon(icon, size: glyphSize, color: color);
+    final gap = SizedBox(width: m ? AppSpacing.sm : AppSpacing.xs);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[
-          Icon(
-            icon,
-            size: m ? LpButtonSizes.iconM : LpButtonSizes.iconS,
-            color: color,
-          ),
-          SizedBox(width: m ? AppSpacing.sm : AppSpacing.xs),
-        ],
+        if (glyph != null && !atEnd) ...[glyph, gap],
         Flexible(
           child: Text(
             label!,
@@ -183,6 +213,7 @@ class LpButton extends StatefulWidget {
             textAlign: TextAlign.center,
           ),
         ),
+        if (glyph != null && atEnd) ...[gap, glyph],
       ],
     );
   }
