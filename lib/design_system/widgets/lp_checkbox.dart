@@ -42,6 +42,8 @@ class LpCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       checked: value,
       enabled: true,
       label: semanticLabel,
