@@ -581,7 +581,7 @@ void main() {
       await tester.pump();
       expect(
         tester.getSemantics(find.byType(LpAlert)),
-        containsSemantics(
+        isSemantics(
           label: 'The email/password combination is incorrect',
           isLiveRegion: true,
         ),
