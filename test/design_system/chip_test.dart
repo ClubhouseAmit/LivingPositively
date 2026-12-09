@@ -143,4 +143,42 @@ void main() {
     );
     _expectLabelCentered(tester);
   });
+
+  testWidgets('nearby text is not read as part of the chip', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _host(
+          Semantics(
+            container: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Pick what helps'),
+                Chip(label: 'Walk', pressed: true, onPressed: () {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.semantics.byLabel('Walk').evaluate().single,
+        matchesSemantics(
+          label: 'Walk',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasToggledState: true,
+          isToggled: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        find.semantics.byLabel('Pick what helps').evaluate().single,
+        matchesSemantics(label: 'Pick what helps'),
+      );
+    } finally {
+      handle.dispose();
+    }
+  });
 }

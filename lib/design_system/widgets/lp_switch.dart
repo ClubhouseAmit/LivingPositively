@@ -36,6 +36,8 @@ class LpSwitch extends StatelessWidget {
         ? null
         : () => onChanged(!value);
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       toggled: value,
       enabled: toggle != null,
       label: semanticLabel,

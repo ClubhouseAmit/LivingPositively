@@ -76,6 +76,8 @@ extension _LpTextFieldLooks on _LpTextFieldState {
   /// 2.2 AA's 24px minimum).
   Widget _clearButton(AppColorTokens colors) {
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       button: true,
       // Release builds skip the assert; never crash on it.
       label: widget.clearLabel ?? widget.placeholder,

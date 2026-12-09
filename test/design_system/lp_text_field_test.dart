@@ -2,12 +2,14 @@ import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart' show Icons;
+import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsData;
 import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/widgets/lp_text_field.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 
 /// No `MaterialApp` or `Theme`: only `Directionality`, `MediaQuery` (for the
 /// editor) and the color tokens.
@@ -376,6 +378,53 @@ void main() {
       await tester.pump();
       expect(controller.text, isEmpty);
       handle.dispose();
+    });
+    testWidgets('nearby text is not read as part of the clear button', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      try {
+        final controller = TextEditingController(text: 'abc');
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          _host(
+            Semantics(
+              container: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Your note'),
+                  LpTextField.line(
+                    placeholder: 'Write',
+                    controller: controller,
+                    clearIcon: Icons.cancel,
+                    clearLabel: 'Clear',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byType(LpTextField));
+        await tester.pump();
+        expect(
+          find.semantics.byLabel('Clear').evaluate().single,
+          matchesSemantics(label: 'Clear', isButton: true, hasTapAction: true),
+        );
+        // The editor still takes the text into its own label (follow-up
+        // fix); this only checks that the clear button's name, role and
+        // tap don't end up on that node.
+        final SemanticsData note = find.semantics
+            .byLabel(RegExp('Your note'))
+            .evaluate()
+            .single
+            .getSemanticsData();
+        expect(note.label, isNot(contains('Clear')));
+        expect(note.flagsCollection.isButton, isFalse);
+        expect(note.hasAction(SemanticsAction.tap), isFalse);
+      } finally {
+        handle.dispose();
+      }
     });
   });
 
