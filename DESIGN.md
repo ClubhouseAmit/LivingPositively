@@ -514,7 +514,10 @@ Hide Flutter's names at the import if the file also uses Material.
 - **LP-DS bottom nav (not on screens yet):** `LpNavBar(tabs:, selectedIndex:,
   onSelected:)` (`lib/features/shell/ui/lp_nav_bar.dart`, app chrome per
   #441), Figma `Mobile` (page "Navigation bar"). Each tab is an `LpNavTab`
-  (`icon`, `label`, optional `selectedIcon`). A stadium pill:
+  (`icon` or `iconAsset`, `label`, optional `selectedIcon`: Phosphor Regular
+  and Fill, e.g. `house`; `iconAsset` for a custom icon from `assets/icons/`):
+  Figma's Help tab is `assets/icons/sos.svg`, the same selected or not,
+  drawn at 32 so its glyph is 24 as in Figma. A stadium pill:
   surface/raised highest 90% with a 1px effect/hairline border and a
   backdrop blur, padding 8 × 4, tabs sharing the width. A tab is a 24 icon
   in a 56×32 pill over its label in Label/Small (`figmaLabelSmall`), 4
@@ -597,10 +600,14 @@ callbacks are required.
   `info` (default), `warning`, `error`, `success`. Background
   `notifications/<variant>-bg`, with text and icons in
   `notifications/<variant>-content` (info uses content/primary). Radius 8,
-  padding 12 × 8. A 16 icon (a slot; the caller picks it), then the title in
+  padding 12 × 8. A 16 icon, by default Figma's per variant (`info`,
+  `alert_triangle`, `close_circle_new`, `check_circle_empty` SVGs; `icon:`
+  swaps in a Phosphor icon, `iconAsset:` another `assets/icons/` SVG, as
+  `LpButton`), then the title in
   Label/Small (`AppTextStyle.figmaLabelSmall`) over the message in
   Caption/Small (`figmaCaptionSmall`), 4 apart. Either may be null, not both.
-  `trailingIcon` is Figma's hidden-by-default chevron (24 in a 32 box). With
+  `showChevron` is Figma's hidden-by-default chevron (`chevron_right.svg`,
+  24 in a 32 box, mirrored in RTL). With
   `onTap` the whole banner is one button. A screen reader reads the title and
   message as one node; the icons are decorative. Two choices are pending the
   designer: warning text uses `warning-content` (Figma uses `error-content`
@@ -632,7 +639,7 @@ callbacks are required.
   `PhosphorIcons.shieldStar` (Regular) or `PhosphorIconsFill.shieldStar`
   (Fill), both const `IconData`. Use the weight Figma shows. Pass it straight
   into a widget's `IconData` slot (`LpButton.icon`, `ListRow`, `LpTextField`,
-  `LpAlert`). Every Phosphor icon is already there: using a new one needs no
+  `LpAlert`, `LpNavTab`). Every Phosphor icon is already there: using a new one needs no
   step.
 - **Only Regular and Fill** are bundled, the two weights LP-DS uses. Release
   builds shrink a weight's font to the glyphs used, but only if at least one

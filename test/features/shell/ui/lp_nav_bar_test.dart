@@ -2,21 +2,23 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart' show DefaultMaterialLocalizations;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lp_phosphor/lp_phosphor.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/features/shell/ui/lp_nav_bar.dart';
 
-// Any IconData will do; the test checks which one is drawn, not its glyph.
-const IconData _home = IconData(0xe001);
-const IconData _homeFilled = IconData(0xe002);
-const IconData _plan = IconData(0xe003);
-const IconData _tools = IconData(0xe004);
-
+// Figma `Mobile` (271:84) tabs: Phosphor icons, and the custom SOS SVG.
 const List<LpNavTab> _tabs = [
-  LpNavTab(icon: _home, selectedIcon: _homeFilled, label: 'Home'),
-  LpNavTab(icon: _plan, label: 'My Plan'),
-  LpNavTab(icon: _tools, label: 'Tools'),
+  LpNavTab(
+    icon: PhosphorIcons.house,
+    selectedIcon: PhosphorIconsFill.house,
+    label: 'Home',
+  ),
+  LpNavTab(icon: PhosphorIcons.clipboardText, label: 'My Plan'),
+  LpNavTab(icon: PhosphorIcons.magicWand, label: 'Tools'),
+  LpNavTab(iconAsset: 'assets/icons/sos.svg', label: 'Help'),
 ];
 
 /// No `MaterialApp` or `Theme`: only `Directionality` and the color tokens.
@@ -93,6 +95,9 @@ List<Color?> _iconColors(WidgetTester tester) => [
     icon.color,
 ];
 
+SvgPicture _sos(WidgetTester tester) =>
+    tester.widget<SvgPicture>(find.byType(SvgPicture));
+
 Color? _labelColor(WidgetTester tester, String label) => tester
     .widget<RichText>(
       find.descendant(
@@ -112,6 +117,8 @@ void main() {
     await tester.pumpWidget(_host(onSelected: (i) => tapped = i));
     await tester.tap(find.text('Tools'));
     expect(tapped, 2);
+    await tester.tap(find.text('Help'));
+    expect(tapped, 3);
     await tester.tap(find.text('Home'));
     expect(tapped, 0);
   });
@@ -123,7 +130,7 @@ void main() {
     expect(_barFill(tester), AppColors.surfaceRaisedHighest90);
     expect(_border(tester), AppColors.effectHairline);
     expect(_iconColors(tester), everyElement(AppColors.contentPrimary));
-    expect(_pills(tester), [null, AppColors.contentPrimary12, null]);
+    expect(_pills(tester), [null, AppColors.contentPrimary12, null, null]);
     expect(_labelColor(tester, 'My Plan'), AppColors.contentPrimary);
     expect(_labelColor(tester, 'Home'), AppColors.contentSecondary);
   });
@@ -133,7 +140,7 @@ void main() {
     expect(_barFill(tester), AppColors.darkSurfaceRaisedHighest90);
     expect(_border(tester), AppColors.darkEffectHairline);
     expect(_iconColors(tester), everyElement(AppColors.darkContentPrimary));
-    expect(_pills(tester), [AppColors.darkContentPrimary12, null, null]);
+    expect(_pills(tester), [AppColors.darkContentPrimary12, null, null, null]);
     expect(_labelColor(tester, 'Home'), AppColors.darkContentPrimary);
     expect(_labelColor(tester, 'Tools'), AppColors.darkContentSecondary);
   });
@@ -155,12 +162,59 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host());
-    expect(find.byIcon(_homeFilled), findsOneWidget);
-    expect(find.byIcon(_home), findsNothing);
+    expect(find.byIcon(PhosphorIconsFill.house), findsOneWidget);
+    expect(find.byIcon(PhosphorIcons.house), findsNothing);
     await tester.pumpWidget(_host(selected: 1));
-    expect(find.byIcon(_home), findsOneWidget);
-    expect(find.byIcon(_plan), findsOneWidget);
+    expect(find.byIcon(PhosphorIcons.house), findsOneWidget);
+    expect(find.byIcon(PhosphorIcons.clipboardText), findsOneWidget);
   });
+
+  // Expected values written out from AppColors, as in the tests above.
+  for (final (dark, selected, primary, pill, label) in [
+    (false, false, AppColors.contentPrimary, null, AppColors.contentSecondary),
+    (
+      false,
+      true,
+      AppColors.contentPrimary,
+      AppColors.contentPrimary12,
+      AppColors.contentPrimary,
+    ),
+    (
+      true,
+      false,
+      AppColors.darkContentPrimary,
+      null,
+      AppColors.darkContentSecondary,
+    ),
+    (
+      true,
+      true,
+      AppColors.darkContentPrimary,
+      AppColors.darkContentPrimary12,
+      AppColors.darkContentPrimary,
+    ),
+  ]) {
+    testWidgets(
+      'the SOS tab draws its SVG in content/primary '
+      '(${dark ? 'dark' : 'light'}, ${selected ? 'selected' : 'not selected'})',
+      (tester) async {
+        await tester.pumpWidget(
+          _host(
+            selected: selected ? 3 : 0,
+            colors: dark ? AppColorTokens.dark : AppColorTokens.light,
+          ),
+        );
+        expect(
+          _sos(tester).colorFilter,
+          ColorFilter.mode(primary, BlendMode.srcIn),
+        );
+        // The 32 SVG frame holds a 24 glyph, Figma's size.
+        expect(tester.getSize(find.byType(SvgPicture)), const Size.square(32));
+        expect(_pills(tester).last, pill);
+        expect(_labelColor(tester, 'Help'), label);
+      },
+    );
+  }
 
   testWidgets('tabs share the width, and each is at least 48 high', (
     tester,
@@ -173,7 +227,7 @@ void main() {
           matching: find.byType(GestureDetector),
         ),
       );
-      expect(size.width, (366 - 16) / 3);
+      expect(size.width, (366 - 16) / 4);
       expect(size.height, greaterThanOrEqualTo(48));
     }
   });
@@ -211,6 +265,15 @@ void main() {
         hasTapAction: true,
       ),
     );
+    expect(
+      tester.getSemantics(find.text('Help')),
+      matchesSemantics(
+        label: 'Help',
+        isButton: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+      ),
+    );
     tester.semantics.tap(find.semantics.byLabel('Tools'));
     expect(tapped, 2);
     handle.dispose();
@@ -234,7 +297,7 @@ void main() {
       tester.getSemantics(find.text('My Plan')),
       matchesSemantics(
         // In the label, not a hint: iOS skips hints when Hints are off.
-        label: 'My Plan\nTab 2 of 3',
+        label: 'My Plan\nTab 2 of 4',
         isButton: true,
         hasSelectedState: true,
         isSelected: true,
@@ -252,6 +315,31 @@ void main() {
     await tester.pumpWidget(_host());
     final BuildContext label = tester.element(find.text('Home'));
     expect(MediaQuery.textScalerOf(label).scale(10), 13);
+  });
+
+  testWidgets('a tab with both an icon and an SVG fails loudly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: AppColorScope(
+          tokens: AppColorTokens.light,
+          child: LpNavBar(
+            tabs: const [
+              LpNavTab(
+                icon: PhosphorIcons.house,
+                iconAsset: 'assets/icons/sos.svg',
+                label: 'Both',
+              ),
+            ],
+            selectedIndex: 0,
+            onSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isAssertionError);
   });
 
   testWidgets('fails loudly with no AppColorScope above', (tester) async {
