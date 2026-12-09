@@ -45,10 +45,16 @@ class _AuthStatus extends StatelessWidget {
     }
     final message = errorMessage;
     if (message == null) return const SizedBox.shrink();
-    return LpAlert(
-      icon: Icons.highlight_off,
-      title: message,
-      variant: LpAlertVariant.error,
+    // Live region: a screen reader announces the error when it appears.
+    return MergeSemantics(
+      child: Semantics(
+        liveRegion: true,
+        child: LpAlert(
+          icon: Icons.highlight_off,
+          title: message,
+          variant: LpAlertVariant.error,
+        ),
+      ),
     );
   }
 }

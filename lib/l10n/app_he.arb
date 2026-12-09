@@ -773,7 +773,7 @@
   "authWelcomeTitle": "ברוכים הבאים",
   "authLoginTab": "התחברות",
   "authSignupTab": "הרשמה",
-  "authSkip": "המשך בלי חשבון",
+  "authSkip": "להמשיך בלי חשבון",
   "authEmailHint": "כתובת אימייל",
   "authPasswordHint": "הסיסמה שלך",
   "authConfirmPasswordHint": "אימות סיסמה",

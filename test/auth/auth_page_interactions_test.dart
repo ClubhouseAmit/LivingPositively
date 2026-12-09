@@ -576,6 +576,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LpAlert), findsOneWidget);
       expect(find.byIcon(PhosphorIconsFill.warning), findsNWidgets(2));
+      // The fields carry no message, so the alert must announce itself.
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.byType(LpAlert)),
+        containsSemantics(
+          label: 'The email/password combination is incorrect',
+          isLiveRegion: true,
+        ),
+      );
+      semantics.dispose();
     });
 
     testWidgets('should report email sign-up failures', (tester) async {

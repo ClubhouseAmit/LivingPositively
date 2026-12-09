@@ -4990,7 +4990,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authSignupTab => 'הרשמה';
 
   @override
-  String get authSkip => 'המשך בלי חשבון';
+  String get authSkip => 'להמשיך בלי חשבון';
 
   @override
   String get authEmailHint => 'כתובת אימייל';
