@@ -419,7 +419,11 @@ For the remaining ~6 DESIGN.md text categories that do not yet have named `AppTe
 The LP-DS button (`LpButton`, with `LpButton.icon` and the `text` variant, in
 `lib/design_system/widgets/lp_button.dart`) is the new-design button. The
 `textAccent` variant is Figma `button-text` with `purple` on: accent/primary,
-accent/pressed while held, accent/muted disabled. See §1A
+accent/pressed while held, accent/muted disabled. `iconPosition:
+LpIconPosition.end` puts the icon after the label, as Figma's login buttons
+draw it (left of Hebrew text). `iconAsset: 'assets/icons/<name>.svg'` takes
+a custom SVG icon (§3.10) in place of `icon`, tinted like the label;
+`keepIconColors: true` leaves it untinted (`google.svg`). See §1A
 for when screens may use it. Until a screen is migrated, it keeps the widgets
 below.
 
@@ -483,7 +487,10 @@ Hide Flutter's names at the import if the file also uses Material.
     focused is surface/raised with an accent/primary border, error is
     status/danger at 5% with a status/danger border, and disabled is
     surface/disabled. In the error state, the message shows under the box.
-    The icon at the end is decorative.
+    The icon at the end is decorative. With `clearIcon:`/`clearLabel:` a
+    clear button takes its place while the field is focused and has text,
+    except in the error state, which keeps the icon. An empty `errorText`
+    draws the error look with no message under it.
   - `LpTextField.line(placeholder:, size:, clearIcon:, clearLabel:)` is Figma
     `text field`. It's bare text on the canvas with a content/tertiary
     placeholder. `m` is Body/Base under an effect/hairline separator. `s`

@@ -78,7 +78,7 @@ extension _LpTextFieldLooks on _LpTextFieldState {
     return Semantics(
       button: true,
       // Release builds skip the assert; never crash on it.
-      label: widget.clearLabel ?? widget.placeholder,
+      label: widget.clearLabel ?? widget.label ?? widget.placeholder,
       onTap: _clear,
       excludeSemantics: true,
       child: GestureDetector(

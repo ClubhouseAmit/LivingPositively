@@ -3223,7 +3223,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSkip.
   ///
   /// In en, this message translates to:
-  /// **'Skip for now'**
+  /// **'Continue without an account'**
   String get authSkip;
 
   /// No description provided for @authEmailHint.
@@ -3235,7 +3235,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'Password'**
+  /// **'Your password'**
   String get authPasswordHint;
 
   /// No description provided for @authConfirmPasswordHint.
@@ -3285,6 +3285,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue with Apple'**
   String get authAppleButton;
+
+  /// No description provided for @authEmailSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get authEmailSignIn;
+
+  /// No description provided for @authLandingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal plan for hard moments, always within reach.'**
+  String get authLandingIntro;
+
+  /// No description provided for @authGuestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an account, everything is saved on this device only. You can connect an account later to back up and sync.'**
+  String get authGuestNote;
+
+  /// No description provided for @authEmailFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get authEmailFieldLabel;
+
+  /// No description provided for @authFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get authFieldRequired;
 
   /// No description provided for @authErrorInvalidEmail.
   ///

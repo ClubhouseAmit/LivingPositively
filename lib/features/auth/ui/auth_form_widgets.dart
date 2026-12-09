@@ -1,189 +1,110 @@
 part of '../../../pages/auth_page.dart';
 
-class _AuthSubmitButton extends StatelessWidget {
-  const _AuthSubmitButton({
-    required this.label,
-    required this.isLoading,
-    required this.onPressed,
-  });
+/// Figma sizes and gaps with no `AppSpacing` token. Mobile App file, section
+/// "sign in flow" 14663:21268: `01 - Login` and `01 - Email Sign In`.
+abstract final class _AuthLayout {
+  /// Above the logo (Frame 109 paddingTop).
+  static const landingTop = 48.0;
 
-  final String label;
+  /// Logo badge (Icon Badge 100×100, radius 26).
+  static const logoBadge = 100.0;
+  static const logoBadgeRadius = 26.0;
+
+  /// Logo block to the intro rule (Frame 104 itemSpacing).
+  static const logoToIntro = 30.0;
+
+  /// Intro rule (Line 1) and text (Frame 178).
+  static const introRuleWidth = 120.0;
+  static const ruleToIntro = 18.0;
+  static const introWidth = 260.0;
+
+  /// Footnote lock icon, and its gap to the text (Frame 106).
+  static const noteIcon = 14.0;
+  static const noteIconGap = 14.0;
+
+  /// Email fields to the sign-in button, and actions to the error
+  /// (Frame 184 itemSpacing).
+  static const fieldsToActions = 80.0;
+}
+
+/// Spinner while signing in, else the error, else nothing.
+class _AuthStatus extends StatelessWidget {
+  const _AuthStatus({required this.isLoading, required this.errorMessage});
+
   final bool isLoading;
-  final VoidCallback onPressed;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: formFieldWidth(context),
-      child: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Button(label: label, onPressed: onPressed),
+    if (isLoading) {
+      // shortcut: Material spinner in the accent color; LP-DS has no loading
+      // indicator yet (designer question 3). Replace when it has one.
+      return Center(
+        child: CircularProgressIndicator(color: context.colors.accentPrimary),
+      );
+    }
+    final message = errorMessage;
+    if (message == null) return const SizedBox.shrink();
+    return LpAlert(
+      icon: Icons.highlight_off,
+      title: message,
+      variant: LpAlertVariant.error,
     );
   }
 }
 
-class _ModeToggle extends StatelessWidget {
-  final bool isLogin;
-  final String loginLabel;
-  final String signupLabel;
-  final VoidCallback onToggle;
+/// Figma `Toolbar - Top` (back button only) and the page title.
+class _EmailHeader extends StatelessWidget {
+  const _EmailHeader({required this.title, required this.onBack});
 
-  const _ModeToggle({
-    required this.isLogin,
-    required this.loginLabel,
-    required this.signupLabel,
-    required this.onToggle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadii.button),
-      ),
-      child: Row(
-        children: [
-          _Tab(
-            label: loginLabel,
-            selected: isLogin,
-            onTap: isLogin ? null : onToggle,
-          ),
-          _Tab(
-            label: signupLabel,
-            selected: !isLogin,
-            onTap: isLogin ? onToggle : null,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Tab extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  const _Tab({required this.label, required this.selected, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: selected
-                ? Theme.of(context).colorScheme.primary
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadii.button),
-          ),
-          child: myText(
-            label,
-            TextStyle(
-              color: selected
-                  ? Theme.of(context).colorScheme.onPrimary
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: selected ? FontWeight.w500 : FontWeight.normal,
-            ),
-            TextAlign.center,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AuthField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final IconData icon;
-  final bool obscure;
-  final TextInputType? keyboardType;
-
-  const _AuthField({
-    required this.controller,
-    required this.label,
-    required this.icon,
-    this.obscure = false,
-    this.keyboardType,
-  });
+  final String title;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: formFieldWidth(context),
-          child: DecoratedBox(
-            decoration: formFieldShadowDecoration(),
-            child: TextField(
-              controller: controller,
-              obscureText: obscure,
-              keyboardType: keyboardType,
-              autocorrect: false,
-              decoration: formFieldInputDecoration(
-                context,
-              ).copyWith(labelText: label, prefixIcon: Icon(icon)),
-            ),
-          ),
-        ),
         const SizedBox(height: AppSpacing.md),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _BackButton(onPressed: onBack),
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        Text(
+          title,
+          style: AppTextStyle.headlineLarge,
+          color: context.colors.contentPrimary,
+        ),
       ],
     );
   }
 }
 
-class _OrDivider extends StatelessWidget {
-  final String label;
-  const _OrDivider({required this.label});
+// shortcut: Figma's outlined round back button comes from another library
+// and is not in LP-DS (designer question 2), so it is a hairline ring around
+// LpButton.icon, local to this page. Move it to LP-DS if the designer adds it.
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onPressed});
+
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Divider(color: Theme.of(context).colorScheme.outline)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: myText(
-            label,
-            TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            TextAlign.center,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: context.colors.effectHairline),
+      ),
+      child: SizedBox.square(
+        dimension: LpButtonSizes.iconButtonM,
+        child: Center(
+          child: LpButton.icon(
+            icon: PhosphorIcons.arrowLeft, // mirrors in RTL (DESIGN.md 3.10)
+            semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: onPressed,
           ),
         ),
-        Expanded(child: Divider(color: Theme.of(context).colorScheme.outline)),
-      ],
-    );
-  }
-}
-
-class _SocialButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  const _SocialButton({
-    required this.label,
-    required this.icon,
-    this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: 22),
-      label: design.Text(label),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadii.button)),
-        ),
-        side: BorderSide(color: Theme.of(context).colorScheme.outline),
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
       ),
     );
   }
