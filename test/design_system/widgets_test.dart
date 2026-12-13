@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter/widgets.dart' as flutter show Text;
@@ -432,6 +433,42 @@ void main() {
     expect(find.text('Two'), findsOneWidget);
     expect(find.text('Next'), findsNothing);
     expect(find.byType(Sheet), findsOneWidget);
+  });
+
+  testWidgets('nearby text is not read as part of Button', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _withoutMaterial(
+          Center(
+            child: Semantics(
+              container: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Pick what helps'),
+                  Button(label: 'Go', onPressed: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      // Button's own label is read twice (Semantics label + its Text), a
+      // separate issue; this checks only that the nearby text stays out.
+      final SemanticsNode button = find.semantics
+          .byPredicate((node) => node.flagsCollection.isButton)
+          .evaluate()
+          .single;
+      expect(button.label, isNot(contains('Pick what helps')));
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        find.semantics.byLabel('Pick what helps').evaluate().single,
+        matchesSemantics(label: 'Pick what helps'),
+      );
+    } finally {
+      handle.dispose();
+    }
   });
 }
 
