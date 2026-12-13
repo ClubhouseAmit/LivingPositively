@@ -707,6 +707,33 @@ void main() {
       expect(find.byIcon(PhosphorIconsFill.warning), findsNothing);
     });
 
+    testWidgets('a sign-up error scrolls into view on a small phone', (
+      tester,
+    ) async {
+      await pumpWithProviders(
+        tester,
+        const AuthPage(),
+        surfaceSize: const Size(360, 640),
+      );
+      await _openEmail(tester);
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(EditableText);
+      await tester.enterText(fields.at(1), 'person@example.com');
+      await tester.enterText(fields.at(2), 'secret');
+      await tester.enterText(fields.at(3), 'different');
+      final submit = find.widgetWithText(LpButton, 'Create Account');
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      final Rect alert = tester.getRect(find.byType(LpAlert));
+      expect(alert.top, greaterThanOrEqualTo(0));
+      expect(alert.bottom, lessThanOrEqualTo(640));
+    });
+
     testWidgets('should report social sign-in failures', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       try {

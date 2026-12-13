@@ -27,15 +27,50 @@ abstract final class _AuthLayout {
   static const fieldsToActions = 80.0;
 }
 
-/// Spinner while signing in, else the error, else nothing.
-class _AuthStatus extends StatelessWidget {
+/// Spinner while signing in, else the error, else nothing. It sits below the
+/// buttons, so it scrolls itself into view: on a small screen or with large
+/// text it would otherwise be below the bottom edge.
+class _AuthStatus extends StatefulWidget {
   const _AuthStatus({required this.isLoading, required this.errorMessage});
 
   final bool isLoading;
   final String? errorMessage;
 
   @override
+  State<_AuthStatus> createState() => _AuthStatusState();
+}
+
+class _AuthStatusState extends State<_AuthStatus> {
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_AuthStatus oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isLoading != widget.isLoading ||
+        oldWidget.errorMessage != widget.errorMessage) {
+      _reveal();
+    }
+  }
+
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bool isLoading = widget.isLoading;
+    final String? errorMessage = widget.errorMessage;
     if (isLoading) {
       // shortcut: Material spinner in the accent color; LP-DS has no loading
       // indicator yet (designer question 3). Replace when it has one.
