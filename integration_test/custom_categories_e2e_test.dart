@@ -132,6 +132,17 @@ Future<void> _waitForWidget(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
+Future<void> _saveCategory(WidgetTester tester) async {
+  final save = find.text('הוספת קטגוריה');
+  await tester.ensureVisible(save);
+  await tester.tap(save);
+  await tester.pumpAndSettle();
+
+  // Entered text also matches the open editor. The add action returns only
+  // after SharedPreferences has finished writing both lists.
+  await _waitForWidget(tester, find.text('+ הוספת קטגוריה'));
+}
+
 Future<void> _tapUntilVisible(
   WidgetTester tester,
   Finder target,
@@ -198,9 +209,7 @@ void main() {
         find.byKey(const Key('custom-category-description-field')),
         'טקסט עברי חופשי שנשאר כמו שהוקלד',
       );
-      await tester.ensureVisible(find.text('הוספת קטגוריה'));
-      await tester.tap(find.text('הוספת קטגוריה'));
-      await tester.pumpAndSettle();
+      await _saveCategory(tester);
 
       await _waitForWidget(tester, find.text('כותרת מהאינטגרציה'));
       await _waitForWidget(
@@ -208,11 +217,6 @@ void main() {
         find.text('טקסט עברי חופשי שנשאר כמו שהוקלד'),
       );
 
-      // The Android SharedPreferences bridge completes after the frame that
-      // dispatches the save action. Wait for the editor to close before
-      // starting the next add flow, rather than treating its still-visible
-      // entered text as proof that the first category was committed.
-      await _waitForWidget(tester, find.text('+ הוספת קטגוריה'));
       await tester.ensureVisible(find.text('+ הוספת קטגוריה'));
       await tester.tap(find.text('+ הוספת קטגוריה'));
       await tester.pumpAndSettle();
@@ -238,9 +242,7 @@ void main() {
         find.byKey(const Key('custom-category-description-field')),
         'English notes stay English',
       );
-      await tester.ensureVisible(find.text('הוספת קטגוריה'));
-      await tester.tap(find.text('הוספת קטגוריה'));
-      await tester.pumpAndSettle();
+      await _saveCategory(tester);
       await _waitForWidget(tester, find.text('Integration English title'));
 
       expect(
