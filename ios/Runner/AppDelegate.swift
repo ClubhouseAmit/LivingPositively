@@ -111,8 +111,9 @@ import MessageUI
       return nil
     }
 
-    while let presentedViewController = presenter.presentedViewController,
-      !presentedViewController.isBeingDismissed {
+    while let presentedViewController = presenter.presentedViewController {
+      // UIKit can reject a second presentation without calling its completion.
+      guard !presentedViewController.isBeingDismissed else { return nil }
       presenter = presentedViewController
     }
     return presenter
