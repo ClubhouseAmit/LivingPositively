@@ -274,27 +274,19 @@ void main() {
       );
     });
 
-    testWidgets('text variants reject iconAsset and an end icon', (
-      tester,
-    ) async {
-      for (final button in [
-        LpButton(
-          label: 'Go',
-          onPressed: () {},
-          variant: LpButtonVariant.text,
-          iconAsset: 'assets/icons/plus.svg',
+    testWidgets('text variants reject an end icon', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          LpButton(
+            label: 'Go',
+            onPressed: () {},
+            variant: LpButtonVariant.textAccent,
+            icon: Icons.add,
+            iconPosition: LpIconPosition.end,
+          ),
         ),
-        LpButton(
-          label: 'Go',
-          onPressed: () {},
-          variant: LpButtonVariant.textAccent,
-          icon: Icons.add,
-          iconPosition: LpIconPosition.end,
-        ),
-      ]) {
-        await tester.pumpWidget(_host(button));
-        expect(tester.takeException(), isAssertionError);
-      }
+      );
+      expect(tester.takeException(), isAssertionError);
     });
 
     testWidgets('iconAsset draws an SVG, tinted unless keepIconColors', (
@@ -449,6 +441,49 @@ void main() {
       expect(_iconColorIn(tester, LpButton), AppColors.contentSecondary);
       await gesture.up();
     });
+  });
+
+  testWidgets('text variant iconAsset sits on the start side, tinted', (
+    tester,
+  ) async {
+    Future<SvgPicture> pump(
+      VoidCallback? onPressed,
+      TextDirection direction,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          LpButton(
+            variant: LpButtonVariant.text,
+            label: 'Add',
+            onPressed: onPressed,
+            iconAsset: 'assets/icons/plus.svg',
+          ),
+          direction: direction,
+        ),
+      );
+      return tester.widget<SvgPicture>(find.byType(SvgPicture));
+    }
+
+    double svgX() => tester.getCenter(find.byType(SvgPicture)).dx;
+    double labelX() => tester.getCenter(find.text('Add')).dx;
+
+    final SvgPicture idle = await pump(() {}, TextDirection.ltr);
+    expect(
+      tester.getSize(find.byType(SvgPicture)).width,
+      LpButtonSizes.textButtonIcon,
+    );
+    expect(
+      idle.colorFilter,
+      const ColorFilter.mode(AppColors.contentPrimary, BlendMode.srcIn),
+    );
+    expect(svgX(), lessThan(labelX()));
+
+    final SvgPicture disabled = await pump(null, TextDirection.rtl);
+    expect(
+      disabled.colorFilter,
+      const ColorFilter.mode(AppColors.contentTertiary, BlendMode.srcIn),
+    );
+    expect(svgX(), greaterThan(labelX()));
   });
 
   testWidgets('textAccent is accent idle, pressed and disabled', (
