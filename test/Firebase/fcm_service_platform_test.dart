@@ -282,6 +282,34 @@ void main() {
       },
     );
 
+    test(
+      'should deliver an iOS cold-start tap once when APNs becomes ready',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        String? apnsToken;
+        _configureSuccessfulInitialization(
+          apnsToken: null,
+          getApnsToken: () async => apnsToken,
+          getToken: () async => 'fcm-token',
+        );
+        var taps = 0;
+        FcmService.onNotificationTap = () => taps++;
+        FcmService.debugGetInitialMessageOverride = () async =>
+            const RemoteMessage(messageId: 'cold-start');
+
+        await FcmService.initialize();
+        expect(taps, 0);
+        apnsToken = 'apns-token';
+        await FcmService.initialize();
+        await Future<void>.delayed(Duration.zero);
+        expect(taps, 1);
+
+        FcmService.onAppResumed();
+        await Future<void>.delayed(Duration.zero);
+        expect(taps, 1);
+      },
+    );
+
     test('should coalesced sign-in saves the token for the new user', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       String? uid;

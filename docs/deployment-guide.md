@@ -17,7 +17,7 @@ The authoritative automation is [Build production artifacts](../.github/workflow
 | --- | --- | --- |
 | Notification backend | Node 22 install, tests, production dependency audit | Provision changed notification content and deploy changed Functions to `mezilondb` after the aggregate and Functions checks pass |
 | Android | Signed AAB artifact, unit and emulator checks | AAB published to Google Play **internal testing** after dependent gates and the notification-backend gate pass |
-| iOS | Simulator FCM integration test | Same test; **no signed IPA or App Store upload** |
+| iOS | [iOS 27 launch check](../.github/workflows/_ios-launch.yml) and separate FCM telemetry | Same checks. Signing and TestFlight distribution remain manual. |
 | Web | Development Azure static-site deployment when credentials are available | Production Azure static-site deployment |
 
 Merging is therefore a release action for changed notification content or
@@ -338,6 +338,37 @@ Verify the archive's version, signing, capabilities, and intended telemetry
 configuration. Upload the resulting IPA through the team's approved
 TestFlight/App Store procedure. Simulator CI does not prove physical-device
 APNs delivery or provider sign-in works.
+
+#### Verify scene callbacks before releasing
+
+The iOS 27 check starts the regular Runner with XCTest, waits for a Flutter
+frame, and checks the scene, plugin registry and notification delegate. A
+second launch uses the Dart integration entry point to exercise the native
+SMS and local notification channels. That entry point substitutes APNs and
+listener setup. Its success alone cannot establish that a push tap reaches
+Dart. A failed launch check fails the workflow. Merge protection is configured
+separately in GitHub.
+
+Use the same signed candidate on an iOS 27 phone, an iOS 26 phone, and an
+older supported iPhone. Record the build, device, OS, and result of each
+check in the release notes. Use a test account and a test contact.
+
+- [ ] Sign in with Google, verify the app resumes signed in, then sign out.
+  Cancel a second attempt and verify the sign-in screen responds.
+- [ ] Allow notifications and register a reminder. With Runner terminated,
+  tap a delivered push. Verify one launch to the root screen. Repeat with
+  a nested page open in the background and verify it returns to the root.
+  Use synthetic test data. In a diagnostic build, count breakpoint hits at
+  `FcmService.handleInitialMessage` and expect one per tap. Keep console logs
+  out of release notes because they can contain the notification payload.
+- [ ] Open an external HTTPS link and switch back. Check the original screen
+  responds and opens a second link.
+- [ ] From SOS, open SMS after dismissing the location prompt. Check the
+  recipient and body, cancel without sending, and reopen. With SMS unavailable,
+  verify the failure message offers to copy the number.
+- [ ] Mark phone-auth reCAPTCHA as inapplicable while the app has no phone
+  sign-in flow. If enabled, verify the verification page returns to the app
+  and the code prompt appears.
 
 ## 6. Web deployment configuration
 
