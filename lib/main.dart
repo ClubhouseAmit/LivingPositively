@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:mazilon/util/async/global_enums.dart';
 import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -39,16 +40,15 @@ List<String> checkboxCollectionNames = [
   // Add the new table name
 ];
 
-// Phase 10B (ADR-005 § B): `firebaseInitializer` is a dependency-injection
-// seam used only by tests (`integration_test/bootstrap_full_test.dart`).
-// Production callers (`bootstrapApp` below) omit it and accept the default
-// `Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`
-// — behavior-preserving by construction.
+// Test overrides let bootstrap_full_test exercise startup without Firebase.
 Future<void> initializeApp({
   Future<void> Function()? firebaseInitializer,
   void Function()? locatorSetup,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (defaultTargetPlatform == TargetPlatform.iOS && !kIsWeb) {
+    FcmService.bufferNotificationTaps();
+  }
   await (firebaseInitializer ??
       () => Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,

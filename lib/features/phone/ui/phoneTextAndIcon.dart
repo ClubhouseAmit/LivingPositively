@@ -89,8 +89,8 @@ Future<void> launchWithFeedback(
   bool ok;
   try {
     ok = await launch();
-  } catch (error, stackTrace) {
-    debugPrint('launchWithFeedback caught $error\n$stackTrace');
+  } catch (error) {
+    debugPrint('Contact action failed (${error.runtimeType}).');
     ok = false;
   }
   if (!ok) {
@@ -159,7 +159,7 @@ Future<bool> _launchUriWithLogging(
 }) async {
   final launched = await launchUrl(uri, mode: mode);
   if (!launched) {
-    debugPrint('Could not launch $uri');
+    debugPrint('External app launch failed.');
   }
   return launched;
 }
@@ -213,7 +213,7 @@ Future<bool> openTextMessage(String number, {String body = ''}) async {
       'body': trimmedBody,
     });
     if (composed != true) {
-      debugPrint('Could not compose SMS for $number');
+      debugPrint('SMS composer unavailable.');
     }
     return composed ?? false;
   }

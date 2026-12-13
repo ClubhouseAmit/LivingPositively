@@ -3,12 +3,25 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
+import 'package:mazilon/features/phone/ui/phoneTextAndIcon.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(FcmService.resetForTesting);
   tearDown(FcmService.resetForTesting);
+
+  group('iOS launch', () {
+    testWidgets('should reach the native SMS composer channel', (_) async {
+      expect(defaultTargetPlatform, TargetPlatform.iOS);
+      // An empty recipient must be rejected before MessageUI can open a sheet.
+      // A missing or misnamed native handler throws MissingPluginException.
+      final result = await openTextMessage('').timeout(
+        const Duration(seconds: 10),
+      );
+      expect(result, isFalse);
+    });
+  });
 
   testWidgets('iOS initialization defers FCM until APNs is ready', (_) async {
     expect(

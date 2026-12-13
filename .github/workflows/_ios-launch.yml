@@ -1,0 +1,111 @@
+name: iOS launch smoke test
+
+on:
+  workflow_call:
+    secrets:
+      FIREBASE_OPTIONS:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launch:
+    name: iOS 27 launch (advisory)
+    runs-on: xcode-27
+    continue-on-error: true
+    timeout-minutes: 75
+    env:
+      FLUTTER_SWIFT_PACKAGE_MANAGER: "true"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          cache: true
+
+      - name: Identify the Xcode build and locked dependencies
+        id: inputs
+        shell: bash
+        run: |
+          xcodebuild -version
+          echo "xcode=$(xcodebuild -version | tail -1 | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
+          # Hash tracked inputs without scanning the workspace. A missing lockfile contributes no entry.
+          deps=$(git ls-tree HEAD -- ios/Podfile ios/Podfile.lock pubspec.lock | git hash-object --stdin)
+          echo "dependencies=$deps" >> "$GITHUB_OUTPUT"
+
+      - name: Cache native dependency downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods/repos
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
+          key: ios-launch-${{ runner.arch }}-${{ steps.inputs.outputs.xcode }}-${{ steps.inputs.outputs.dependencies }}
+
+      - name: Select an iOS 27 iPhone and verify the SDK
+        timeout-minutes: 10
+        id: simulator
+        run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "Simulator SDK $sdk"
+          [[ "$sdk" == 27.* ]] || exit 1
+          device=$(xcrun simctl list devices available -j | jq -er '
+            [.devices | to_entries[] | select(.key | contains(".iOS-27-"))
+             | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
+
+      - name: Configure Flutter, Swift packages and CocoaPods
+        id: configure
+        timeout-minutes: 30
+        env:
+          FIREBASE_OPTIONS: ${{ secrets.FIREBASE_OPTIONS }}
+        run: |
+          if [[ -n "$FIREBASE_OPTIONS" ]]; then
+            printf '%s' "$FIREBASE_OPTIONS" | base64 --decode > lib/util/Firebase/firebase_options.dart
+          fi
+          flutter pub get
+          flutter build ios --simulator --debug --config-only --no-pub
+
+      # Only native XCTest here. The Dart tests run in _ios-integration.yml
+      # with its FrontBoard retry, VM-service recovery and cleanup.
+      - name: Launch Runner and verify the SMS presenter
+        id: native
+        timeout-minutes: 30
+        run: |
+          xcodebuild test -quiet -workspace ios/Runner.xcworkspace -scheme Runner \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -parallel-testing-enabled NO \
+            -only-testing:RunnerTests/RunnerTests \
+            -resultBundlePath LaunchTests.xcresult
+          xcrun xcresulttool get test-results summary --path LaunchTests.xcresult |
+            jq -e '.passedTests >= 2 and .failedTests == 0'
+
+      - name: Report advisory result even when setup fails
+        if: always()
+        env:
+          SIMULATOR: ${{ steps.simulator.outcome }}
+          CONFIGURE: ${{ steps.configure.outcome }}
+          NATIVE: ${{ steps.native.outcome }}
+        run: |
+          printf '### iOS 27 advisory check\n\nSimulator %s · Dependencies %s · Native tests %s\n' \
+            "$SIMULATOR" "$CONFIGURE" "$NATIVE" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$NATIVE" != success ]]; then
+            echo "::warning::iOS 27 launch and SMS presentation were not verified ($NATIVE)."
+          fi
+
+      - name: Upload launch diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-launch-diagnostics
+          retention-days: 5
+          path: |
+            LaunchTests.xcresult
+            ~/Library/Logs/DiagnosticReports/Runner*.ips
