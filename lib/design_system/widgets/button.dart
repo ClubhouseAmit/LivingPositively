@@ -102,8 +102,6 @@ class _ButtonState extends State<Button> {
     }
 
     return Semantics(
-      // Its own node, so nearby text isn't read as part of its name.
-      container: true,
       button: true,
       enabled: enabled,
       label: widget.label,
