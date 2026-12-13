@@ -68,6 +68,11 @@ jobs:
       shard-result: ${{ needs.integration-test-shard.result }}
       inventory-result: ${{ needs.integration-test-inventory.result }}
 
+  ios-launch:
+    uses: ./.github/workflows/_ios-launch.yml
+    secrets:
+      FIREBASE_OPTIONS: ${{ secrets.FIREBASE_OPTIONS }}
+
   integration-test-ios:
     # TELEMETRY-ONLY (ADR-006 §"Quality gate shape") — green-on-failure and
     # deliberately absent from coverage-aggregate's needs. No `needs:` here
