@@ -274,6 +274,29 @@ void main() {
       );
     });
 
+    testWidgets('text variants reject iconAsset and an end icon', (
+      tester,
+    ) async {
+      for (final button in [
+        LpButton(
+          label: 'Go',
+          onPressed: () {},
+          variant: LpButtonVariant.text,
+          iconAsset: 'assets/icons/plus.svg',
+        ),
+        LpButton(
+          label: 'Go',
+          onPressed: () {},
+          variant: LpButtonVariant.textAccent,
+          icon: Icons.add,
+          iconPosition: LpIconPosition.end,
+        ),
+      ]) {
+        await tester.pumpWidget(_host(button));
+        expect(tester.takeException(), isAssertionError);
+      }
+    });
+
     testWidgets('iconAsset draws an SVG, tinted unless keepIconColors', (
       tester,
     ) async {

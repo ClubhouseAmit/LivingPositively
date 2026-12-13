@@ -423,7 +423,9 @@ accent/pressed while held, accent/muted disabled. `iconPosition:
 LpIconPosition.end` puts the icon after the label, as Figma's login buttons
 draw it (left of Hebrew text). `iconAsset: 'assets/icons/<name>.svg'` takes
 a custom SVG icon (§3.10) in place of `icon`, tinted like the label;
-`keepIconColors: true` leaves it untinted (`google.svg`). See §1A
+`keepIconColors: true` leaves it untinted (`google.svg`). Both options are for
+the pill button only: text variants assert against `iconAsset` and an end icon
+until a screen needs them (Figma's `button-text` has a `plus` SVG slot). See §1A
 for when screens may use it. Until a screen is migrated, it keeps the widgets
 below.
 

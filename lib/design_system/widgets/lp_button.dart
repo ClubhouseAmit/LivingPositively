@@ -124,14 +124,16 @@ class LpButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
 
-  /// Main button only: a custom SVG icon from `assets/icons/` (DESIGN.md
-  /// 3.10) in place of [icon], drawn at icon size in the label's color.
+  /// Pill button only (not the text variants yet): a custom SVG icon from
+  /// `assets/icons/` (DESIGN.md 3.10) in place of [icon], drawn at icon size
+  /// in the label's color.
   final String? iconAsset;
 
   /// Draw [iconAsset] in its own colors, untinted (`google.svg`).
   final bool keepIconColors;
 
-  /// Where [icon] sits for the main button. Ignored by [LpButton.icon].
+  /// Where [icon] sits on the pill button. Text variants support only
+  /// [LpIconPosition.start]; ignored by [LpButton.icon].
   final LpIconPosition iconPosition;
   final LpButtonVariant variant;
   final LpButtonSize size;
@@ -258,6 +260,13 @@ class LpButton extends StatefulWidget {
   // -- LpButtonVariant.text --
 
   Widget _buildTextFace(BuildContext context, bool pressed) {
+    // shortcut: text buttons draw a font icon before the label only. Figma's
+    // button-text has an SVG icon slot (`plus`); add iconAsset here with the
+    // first screen that uses it.
+    assert(
+      iconAsset == null && iconPosition == LpIconPosition.start,
+      'text buttons support neither iconAsset nor iconPosition.end yet',
+    );
     final Color color = _mainLook(context.colors, pressed).content;
     return ConstrainedBox(
       constraints: const BoxConstraints(
