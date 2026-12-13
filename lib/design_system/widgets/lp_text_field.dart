@@ -44,6 +44,7 @@ class LpTextField extends StatefulWidget {
     this.errorText,
     this.enabled = true,
     this.obscureText = false,
+    this.autocorrect = true,
     this.keyboardType,
   }) : _family = _Family.box,
        placeholder = null,
@@ -64,7 +65,8 @@ class LpTextField extends StatefulWidget {
        label = null,
        icon = null,
        errorText = null,
-       obscureText = false;
+       obscureText = false,
+       autocorrect = true;
 
   // Block-bodied and right after the constructors: check_guidelines' text
   // scan reads an initializer list as open until the next `  }` line.
@@ -96,6 +98,10 @@ class LpTextField extends StatefulWidget {
 
   final bool enabled;
   final bool obscureText;
+
+  /// Box field only. False for emails, names and passwords, so a keyboard
+  /// can't "correct" them while typing.
+  final bool autocorrect;
   final TextInputType? keyboardType;
 
   final LpTextFieldSize size;
@@ -191,10 +197,7 @@ class _LpTextFieldState extends State<LpTextField>
   bool get _empty => _controller.text.isEmpty;
 
   bool get _showClear =>
-      widget.enabled &&
-      widget.clearIcon != null &&
-      _focus.hasFocus &&
-      !_empty;
+      widget.enabled && widget.clearIcon != null && _focus.hasFocus && !_empty;
 
   Widget _interactive(Widget child) {
     return IgnorePointer(
@@ -216,6 +219,7 @@ class _LpTextFieldState extends State<LpTextField>
         focusNode: _focus,
         readOnly: !widget.enabled,
         obscureText: widget.obscureText,
+        autocorrect: widget.autocorrect,
         keyboardType: widget.keyboardType ?? TextInputType.text,
         style: style.copyWith(
           color: color,

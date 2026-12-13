@@ -542,6 +542,43 @@ void main() {
       expect(find.text('An error occurred. Please try again.'), findsOneWidget);
     });
 
+    testWidgets('back stays on the email view while sign-in is pending', (
+      tester,
+    ) async {
+      final pending = Completer<UserCredential>();
+      AuthService.debugSignInWithEmailOverride = (_, _) => pending.future;
+
+      await pumpWithProviders(
+        tester,
+        const AuthPage(),
+        surfaceSize: const Size(1024, 1800),
+      );
+      await _openEmail(tester);
+      final fields = find.byType(EditableText);
+      await tester.enterText(fields.at(0), 'person@example.com');
+      await tester.enterText(fields.at(1), 'secret');
+      for (final field in fields.evaluate()) {
+        expect((field.widget as EditableText).autocorrect, isFalse);
+      }
+      await tester.tap(find.widgetWithText(LpButton, 'Sign In'));
+      await tester.pump();
+
+      final landing = find.byWidgetPredicate(
+        (widget) => widget.runtimeType.toString() == '_AuthLanding',
+      );
+      await tester.tap(find.byIcon(PhosphorIcons.arrowLeft));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(landing, findsNothing);
+
+      pending.completeError(FirebaseAuthException(code: 'wrong-password'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(PhosphorIcons.arrowLeft));
+      await tester.pumpAndSettle();
+      expect(landing, findsOneWidget);
+    });
+
     testWidgets('marks the fields for sign-in field errors', (tester) async {
       var code = 'invalid-email';
       AuthService.debugSignInWithEmailOverride = (email, password) async {

@@ -4,12 +4,14 @@ part of '../../../pages/auth_page.dart';
 class _LoginForm extends StatefulWidget {
   final Future<void> Function(User user) onSuccess;
   final VoidCallback onBack;
+  final ValueChanged<bool> onBusy;
   final VoidCallback onSignup;
 
   const _LoginForm({
     super.key,
     required this.onSuccess,
     required this.onBack,
+    required this.onBusy,
     required this.onSignup,
   });
 
@@ -54,6 +56,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
       _errorMessage = null;
       _clearFieldErrors();
     });
+    widget.onBusy(true);
     try {
       final result = await AuthService.signInWithEmail(email, password);
       final user = result.user ?? AuthService.currentUser;
@@ -68,6 +71,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
+      widget.onBusy(false);
     }
   }
 
@@ -102,11 +106,15 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
       children: [
-        _EmailHeader(title: appLocale.authEmailSignIn, onBack: widget.onBack),
+        _EmailHeader(
+          title: appLocale.authEmailSignIn,
+          onBack: _isLoading ? null : widget.onBack,
+        ),
         const SizedBox(height: AppSpacing.xxxl),
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
+          autocorrect: false,
           controller: _emailController,
           label: appLocale.authEmailFieldLabel,
           keyboardType: TextInputType.emailAddress,
@@ -118,6 +126,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
+          autocorrect: false,
           controller: _passwordController,
           label: appLocale.authPasswordHint,
           obscureText: true,

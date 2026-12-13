@@ -124,7 +124,15 @@ enum _AuthView { landing, login, signup }
 class _AuthPageState extends LPExtendedState<AuthPage> {
   _AuthView _view = _AuthView.landing;
 
+  /// An email request is in flight: back must not leave its view, or the
+  /// user could start another sign-in or skip while it completes.
+  bool _busy = false;
+
   void _show(_AuthView view) => setState(() => _view = view);
+
+  void _setBusy(bool busy) {
+    if (mounted) setState(() => _busy = busy);
+  }
 
   Future<void> _onAuthSuccess(
     User user,
@@ -165,7 +173,7 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
   }
 
   void _onPopInvoked(bool didPop, Object? result) {
-    if (!didPop) _show(_AuthView.landing);
+    if (!didPop && !_busy) _show(_AuthView.landing);
   }
 
   Widget _buildView(UserInformation userInfo) {
@@ -185,12 +193,14 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
         key: const ValueKey(_AuthView.login),
         onSuccess: onSuccess,
         onBack: onBack,
+        onBusy: _setBusy,
         onSignup: () => _show(_AuthView.signup),
       ),
       _AuthView.signup => _SignupForm(
         key: const ValueKey(_AuthView.signup),
         onSuccess: onSuccess,
         onBack: onBack,
+        onBusy: _setBusy,
         onLogin: () => _show(_AuthView.login),
       ),
     };

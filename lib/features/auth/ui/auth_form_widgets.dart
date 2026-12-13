@@ -64,7 +64,9 @@ class _EmailHeader extends StatelessWidget {
   const _EmailHeader({required this.title, required this.onBack});
 
   final String title;
-  final VoidCallback onBack;
+
+  /// Null disables back (while a request is in flight).
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +95,7 @@ class _EmailHeader extends StatelessWidget {
 class _BackButton extends StatelessWidget {
   const _BackButton({required this.onPressed});
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

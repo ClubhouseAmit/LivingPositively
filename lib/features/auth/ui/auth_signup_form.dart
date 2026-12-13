@@ -4,12 +4,14 @@ part of '../../../pages/auth_page.dart';
 class _SignupForm extends StatefulWidget {
   final Future<void> Function(User user) onSuccess;
   final VoidCallback onBack;
+  final ValueChanged<bool> onBusy;
   final VoidCallback onLogin;
 
   const _SignupForm({
     super.key,
     required this.onSuccess,
     required this.onBack,
+    required this.onBusy,
     required this.onLogin,
   });
 
@@ -59,6 +61,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
       _errorMessage = null;
       _emailError = null;
     });
+    widget.onBusy(true);
     try {
       final result = await AuthService.signUpWithEmail(email, password);
       if (_nameController.text.trim().isNotEmpty) {
@@ -92,6 +95,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
+      widget.onBusy(false);
     }
   }
 
@@ -101,11 +105,15 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
       children: [
-        _EmailHeader(title: appLocale.authSignupTab, onBack: widget.onBack),
+        _EmailHeader(
+          title: appLocale.authSignupTab,
+          onBack: _isLoading ? null : widget.onBack,
+        ),
         const SizedBox(height: AppSpacing.xxxl),
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
+          autocorrect: false,
           controller: _nameController,
           label: appLocale.authNameHint,
         ),
@@ -113,6 +121,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
+          autocorrect: false,
           controller: _emailController,
           label: appLocale.authEmailFieldLabel,
           keyboardType: TextInputType.emailAddress,
@@ -126,6 +135,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
+          autocorrect: false,
           controller: _passwordController,
           label: appLocale.authPasswordHint,
           obscureText: true,
@@ -134,6 +144,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
+          autocorrect: false,
           controller: _confirmPasswordController,
           label: appLocale.authConfirmPasswordHint,
           obscureText: true,
