@@ -28,20 +28,15 @@ jobs:
           flutter-version: "3.47.8"
           cache: true
 
-      - name: Select an iOS 27 iPhone and verify the SDK
-        timeout-minutes: 10
-        id: simulator
+      - name: Identify the Xcode build and locked dependencies
+        id: inputs
+        shell: bash
         run: |
           xcodebuild -version
           echo "xcode=$(xcodebuild -version | tail -1 | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
-          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
-          echo "Simulator SDK $sdk"
-          [[ "$sdk" == 27.* ]] || exit 1
-          device=$(xcrun simctl list devices available -j | jq -er '
-            [.devices | to_entries[] | select(.key | contains(".iOS-27-"))
-             | .value[] | select(.name | startswith("iPhone"))][0].udid')
-          echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$device" -b
+          # Avoid a workspace scan while CoreSimulator is starting.
+          deps=$(git rev-parse HEAD:ios/Podfile HEAD:ios/Podfile.lock HEAD:pubspec.lock | git hash-object --stdin)
+          echo "dependencies=$deps" >> "$GITHUB_OUTPUT"
 
       - name: Cache native dependency downloads
         uses: actions/cache@v5
@@ -51,7 +46,20 @@ jobs:
             ~/.cocoapods/repos
             ~/Library/Caches/org.swift.swiftpm
             ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
-          key: ios-launch-${{ runner.arch }}-${{ steps.simulator.outputs.xcode }}-${{ hashFiles('ios/Podfile*', 'pubspec.lock') }}
+          key: ios-launch-${{ runner.arch }}-${{ steps.inputs.outputs.xcode }}-${{ steps.inputs.outputs.dependencies }}
+
+      - name: Select an iOS 27 iPhone and verify the SDK
+        timeout-minutes: 10
+        id: simulator
+        run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "Simulator SDK $sdk"
+          [[ "$sdk" == 27.* ]] || exit 1
+          device=$(xcrun simctl list devices available -j | jq -er '
+            [.devices | to_entries[] | select(.key | contains(".iOS-27-"))
+             | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
 
       - name: Configure Flutter, Swift packages and CocoaPods
         id: configure
@@ -94,7 +102,7 @@ jobs:
 
       - name: Upload launch diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ios-launch-diagnostics
           retention-days: 5
