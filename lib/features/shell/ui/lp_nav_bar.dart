@@ -3,20 +3,33 @@ import 'dart:ui' show ImageFilter, SemanticsRole;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart' hide Text;
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:mazilon/design_system/tokens/button_sizes.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/spacing.dart';
 import 'package:mazilon/design_system/widgets/text.dart';
 
-/// One tab of [LpNavBar]: data, not a widget.
+/// One tab of [LpNavBar]: data, not a widget. Either [icon] (Phosphor,
+/// DESIGN.md §3.10) or [iconAsset] (a custom icon), exactly one.
 class LpNavTab {
-  const LpNavTab({required this.icon, required this.label, this.selectedIcon});
+  const LpNavTab({
+    this.icon,
+    this.iconAsset,
+    required this.label,
+    this.selectedIcon,
+  });
 
-  final IconData icon;
+  /// A Phosphor Regular icon, e.g. `PhosphorIcons.house`.
+  final IconData? icon;
+
+  /// A custom icon from `assets/icons/`, such as Figma's SOS tab
+  /// (`assets/icons/sos.svg`). Figma draws it the same selected or not.
+  final String? iconAsset;
   final String label;
 
-  /// Figma swaps to the filled icon on the selected tab; null keeps [icon].
+  /// Figma swaps to the filled icon on the selected tab
+  /// (`PhosphorIconsFill.house`); null keeps [icon].
   final IconData? selectedIcon;
 }
 
@@ -46,6 +59,10 @@ class LpNavBar extends StatelessWidget {
   static const iconPillHeight = 32.0;
   static const iconSize = 24.0;
 
+  /// Figma stretches the SOS glyph to fill its 24 icon, and the exported
+  /// SVG keeps a 4 margin in its 32 frame: drawn at 32, the glyph is 24.
+  static const svgIconSize = 32.0;
+
   /// Labels grow with the system text size up to this, then ellipsize:
   /// Material's NavigationBar cap. A screen reader still reads the full label.
   static const maxLabelTextScale = 1.3;
@@ -57,6 +74,12 @@ class LpNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // In build, not the initializer: check_guidelines' text scan reads an
+    // initializer assert as an unclosed method.
+    assert(
+      tabs.every((t) => (t.icon == null) != (t.iconAsset == null)),
+      'each tab takes icon or iconAsset, not both',
+    );
     final AppColorTokens colors = context.colors;
     return ClipPath(
       clipper: const ShapeBorderClipper(shape: _shape),
@@ -160,11 +183,21 @@ class LpNavBar extends StatelessWidget {
         width: iconPillWidth,
         height: iconPillHeight,
         child: Center(
-          child: Icon(
-            selected ? tab.selectedIcon ?? tab.icon : tab.icon,
-            size: iconSize,
-            color: colors.contentPrimary,
-          ),
+          child: tab.iconAsset == null
+              ? Icon(
+                  selected ? tab.selectedIcon ?? tab.icon : tab.icon,
+                  size: iconSize,
+                  color: colors.contentPrimary,
+                )
+              : SvgPicture.asset(
+                  tab.iconAsset!,
+                  width: svgIconSize,
+                  height: svgIconSize,
+                  colorFilter: ColorFilter.mode(
+                    colors.contentPrimary,
+                    BlendMode.srcIn,
+                  ),
+                ),
         ),
       ),
     );

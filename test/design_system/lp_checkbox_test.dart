@@ -1,8 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/widgets/lp_checkbox.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 
 /// No `MaterialApp` or `Theme`: only `Directionality` and the color tokens.
 Widget _host(Widget child, {AppColorTokens colors = AppColorTokens.light}) {
@@ -159,5 +160,32 @@ void main() {
       ),
     );
     expect(_decoration(tester).shape, BoxShape.circle);
+  });
+
+  testWidgets('nearby text is not read as part of the checkbox', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _host(
+        Semantics(
+          container: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Pick what helps'),
+              LpCheckbox(
+                value: false,
+                onChanged: (_) {},
+                semanticLabel: 'Walk',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.semantics.byLabel('Walk'), findsOneWidget);
+    expect(find.semantics.byLabel('Pick what helps'), findsOneWidget);
+    handle.dispose();
   });
 }

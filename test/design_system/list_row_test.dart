@@ -7,6 +7,7 @@ import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/widgets/list_row.dart';
 import 'package:mazilon/design_system/widgets/lp_button.dart';
 import 'package:mazilon/design_system/widgets/lp_checkbox.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 
 /// No `MaterialApp` or `Theme`: only `Directionality` and the color tokens.
 Widget _host(
@@ -302,5 +303,28 @@ void main() {
     final double action = tester.getCenter(find.byType(LpButton)).dx;
     expect(box, greaterThan(title));
     expect(title, greaterThan(action));
+  });
+
+  testWidgets('nearby text is not read as part of the checkbox', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _host(
+        Semantics(
+          container: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Pick what helps'),
+              ListRow(title: 'Breathe', checked: false, onChanged: (_) {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.semantics.byLabel('Breathe'), findsOneWidget);
+    expect(find.semantics.byLabel('Pick what helps'), findsOneWidget);
+    handle.dispose();
   });
 }

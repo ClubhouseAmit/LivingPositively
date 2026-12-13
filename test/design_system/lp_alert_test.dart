@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart' hide Text;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lp_phosphor/lp_phosphor.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/widgets/lp_alert.dart';
@@ -28,6 +29,16 @@ Color _background(WidgetTester tester) {
   );
   return (box.decoration as BoxDecoration).color!;
 }
+
+/// The `assets/icons/` SVGs drawn, by asset name, with their color filter.
+Map<String, ColorFilter?> _svgs(WidgetTester tester) => {
+  for (final SvgPicture svg in tester.widgetList<SvgPicture>(
+    find.byType(SvgPicture),
+  ))
+    (svg.bytesLoader as SvgAssetLoader).assetName: svg.colorFilter,
+};
+
+ColorFilter _tint(Color color) => ColorFilter.mode(color, BlendMode.srcIn);
 
 Color? _textColor(WidgetTester tester, String text) =>
     tester.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
@@ -70,6 +81,14 @@ void main() {
     ),
   };
 
+  // Figma's default icon per severity.
+  const svgs = {
+    LpAlertVariant.info: 'assets/icons/info.svg',
+    LpAlertVariant.warning: 'assets/icons/alert_triangle.svg',
+    LpAlertVariant.error: 'assets/icons/close_circle_new.svg',
+    LpAlertVariant.success: 'assets/icons/check_circle_empty.svg',
+  };
+
   for (final MapEntry(key: (variant, dark), value: (bg, fg))
       in expected.entries) {
     testWidgets('${variant.name} in ${dark ? 'dark' : 'light'}', (
@@ -79,10 +98,9 @@ void main() {
         _host(
           LpAlert(
             variant: variant,
-            icon: Icons.info_outline,
             title: 'Title',
             message: 'Message',
-            trailingIcon: Icons.chevron_right,
+            showChevron: true,
           ),
           colors: dark ? AppColorTokens.dark : AppColorTokens.light,
         ),
@@ -90,11 +108,68 @@ void main() {
       expect(_background(tester), bg);
       expect(_textColor(tester, 'Title'), fg);
       expect(_textColor(tester, 'Message'), fg);
-      for (final Icon icon in tester.widgetList<Icon>(find.byType(Icon))) {
-        expect(icon.color, fg, reason: '${icon.icon}');
-      }
+      expect(_svgs(tester), {
+        svgs[variant]!: _tint(fg),
+        'assets/icons/chevron_right.svg': _tint(fg),
+      });
+      expect(find.byType(Icon), findsNothing);
     });
   }
+
+  testWidgets('icons take Figma sizes; the chevron mirrors in RTL', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(const LpAlert(title: 'Title', showChevron: true)),
+    );
+    final [SvgPicture icon, SvgPicture chevron] = tester
+        .widgetList<SvgPicture>(find.byType(SvgPicture))
+        .toList();
+    expect((icon.width, icon.height), (16.0, 16.0));
+    expect(icon.matchTextDirection, isFalse);
+    expect((chevron.width, chevron.height), (24.0, 24.0));
+    expect(chevron.matchTextDirection, isTrue);
+  });
+
+  testWidgets('a Phosphor icon swaps the default one', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const LpAlert(
+          variant: LpAlertVariant.success,
+          icon: PhosphorIcons.shieldStar,
+          title: 'Title',
+        ),
+      ),
+    );
+    final Icon icon = tester.widget<Icon>(find.byType(Icon));
+    expect(icon.icon, PhosphorIcons.shieldStar);
+    expect(icon.size, 16);
+    expect(icon.color, AppColors.notificationsSuccessContent);
+    expect(find.byType(SvgPicture), findsNothing);
+  });
+
+  testWidgets('iconAsset swaps in another custom SVG, tinted', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const LpAlert(
+          variant: LpAlertVariant.error,
+          iconAsset: 'assets/icons/sos.svg',
+          title: 'Title',
+        ),
+      ),
+    );
+    expect(_svgs(tester), {
+      'assets/icons/sos.svg': _tint(AppColors.notificationsErrorContent),
+    });
+    expect(find.byType(Icon), findsNothing);
+  });
+
+  testWidgets('no chevron unless asked, as in Figma', (tester) async {
+    await tester.pumpWidget(_host(const LpAlert(title: 'Title')));
+    expect(_svgs(tester).keys, ['assets/icons/info.svg']);
+  });
 
   testWidgets('a screen reader hears title and message as one node', (
     tester,
@@ -103,7 +178,6 @@ void main() {
     await tester.pumpWidget(
       _host(
         const LpAlert(
-          icon: Icons.info_outline,
           title: 'Saved',
           message: 'Your plan is up to date',
         ),
@@ -128,16 +202,15 @@ void main() {
     await tester.pumpWidget(
       _host(
         LpAlert(
-          icon: Icons.info_outline,
           title: 'Settings',
           message: 'Open settings',
-          trailingIcon: Icons.chevron_right,
+          showChevron: true,
           onTap: () => taps++,
         ),
       ),
     );
     await tester.tap(find.text('Open settings'));
-    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.tap(find.byType(SvgPicture).last); // the chevron
     expect(taps, 2);
     // The text and the tap are on the same node: no unlabeled button stop.
     final Finder node = find.bySemanticsLabel('Settings\nOpen settings');
@@ -155,7 +228,7 @@ void main() {
 
   testWidgets('a title alone is enough', (tester) async {
     await tester.pumpWidget(
-      _host(const LpAlert(icon: Icons.info_outline, title: 'Only a title')),
+      _host(const LpAlert(title: 'Only a title')),
     );
     expect(find.text('Only a title'), findsOneWidget);
     expect(find.byType(LpAlert), findsOneWidget);

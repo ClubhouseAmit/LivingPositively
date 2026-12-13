@@ -115,6 +115,8 @@ class ListRow extends StatelessWidget {
   /// Checkbox and title, read as one checkbox by a screen reader.
   Widget _content(AppColorTokens colors) {
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       checked: checked,
       enabled: true,
       label: title,
