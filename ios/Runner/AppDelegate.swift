@@ -43,22 +43,20 @@ import MessageUI
       let arguments = call.arguments as? [String: Any],
       let number = arguments["number"] as? String,
       let body = arguments["body"] as? String,
-      !number.isEmpty,
-      MFMessageComposeViewController.canSendText()
+      !number.isEmpty
     else {
+      result(false)
+      return
+    }
+    guard MFMessageComposeViewController.canSendText() else {
+      NSLog("SMS unavailable on this device")
       result(false)
       return
     }
 
     DispatchQueue.main.async { [weak self] in
-      guard
-        let self = self,
-        self.activeMessageComposer == nil,
-        let presenter = self.presentationViewController(),
-        presenter.viewIfLoaded?.window != nil,
-        !presenter.isBeingDismissed,
-        !presenter.isBeingPresented
-      else {
+      guard let self = self, self.activeMessageComposer == nil else {
+        NSLog("SMS composer already active or application unavailable")
         result(false)
         return
       }
@@ -69,7 +67,7 @@ import MessageUI
       composer.messageComposeDelegate = self
       self.activeMessageComposer = composer
 
-      presenter.present(composer, animated: true) { [weak self, weak composer] in
+      let presenting = self.presentSmsSheet(composer) { [weak self, weak composer] in
         guard
           let self = self,
           let composer = composer,
@@ -79,7 +77,25 @@ import MessageUI
         }
         result(true)
       }
+      if !presenting {
+        self.activeMessageComposer = nil
+        NSLog("No visible SMS presenter available")
+        result(false)
+      }
     }
+  }
+
+  // MessageUI is unavailable on Simulator. Exercise the same UIKit presentation
+  // with a plain sheet in the hosted launch test.
+  func presentSmsSheet(_ sheet: UIViewController, completion: @escaping () -> Void) -> Bool {
+    guard let presenter = presentationViewController(),
+      presenter.viewIfLoaded?.window != nil,
+      !presenter.isBeingDismissed,
+      !presenter.isBeingPresented else {
+      return false
+    }
+    presenter.present(sheet, animated: true, completion: completion)
+    return true
   }
 
   private func presentationViewController() -> UIViewController? {

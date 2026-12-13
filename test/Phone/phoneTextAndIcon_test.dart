@@ -441,7 +441,12 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(_smsComposeChannel, (call) async => false);
 
+      final messages = <String?>[];
+      final originalPrint = debugPrint;
+      debugPrint = (message, {wrapWidth}) => messages.add(message);
+      addTearDown(() => debugPrint = originalPrint);
       expect(await openTextMessage('555', body: 'HELP'), isFalse);
+      expect(messages, ['SMS composer unavailable.']);
     });
 
     test('iOS native composer errors propagate', () async {

@@ -283,7 +283,7 @@ void main() {
     );
 
     test(
-      'should deliver an iOS cold-start tap once when APNs becomes ready',
+      'should deliver an iOS cold-start tap once even before APNs is ready',
       () async {
         debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
         String? apnsToken;
@@ -298,7 +298,7 @@ void main() {
             const RemoteMessage(messageId: 'cold-start');
 
         await FcmService.initialize();
-        expect(taps, 0);
+        expect(taps, 1);
         apnsToken = 'apns-token';
         await FcmService.initialize();
         await Future<void>.delayed(Duration.zero);
@@ -309,6 +309,75 @@ void main() {
         expect(taps, 1);
       },
     );
+
+    for (final apnsReady in [false, true]) {
+      test(
+        'should retain a broadcast-only launch tap (APNs ready: $apnsReady)',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+          final opened = StreamController<RemoteMessage>.broadcast();
+          addTearDown(opened.close);
+          var token = apnsReady ? 'apns' : null;
+          _configureSuccessfulInitialization(
+            apnsToken: null,
+            getApnsToken: () async => token,
+            getToken: () async => 'fcm',
+          );
+          FcmService.debugOpenedMessagesOverride = opened.stream;
+          FcmService.debugGetInitialMessageOverride = () async => null;
+          FcmService.bufferNotificationTaps();
+          opened.add(const RemoteMessage(messageId: 'launch'));
+          await Future<void>.delayed(Duration.zero);
+          var taps = 0;
+          FcmService.onNotificationTap = () => taps++;
+          await FcmService.initialize();
+          await Future<void>.delayed(Duration.zero);
+          expect(taps, 1);
+
+          token = 'apns';
+          await FcmService.initialize();
+          opened.add(const RemoteMessage(messageId: 'second'));
+          await Future<void>.delayed(Duration.zero);
+          expect(taps, 2);
+          FcmService.resetForTesting();
+          expect(opened.hasListener, isFalse);
+        },
+      );
+    }
+
+    for (final streamFirst in [false, true]) {
+      test(
+        'should merge both launch paths once (stream first: $streamFirst)',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+          _configureSuccessfulInitialization(
+            apnsToken: null,
+            getToken: () async => fail('APNs is not ready'),
+          );
+          final opened = StreamController<RemoteMessage>.broadcast();
+          addTearDown(opened.close);
+          final initial = Completer<RemoteMessage?>();
+          var taps = 0;
+          FcmService.onNotificationTap = () => taps++;
+          FcmService.debugOpenedMessagesOverride = opened.stream;
+          FcmService.debugGetInitialMessageOverride = () => initial.future;
+          await FcmService.initialize();
+          const message = RemoteMessage(messageId: 'same-launch');
+          if (streamFirst) {
+            opened.add(message);
+            await Future<void>.delayed(Duration.zero);
+          }
+          initial.complete(message);
+          await Future<void>.delayed(Duration.zero);
+          if (!streamFirst) opened.add(message);
+          await Future<void>.delayed(Duration.zero);
+          expect(taps, 1);
+          opened.add(const RemoteMessage(messageId: 'another-tap'));
+          await Future<void>.delayed(Duration.zero);
+          expect(taps, 2);
+        },
+      );
+    }
 
     test('should coalesced sign-in saves the token for the new user', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;

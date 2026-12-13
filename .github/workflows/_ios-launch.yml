@@ -6,23 +6,20 @@ on:
       FIREBASE_OPTIONS:
         required: false
   workflow_dispatch:
-  # Exercise edits to this workflow before it reaches the default branch.
-  push:
-    branches-ignore: [main]
-    paths: ['.github/workflows/_ios-launch.yml']
 
 permissions:
   contents: read
 
 jobs:
   launch:
-    name: iOS 27 launch
+    name: iOS 27 launch (advisory)
     runs-on: xcode-27
-    timeout-minutes: 60
+    continue-on-error: true
+    timeout-minutes: 75
     env:
       FLUTTER_SWIFT_PACKAGE_MANAGER: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
@@ -32,9 +29,11 @@ jobs:
           cache: true
 
       - name: Select an iOS 27 iPhone and verify the SDK
-        timeout-minutes: 5
+        timeout-minutes: 10
+        id: simulator
         run: |
           xcodebuild -version
+          echo "xcode=$(xcodebuild -version | tail -1 | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
           sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
           echo "Simulator SDK $sdk"
           [[ "$sdk" == 27.* ]] || exit 1
@@ -44,7 +43,19 @@ jobs:
           echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b
 
+      - name: Cache native dependency downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods/repos
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData/*/SourcePackages
+          key: ios-launch-${{ runner.arch }}-${{ steps.simulator.outputs.xcode }}-${{ hashFiles('ios/Podfile*', 'pubspec.lock') }}
+
       - name: Configure Flutter, Swift packages and CocoaPods
+        id: configure
+        timeout-minutes: 30
         env:
           FIREBASE_OPTIONS: ${{ secrets.FIREBASE_OPTIONS }}
         run: |
@@ -54,19 +65,32 @@ jobs:
           flutter pub get
           flutter build ios --simulator --debug --config-only --no-pub
 
-      - name: Launch Runner and wait for its first Flutter frame
+      # Only native XCTest here. The Dart tests run in _ios-integration.yml
+      # with its FrontBoard retry, VM-service recovery and cleanup.
+      - name: Launch Runner and verify the SMS presenter
+        id: native
+        timeout-minutes: 30
         run: |
           xcodebuild test -quiet -workspace ios/Runner.xcworkspace -scheme Runner \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -parallel-testing-enabled NO \
-            -only-testing:RunnerTests/RunnerTests/testLaunchConnectsFlutterSceneAndRegistersPlugins \
+            -only-testing:RunnerTests/RunnerTests \
             -resultBundlePath LaunchTests.xcresult
           xcrun xcresulttool get test-results summary --path LaunchTests.xcresult |
-            jq -e '.passedTests > 0 and .failedTests == 0'
+            jq -e '.passedTests >= 2 and .failedTests == 0'
 
-      - name: Exercise the SMS and local notification channels from Dart
-        timeout-minutes: 20
-        run: flutter test integration_test/fcm_initialization_ios_test.dart --no-pub -d "$DEVICE_ID"
+      - name: Report advisory result even when setup fails
+        if: always()
+        env:
+          SIMULATOR: ${{ steps.simulator.outcome }}
+          CONFIGURE: ${{ steps.configure.outcome }}
+          NATIVE: ${{ steps.native.outcome }}
+        run: |
+          printf '### iOS 27 advisory check\n\nSimulator %s · Dependencies %s · Native tests %s\n' \
+            "$SIMULATOR" "$CONFIGURE" "$NATIVE" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$NATIVE" != success ]]; then
+            echo "::warning::iOS 27 launch and SMS presentation were not verified ($NATIVE)."
+          fi
 
       - name: Upload launch diagnostics
         if: failure()

@@ -69,14 +69,15 @@ jobs:
       inventory-result: ${{ needs.integration-test-inventory.result }}
 
   ios-launch:
+    # Advisory native launch and SMS checks (ADR-020). No downstream job
+    # depends on this result. Device sign-off is also advisory.
     uses: ./.github/workflows/_ios-launch.yml
     secrets:
       FIREBASE_OPTIONS: ${{ secrets.FIREBASE_OPTIONS }}
 
   integration-test-ios:
-    # TELEMETRY-ONLY (ADR-006 §"Quality gate shape") — green-on-failure and
-    # deliberately absent from coverage-aggregate's needs. No `needs:` here
-    # either: it starts immediately and gates nothing.
+    # The simulator test is advisory and owns the Dart FCM and SMS checks
+    # with VM-service recovery. Android release still waits for job completion.
     uses: ./.github/workflows/_ios-integration.yml
     secrets: inherit
 

@@ -339,19 +339,23 @@ configuration. Upload the resulting IPA through the team's approved
 TestFlight/App Store procedure. Simulator CI does not prove physical-device
 APNs delivery or provider sign-in works.
 
-#### Verify scene callbacks before releasing
+#### Advisory scene callback checks
 
 The iOS 27 check starts the regular Runner with XCTest, waits for a Flutter
-frame, and checks the scene, plugin registry and notification delegate. A
-second launch uses the Dart integration entry point to exercise the native
-SMS and local notification channels. That entry point substitutes APNs and
-listener setup. Its success alone cannot establish that a push tap reaches
-Dart. A failed launch check fails the workflow. Merge protection is configured
-separately in GitHub.
+frame, and checks the scene, plugin registry and notification delegate. It
+dismisses a UIKit alert and uses the production SMS presenter to display a
+test sheet. The separate iOS integration job calls the real SMS and local
+notification channels with simulator recovery enabled. Neither job sends
+SMS or delivers a real push. [ADR-020](adr/ADR-020-ios-launch-checks.md)
+keeps these results advisory for merges and releases.
 
 Use the same signed candidate on an iOS 27 phone, an iOS 26 phone, and an
-older supported iPhone. Record the build, device, OS, and result of each
-check in the release notes. Use a test account and a test contact.
+older supported iPhone if available. The person running a check can record
+it in the PR or release notes. Use a test account and a test contact.
+
+| Tester | Date | Build / commit | Device and OS | Flow | Result and evidence |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | Pass, fail or untested, with a redacted observation |
 
 - [ ] Sign in with Google, verify the app resumes signed in, then sign out.
   Cancel a second attempt and verify the sign-in screen responds.
@@ -359,8 +363,10 @@ check in the release notes. Use a test account and a test contact.
   tap a delivered push. Verify one launch to the root screen. Repeat with
   a nested page open in the background and verify it returns to the root.
   Use synthetic test data. In a diagnostic build, count breakpoint hits at
-  `FcmService.handleInitialMessage` and expect one per tap. Keep console logs
-  out of release notes because they can contain the notification payload.
+  `FcmService.handleInitialMessage` and expect one per tap. Repeat with APNs
+  ready and with the first token read returning null using the existing
+  `debugGetApnsTokenOverride` test hook. Resume once the token is available.
+  Check that the original tap does not repeat. Never record tokens or payloads.
 - [ ] Open an external HTTPS link and switch back. Check the original screen
   responds and opens a second link.
 - [ ] From SOS, open SMS after dismissing the location prompt. Check the

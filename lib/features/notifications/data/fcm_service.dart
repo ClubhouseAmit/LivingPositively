@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart'
@@ -11,6 +12,9 @@ import 'package:mazilon/features/notifications/data/notification_error_reporter.
 import 'package:mazilon/features/notifications/data/notification_platform_policy.dart';
 
 class FcmService {
+  static var _taps = FcmMessageListener();
+  @visibleForTesting
+  static Stream<RemoteMessage>? debugOpenedMessagesOverride;
   static bool _isInitialized = false;
   static bool _listenersRegistered = false;
   static Future<void>? _initialization;
@@ -51,6 +55,9 @@ class FcmService {
 
   @visibleForTesting
   static void resetForTesting() {
+    _taps.dispose();
+    _taps = FcmMessageListener();
+    debugOpenedMessagesOverride = null;
     _testResetGeneration++;
     _isInitialized = false;
     _listenersRegistered = false;
@@ -165,6 +172,7 @@ class FcmService {
   }
 
   static Future<void> _startInitialization({required bool requestPermission}) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) _startTaps();
     final resetGeneration = _testResetGeneration;
     late final Future<void> initialization;
     initialization =
@@ -227,11 +235,6 @@ class FcmService {
     final uid = _currentUserId();
     final token = tokenResult.token;
 
-    _log('=== FCM Ready ===');
-    _log('UID       : $uid');
-    _log('FCM token available: ${token != null}');
-    _log('=================');
-
     _registerListenersOnce();
 
     if (token == null) {
@@ -279,7 +282,6 @@ class FcmService {
         return;
       }
       if (uid != null) {
-        _log('Saving token after sign-in for $uid');
         if (!await _saveTokenToFirestore(uid, token)) {
           _isInitialized = false;
         }
@@ -316,33 +318,33 @@ class FcmService {
 
   static void _registerListenersOnce() {
     if (_listenersRegistered) return;
-    final registerListeners = debugRegisterListenersOverride;
-    if (registerListeners != null) {
-      registerListeners();
-      if (debugGetInitialMessageOverride != null) {
-        _setupInitialMessage();
-      }
-    } else {
-      _registerMessagingListeners();
-    }
+    if (defaultTargetPlatform != TargetPlatform.iOS) _startTaps();
+    (debugRegisterListenersOverride ?? _registerMessagingListeners)();
     _listenersRegistered = true;
   }
 
   static void _registerMessagingListeners() {
     FcmMessageListener.register(
       onTokenRefresh: _handleTokenRefresh,
-      onOpened: handleInitialMessage,
       onFailure: _reportFailure,
     );
-    _setupInitialMessage();
   }
 
-  static void _setupInitialMessage() {
+  static void bufferNotificationTaps() => _taps.bufferOpens(
+    debugOpenedMessagesOverride ?? FirebaseMessaging.onMessageOpenedApp,
+    handleInitialMessage,
+    _reportFailure,
+  );
+
+  static void _startTaps() {
+    bufferNotificationTaps();
     unawaited(
-      FcmMessageListener.handleInitialMessage(
+      _taps.startOpens(
         getInitialMessage:
             debugGetInitialMessageOverride ??
-            FirebaseMessaging.instance.getInitialMessage,
+            (debugRegisterListenersOverride == null
+                ? () => FirebaseMessaging.instance.getInitialMessage()
+                : null),
         onOpened: handleInitialMessage,
         onFailure: _reportFailure,
       ),
@@ -370,7 +372,6 @@ class FcmService {
     String deviceId,
     String token,
   ) async {
-    _log('Saving token to Firestore for device $deviceId...');
     try {
       final override = debugSaveTokenOverride;
       if (override != null) {
@@ -387,13 +388,7 @@ class FcmService {
   }
 
   static void handleInitialMessage(RemoteMessage message) {
-    _log(
-      'App launched from terminated state via notification — data: ${message.data}',
-    );
-    _handleNotificationTap(message);
-  }
-
-  static void _handleNotificationTap(RemoteMessage message) {
+    _log('Notification opened.');
     onNotificationTap?.call();
   }
 }
