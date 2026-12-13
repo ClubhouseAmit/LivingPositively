@@ -321,6 +321,8 @@ class _LpButtonState extends State<LpButton> {
   Widget build(BuildContext context) {
     final bool enabled = widget.onPressed != null;
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       button: true,
       enabled: enabled,
       // Replaces the visible text, so the label is not read twice.

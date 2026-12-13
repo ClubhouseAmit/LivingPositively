@@ -211,6 +211,8 @@ class _LpTextFieldState extends State<LpTextField>
 
   Widget _editor(TextStyle style, Color color, [Color? cursor]) {
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       label: widget.label ?? widget.placeholder,
       enabled: widget.enabled,
       child: EditableText(
