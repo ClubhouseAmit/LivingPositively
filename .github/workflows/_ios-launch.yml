@@ -34,8 +34,8 @@ jobs:
         run: |
           xcodebuild -version
           echo "xcode=$(xcodebuild -version | tail -1 | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
-          # Avoid a workspace scan while CoreSimulator is starting.
-          deps=$(git rev-parse HEAD:ios/Podfile HEAD:ios/Podfile.lock HEAD:pubspec.lock | git hash-object --stdin)
+          # Hash tracked inputs without scanning the workspace. A missing lockfile contributes no entry.
+          deps=$(git ls-tree HEAD -- ios/Podfile ios/Podfile.lock pubspec.lock | git hash-object --stdin)
           echo "dependencies=$deps" >> "$GITHUB_OUTPUT"
 
       - name: Cache native dependency downloads

@@ -46,6 +46,9 @@ Future<void> initializeApp({
   void Function()? locatorSetup,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (defaultTargetPlatform == TargetPlatform.iOS && !kIsWeb) {
+    FcmService.bufferNotificationTaps();
+  }
   await (firebaseInitializer ??
       () => Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
@@ -144,9 +147,6 @@ Future<Widget> bootstrapApp({
 }
 
 void main() async {
-  if (defaultTargetPlatform == TargetPlatform.iOS && !kIsWeb) {
-    FcmService.bufferNotificationTaps();
-  }
   final app = await bootstrapApp();
   final IncidentLoggerService sentryService =
       GetIt.instance<IncidentLoggerService>();

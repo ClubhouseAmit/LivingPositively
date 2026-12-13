@@ -27,6 +27,7 @@ Flutter 3.47.8 calls the implicit-engine delegate while creating the storyboard
 controller. Its scene lifecycle forwards connection options to registered
 delegates, passing nil after a delegate consumes them. Firebase Messaging
 16.7.0 can report taps through either the initial message or the open stream.
-The app subscribes before bootstrap and handles both paths independently of
-APNs token registration. The [device checks](../deployment-guide.md#advisory-scene-callback-checks)
+On iOS, the app subscribes after Flutter binds and before Dart initializes
+Firebase. It handles both paths independently of APNs token registration.
+The [device checks](../deployment-guide.md#advisory-scene-callback-checks)
 cover real delivery and the system UI that simulators cannot reproduce.
