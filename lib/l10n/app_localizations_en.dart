@@ -4984,22 +4984,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetDataFailed => 'Couldn\'t reset your data. Please try again.';
 
   @override
-  String get authWelcomeTitle => 'Welcome';
-
-  @override
   String get authLoginTab => 'Sign In';
 
   @override
   String get authSignupTab => 'Sign Up';
 
   @override
-  String get authSkip => 'Skip for now';
+  String get authSkip => 'Continue without an account';
 
   @override
   String get authEmailHint => 'Email address';
 
   @override
-  String get authPasswordHint => 'Password';
+  String get authPasswordHint => 'Your password';
 
   @override
   String get authConfirmPasswordHint => 'Confirm password';
@@ -5017,13 +5014,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authForgotPassword => 'Forgot password?';
 
   @override
-  String get authOr => 'or';
-
-  @override
   String get authGoogleButton => 'Continue with Google';
 
   @override
   String get authAppleButton => 'Continue with Apple';
+
+  @override
+  String get authEmailSignIn => 'Sign in with email';
+
+  @override
+  String get authLandingIntro =>
+      'Your personal plan for hard moments, always within reach.';
+
+  @override
+  String get authGuestNote =>
+      'Without an account, everything is saved on this device only. You can connect an account later to back up and sync.';
+
+  @override
+  String get authEmailFieldLabel => 'Your email';
+
+  @override
+  String get authFieldRequired => 'Required';
 
   @override
   String get authErrorInvalidEmail => 'Invalid email address';

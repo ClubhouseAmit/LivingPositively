@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:mazilon/design_system/widgets/button.dart';
+import 'package:mazilon/design_system/widgets/lp_button.dart';
 import 'package:mazilon/features/auth/data/auth_repository.dart';
 import 'package:mazilon/features/notifications/data/fcm_scheduled_notification_service.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
@@ -130,10 +131,12 @@ void main() {
         );
         await tester.tap(find.widgetWithText(Button, 'Sign In'));
         await tester.pumpAndSettle();
-        final fields = find.byType(TextField);
+        await tester.tap(find.text('Sign in with email'));
+        await tester.pumpAndSettle();
+        final fields = find.byType(EditableText);
         await tester.enterText(fields.at(0), 'person@example.com');
         await tester.enterText(fields.at(1), 'secret');
-        await tester.tap(find.widgetWithText(Button, 'Sign In'));
+        await tester.tap(find.widgetWithText(LpButton, 'Sign In'));
         await tester.pumpAndSettle();
 
         final repository = NotificationRepository.forService(user.service);

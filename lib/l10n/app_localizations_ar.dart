@@ -4979,22 +4979,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذرت إعادة ضبط بياناتك. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get authWelcomeTitle => 'أهلاً وسهلاً';
-
-  @override
   String get authLoginTab => 'تسجيل الدخول';
 
   @override
   String get authSignupTab => 'إنشاء حساب';
 
   @override
-  String get authSkip => 'تخطي في الوقت الحالي';
+  String get authSkip => 'المتابعة بدون حساب';
 
   @override
   String get authEmailHint => 'عنوان البريد الإلكتروني';
 
   @override
-  String get authPasswordHint => 'كلمة المرور';
+  String get authPasswordHint => 'كلمة مرورك';
 
   @override
   String get authConfirmPasswordHint => 'تأكيد كلمة المرور';
@@ -5012,13 +5009,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authForgotPassword => 'هل نسيت كلمة المرور؟';
 
   @override
-  String get authOr => 'أو';
-
-  @override
   String get authGoogleButton => 'المتابعة مع Google';
 
   @override
   String get authAppleButton => 'المتابعة مع Apple';
+
+  @override
+  String get authEmailSignIn => 'تسجيل الدخول بالبريد الإلكتروني';
+
+  @override
+  String get authLandingIntro =>
+      'خطتك الشخصية للحظات الصعبة، دائمًا في متناول اليد.';
+
+  @override
+  String get authGuestNote =>
+      'بدون حساب، يُحفظ كل شيء على هذا الجهاز فقط. يمكن ربط حساب لاحقًا للنسخ الاحتياطي والمزامنة.';
+
+  @override
+  String get authEmailFieldLabel => 'بريدك الإلكتروني';
+
+  @override
+  String get authFieldRequired => 'حقل مطلوب';
 
   @override
   String get authErrorInvalidEmail => 'عنوان البريد الإلكتروني غير صالح';

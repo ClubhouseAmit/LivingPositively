@@ -4981,22 +4981,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get resetDataFailed => 'לא ניתן לאפס את הנתונים שלך. נסה/י שוב.';
 
   @override
-  String get authWelcomeTitle => 'ברוכים הבאים';
-
-  @override
   String get authLoginTab => 'התחברות';
 
   @override
   String get authSignupTab => 'הרשמה';
 
   @override
-  String get authSkip => 'דילוג לעת עתה';
+  String get authSkip => 'להמשיך בלי חשבון';
 
   @override
   String get authEmailHint => 'כתובת אימייל';
 
   @override
-  String get authPasswordHint => 'סיסמה';
+  String get authPasswordHint => 'הסיסמה שלך';
 
   @override
   String get authConfirmPasswordHint => 'אימות סיסמה';
@@ -5014,13 +5011,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authForgotPassword => 'שכחת סיסמה?';
 
   @override
-  String get authOr => 'או';
-
-  @override
   String get authGoogleButton => 'המשך עם Google';
 
   @override
   String get authAppleButton => 'המשך עם Apple';
+
+  @override
+  String get authEmailSignIn => 'התחברות עם אימייל';
+
+  @override
+  String get authLandingIntro =>
+      'התוכנית האישית שלך לרגעים קשים, תמיד בהישג יד.';
+
+  @override
+  String get authGuestNote =>
+      'בלי חשבון הכול נשמר על המכשיר בלבד. אפשר לחבר חשבון בהמשך, כדי לגבות ולסנכרן.';
+
+  @override
+  String get authEmailFieldLabel => 'האימייל שלך';
+
+  @override
+  String get authFieldRequired => 'שדה חובה';
 
   @override
   String get authErrorInvalidEmail => 'כתובת אימייל לא תקינה';
@@ -5032,7 +5043,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authErrorPasswordMismatch => 'הסיסמאות אינן תואמות';
 
   @override
-  String get authErrorUserNotFound => 'שם המשתמש או הסיסמא לא נכונים';
+  String get authErrorUserNotFound => 'שם משתמש או סיסמה שגויים';
 
   @override
   String get authErrorEmailInUse => 'כבר קיים חשבון עם כתובת אימייל זו';

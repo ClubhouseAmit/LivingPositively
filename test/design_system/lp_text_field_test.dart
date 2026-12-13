@@ -199,6 +199,34 @@ void main() {
       );
       handle.dispose();
     });
+
+    testWidgets('a box clear button replaces the icon while typing', (
+      tester,
+    ) async {
+      final values = <String>[];
+      await tester.pumpWidget(
+        _host(
+          LpTextField(
+            label: 'Email',
+            icon: Icons.mail,
+            clearIcon: Icons.cancel,
+            clearLabel: 'Clear',
+            onChanged: values.add,
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.cancel), findsNothing);
+      await tester.tap(find.byType(LpTextField));
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText), 'abc');
+      await tester.pump();
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      expect(find.byIcon(Icons.mail), findsNothing);
+      await tester.tap(find.byIcon(Icons.cancel));
+      await tester.pump();
+      expect(values, ['abc', '']);
+      expect(find.byIcon(Icons.mail), findsOneWidget);
+    });
   });
 
   group('swapping controller or focus node', () {
