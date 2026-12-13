@@ -4981,9 +4981,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get resetDataFailed => 'לא ניתן לאפס את הנתונים שלך. נסה/י שוב.';
 
   @override
-  String get authWelcomeTitle => 'ברוכים הבאים';
-
-  @override
   String get authLoginTab => 'התחברות';
 
   @override
@@ -5012,9 +5009,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get authForgotPassword => 'שכחת סיסמה?';
-
-  @override
-  String get authOr => 'או';
 
   @override
   String get authGoogleButton => 'המשך עם Google';

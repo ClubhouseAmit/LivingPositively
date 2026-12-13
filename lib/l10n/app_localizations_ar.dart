@@ -4979,9 +4979,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذرت إعادة ضبط بياناتك. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get authWelcomeTitle => 'أهلاً وسهلاً';
-
-  @override
   String get authLoginTab => 'تسجيل الدخول';
 
   @override
@@ -5010,9 +5007,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authForgotPassword => 'هل نسيت كلمة المرور؟';
-
-  @override
-  String get authOr => 'أو';
 
   @override
   String get authGoogleButton => 'المتابعة مع Google';

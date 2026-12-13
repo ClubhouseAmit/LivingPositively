@@ -45,6 +45,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
       setState(() {
+        _errorMessage = null;
         _emailError = email.isEmpty ? appLocale.authFieldRequired : null;
         _passwordError = password.isEmpty ? appLocale.authFieldRequired : null;
       });
@@ -122,7 +123,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
           icon: _emailError == null ? null : PhosphorIconsFill.warning,
           onChanged: _onFieldChanged,
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: _fieldGapBelow(_emailError)),
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
@@ -164,7 +165,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
           ),
         ),
         if (_isLoading || _errorMessage != null) ...[
-          const SizedBox(height: AppSpacing.xxxl),
+          const SizedBox(height: _AuthLayout.fieldsToActions),
           _AuthStatus(isLoading: _isLoading, errorMessage: _errorMessage),
         ],
         const SizedBox(height: AppSpacing.lg),

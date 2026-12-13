@@ -3202,12 +3202,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t reset your data. Please try again.'**
   String get resetDataFailed;
 
-  /// No description provided for @authWelcomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome'**
-  String get authWelcomeTitle;
-
   /// No description provided for @authLoginTab.
   ///
   /// In en, this message translates to:
@@ -3267,12 +3261,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forgot password?'**
   String get authForgotPassword;
-
-  /// No description provided for @authOr.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get authOr;
 
   /// No description provided for @authGoogleButton.
   ///

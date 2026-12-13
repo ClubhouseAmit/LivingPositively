@@ -4984,9 +4984,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetDataFailed => 'Couldn\'t reset your data. Please try again.';
 
   @override
-  String get authWelcomeTitle => 'Welcome';
-
-  @override
   String get authLoginTab => 'Sign In';
 
   @override
@@ -5015,9 +5012,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authForgotPassword => 'Forgot password?';
-
-  @override
-  String get authOr => 'or';
 
   @override
   String get authGoogleButton => 'Continue with Google';

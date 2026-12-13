@@ -23,8 +23,9 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  /// An invalid email shows under its field, as on the sign-in view.
+  /// Field errors ("Required", an invalid email), as on the sign-in view.
   String? _emailError;
+  String? _passwordError;
 
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -45,8 +46,16 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
     FocusScope.of(context).unfocus();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (email.isEmpty || password.isEmpty) return;
+    if (email.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorMessage = null;
+        _emailError = email.isEmpty ? appLocale.authFieldRequired : null;
+        _passwordError = password.isEmpty ? appLocale.authFieldRequired : null;
+      });
+      return;
+    }
 
+    setState(_clearFieldErrors);
     if (password != _confirmPasswordController.text) {
       setState(() => _errorMessage = appLocale.authErrorPasswordMismatch);
       return;
@@ -59,7 +68,6 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
-      _emailError = null;
     });
     widget.onBusy(true);
     try {
@@ -99,6 +107,17 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
     }
   }
 
+  void _clearFieldErrors() {
+    _emailError = null;
+    _passwordError = null;
+  }
+
+  void _onFieldChanged(String _) {
+    if (_emailError != null || _passwordError != null) {
+      setState(_clearFieldErrors);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final clearLabel = MaterialLocalizations.of(context).clearButtonTooltip;
@@ -117,7 +136,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
           controller: _nameController,
           label: appLocale.authNameHint,
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: _AuthLayout.fieldGap),
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
@@ -127,11 +146,9 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
           keyboardType: TextInputType.emailAddress,
           errorText: _emailError,
           icon: _emailError == null ? null : PhosphorIconsFill.warning,
-          onChanged: (_) {
-            if (_emailError != null) setState(() => _emailError = null);
-          },
+          onChanged: _onFieldChanged,
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: _fieldGapBelow(_emailError)),
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
@@ -139,8 +156,11 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
           controller: _passwordController,
           label: appLocale.authPasswordHint,
           obscureText: true,
+          errorText: _passwordError,
+          icon: _passwordError == null ? null : PhosphorIconsFill.warning,
+          onChanged: _onFieldChanged,
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: _fieldGapBelow(_passwordError)),
         LpTextField(
           clearIcon: PhosphorIconsFill.xCircle,
           clearLabel: clearLabel,
@@ -164,7 +184,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
           ),
         ),
         if (_isLoading || _errorMessage != null) ...[
-          const SizedBox(height: AppSpacing.xxxl),
+          const SizedBox(height: _AuthLayout.fieldsToActions),
           _AuthStatus(isLoading: _isLoading, errorMessage: _errorMessage),
         ],
         const SizedBox(height: AppSpacing.lg),

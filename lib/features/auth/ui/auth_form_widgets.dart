@@ -23,9 +23,20 @@ abstract final class _AuthLayout {
   static const noteIconGap = 14.0;
 
   /// Email fields to the sign-in button, and actions to the error
-  /// (Frame 184 itemSpacing).
+  /// (Frame 183 itemSpacing).
   static const fieldsToActions = 80.0;
+
+  /// Between email fields (Frame 182 itemSpacing).
+  static const fieldGap = 48.0;
+
+  /// Back button to the page title: the toolbar's 12 bottom padding plus 26.
+  static const backToTitle = 38.0;
 }
+
+/// Figma `error` frame: a field's message takes 24 of the 48 below it, so the
+/// next field doesn't move.
+double _fieldGapBelow(String? error) =>
+    (error?.isNotEmpty ?? false) ? AppSpacing.xxl : _AuthLayout.fieldGap;
 
 /// Spinner while signing in, else the error, else nothing. It sits below the
 /// buttons, so it scrolls itself into view: on a small screen or with large
@@ -111,9 +122,18 @@ class _EmailHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: _BackButton(onPressed: onBack),
+          // Figma's toolbar sits 4 further out than the page content (20/24).
+          child: Transform.translate(
+            offset: Offset(
+              Directionality.of(context) == TextDirection.rtl
+                  ? AppSpacing.xs
+                  : -AppSpacing.xs,
+              0,
+            ),
+            child: _BackButton(onPressed: onBack),
+          ),
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: _AuthLayout.backToTitle),
         Text(
           title,
           style: AppTextStyle.headlineLarge,
