@@ -274,27 +274,19 @@ void main() {
       );
     });
 
-    testWidgets('text variants reject iconAsset and an end icon', (
-      tester,
-    ) async {
-      for (final button in [
-        LpButton(
-          label: 'Go',
-          onPressed: () {},
-          variant: LpButtonVariant.text,
-          iconAsset: 'assets/icons/plus.svg',
+    testWidgets('text variants reject an end icon', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          LpButton(
+            label: 'Go',
+            onPressed: () {},
+            variant: LpButtonVariant.textAccent,
+            icon: Icons.add,
+            iconPosition: LpIconPosition.end,
+          ),
         ),
-        LpButton(
-          label: 'Go',
-          onPressed: () {},
-          variant: LpButtonVariant.textAccent,
-          icon: Icons.add,
-          iconPosition: LpIconPosition.end,
-        ),
-      ]) {
-        await tester.pumpWidget(_host(button));
-        expect(tester.takeException(), isAssertionError);
-      }
+      );
+      expect(tester.takeException(), isAssertionError);
     });
 
     testWidgets('iconAsset draws an SVG, tinted unless keepIconColors', (
@@ -320,7 +312,10 @@ void main() {
         tester.getSize(find.byType(SvgPicture)).width,
         LpButtonSizes.iconM,
       );
-      expect(tinted.colorFilter, isNotNull);
+      expect(
+        tinted.colorFilter,
+        const ColorFilter.mode(AppColors.contentPrimary, BlendMode.srcIn),
+      );
       expect((await pumpAsset(keep: true)).colorFilter, isNull);
     });
   });
@@ -448,6 +443,78 @@ void main() {
       await tester.pump();
       expect(_iconColorIn(tester, LpButton), AppColors.contentSecondary);
       await gesture.up();
+    });
+
+    testWidgets('text variant iconAsset sits on the start side, tinted', (
+      tester,
+    ) async {
+      Future<SvgPicture> pump(
+        VoidCallback? onPressed,
+        TextDirection direction,
+      ) async {
+        await tester.pumpWidget(
+          _host(
+            LpButton(
+              variant: LpButtonVariant.text,
+              label: 'Add',
+              onPressed: onPressed,
+              iconAsset: 'assets/icons/plus.svg',
+            ),
+            direction: direction,
+          ),
+        );
+        return tester.widget<SvgPicture>(find.byType(SvgPicture));
+      }
+
+      double svgX() => tester.getCenter(find.byType(SvgPicture)).dx;
+      double labelX() => tester.getCenter(find.text('Add')).dx;
+
+      final SvgPicture idle = await pump(() {}, TextDirection.ltr);
+      expect(
+        tester.getSize(find.byType(SvgPicture)).width,
+        LpButtonSizes.textButtonIcon,
+      );
+      expect(
+        idle.colorFilter,
+        const ColorFilter.mode(AppColors.contentPrimary, BlendMode.srcIn),
+      );
+      expect(svgX(), lessThan(labelX()));
+
+      final SvgPicture disabled = await pump(null, TextDirection.rtl);
+      expect(
+        disabled.colorFilter,
+        const ColorFilter.mode(AppColors.contentTertiary, BlendMode.srcIn),
+      );
+      expect(svgX(), greaterThan(labelX()));
+    });
+
+    testWidgets('text variant iconAsset follows the label while held', (
+      tester,
+    ) async {
+      for (final (variant, held) in [
+        (LpButtonVariant.text, AppColors.contentSecondary),
+        (LpButtonVariant.textAccent, AppColors.accentPressed),
+      ]) {
+        await tester.pumpWidget(
+          _host(
+            LpButton(
+              variant: variant,
+              label: 'Add',
+              onPressed: () {},
+              iconAsset: 'assets/icons/plus.svg',
+            ),
+          ),
+        );
+        final TestGesture gesture = await tester.startGesture(
+          tester.getCenter(find.text('Add')),
+        );
+        await tester.pump();
+        expect(
+          tester.widget<SvgPicture>(find.byType(SvgPicture)).colorFilter,
+          ColorFilter.mode(held, BlendMode.srcIn),
+        );
+        await gesture.up();
+      }
     });
   });
 

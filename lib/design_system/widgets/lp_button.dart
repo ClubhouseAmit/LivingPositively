@@ -124,9 +124,8 @@ class LpButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
 
-  /// Pill button only (not the text variants yet): a custom SVG icon from
-  /// `assets/icons/` (DESIGN.md 3.10) in place of [icon], drawn at icon size
-  /// in the label's color.
+  /// A custom SVG icon from `assets/icons/` (DESIGN.md 3.10) in place of
+  /// [icon], drawn at icon size in the label's color.
   final String? iconAsset;
 
   /// Draw [iconAsset] in its own colors, untinted (`google.svg`).
@@ -186,22 +185,28 @@ class LpButton extends StatefulWidget {
     return face;
   }
 
-  Widget _mainContent(bool m, Color color) {
+  /// [iconAsset] or [icon] at [size] in [color], or null for neither.
+  Widget? _glyph(double size, Color color) {
     assert(icon == null || iconAsset == null, 'pass icon or iconAsset');
+    if (iconAsset != null) {
+      return SvgPicture.asset(
+        iconAsset!,
+        width: size,
+        height: size,
+        colorFilter: keepIconColors
+            ? null
+            : ColorFilter.mode(color, BlendMode.srcIn),
+      );
+    }
+    return icon == null ? null : Icon(icon, size: size, color: color);
+  }
+
+  Widget _mainContent(bool m, Color color) {
     final atEnd = iconPosition == LpIconPosition.end;
-    final double glyphSize = m ? LpButtonSizes.iconM : LpButtonSizes.iconS;
-    final Widget? glyph = iconAsset != null
-        ? SvgPicture.asset(
-            iconAsset!,
-            width: glyphSize,
-            height: glyphSize,
-            colorFilter: keepIconColors
-                ? null
-                : ColorFilter.mode(color, BlendMode.srcIn),
-          )
-        : icon == null
-        ? null
-        : Icon(icon, size: glyphSize, color: color);
+    final Widget? glyph = _glyph(
+      m ? LpButtonSizes.iconM : LpButtonSizes.iconS,
+      color,
+    );
     final gap = SizedBox(width: m ? AppSpacing.sm : AppSpacing.xs);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -260,14 +265,14 @@ class LpButton extends StatefulWidget {
   // -- LpButtonVariant.text --
 
   Widget _buildTextFace(BuildContext context, bool pressed) {
-    // shortcut: text buttons draw a font icon before the label only. Figma's
-    // button-text has an SVG icon slot (`plus`); add iconAsset here with the
-    // first screen that uses it.
+    // Figma's button-text has a start icon slot only.
     assert(
-      iconAsset == null && iconPosition == LpIconPosition.start,
-      'text buttons support neither iconAsset nor iconPosition.end yet',
+      iconPosition == LpIconPosition.start,
+      'text buttons put the icon before the label only',
     );
     final Color color = _mainLook(context.colors, pressed).content;
+    // Figma's 16 matches the label; its old icon style has no token.
+    final Widget? glyph = _glyph(LpButtonSizes.textButtonIcon, color);
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: LpButtonSizes.textButtonHeight,
@@ -283,11 +288,7 @@ class LpButton extends StatefulWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[
-              // Matches the label: Figma's old icon style has no token.
-              Icon(icon, size: LpButtonSizes.textButtonIcon, color: color),
-              const SizedBox(width: AppSpacing.sm),
-            ],
+            if (glyph != null) ...[glyph, const SizedBox(width: AppSpacing.sm)],
             Flexible(
               child: Text(label!, style: AppTextStyle.labelLarge, color: color),
             ),
