@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, relative } from 'node:path';
 
 const repositoryRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -59,7 +59,7 @@ export function findUnclassifiedCollectionReferences(
   return issues;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const issues = findUnclassifiedCollectionReferences(
     join(repositoryRoot, 'functions/src'),
     join(repositoryRoot, 'firestore.rules'),

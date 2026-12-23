@@ -5087,6 +5087,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignOut => 'Sign Out';
 
   @override
+  String get accountDetails => 'Account details';
+
+  @override
+  String get deletionReceiptTitle => 'Account deletion status';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deletionSave => 'Save a copy first';
+
+  @override
+  String get deletionWarning =>
+      'Deleting your account removes your profile and reminders. It also erases your personal plan, journal, photos and other app data on this device, including earlier work as a guest.';
+
+  @override
+  String get deletionCopies =>
+      'You can go back now to save anything you need. Copies outside the app stay where you saved them. Other devices may need to reconnect.';
+
+  @override
+  String get deletionTiming =>
+      'Deletion starts as soon as the server accepts your request and cannot be undone. Retries may take longer. We keep a record of the request for 30 days after completion to show its status and prevent duplicates.';
+
+  @override
+  String get deletionVerify => 'Verify identity';
+
+  @override
+  String get deletionVerifyHint =>
+      'Verify this account first. You’ll confirm deletion in the next step.';
+
+  @override
+  String get deletionVerifyFailed =>
+      'We couldn’t verify this account. Check your connection and try again with the same account.';
+
+  @override
+  String get deletionUnavailable =>
+      'We can’t verify this account here. Sign in again on a device that supports your sign-in method.';
+
+  @override
+  String get deletionConfirm => 'Permanently delete this account?';
+
+  @override
+  String get deletionConfirmAction => 'Delete permanently';
+
+  @override
+  String get deletionBack => 'Go back';
+
+  @override
+  String get deletionRejected =>
+      'The request wasn’t accepted. Verify your account again to retry.';
+
+  @override
+  String get deletionContactSupport => 'Contact support';
+
+  @override
+  String get deletionCheckStatus => 'Retry deletion';
+
+  @override
+  String get deletionPending =>
+      'Your request was accepted. Account deletion is in progress.';
+
+  @override
+  String get deletionComplete => 'Your account has been deleted.';
+
+  @override
+  String get deletionUnknown =>
+      'Your request may already be underway. Retry or contact support if you can’t sign in.';
+
+  @override
+  String get deletionCleanupFailed =>
+      'Your request was accepted. Try again to finish removing data from this device.';
+
+  @override
+  String get deletionDone => 'Done';
+
+  @override
   String get authSignOutConfirmTitle => 'Sign Out?';
 
   @override

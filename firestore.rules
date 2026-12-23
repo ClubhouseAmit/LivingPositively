@@ -31,7 +31,7 @@ service cloud.firestore {
 		// ---------------------------------------------------------
 		// Rowy rules end
 		// ---------------------------------------------------------
-		// Collections owned entirely by the notification backend. Clients never
+		// Collections owned by the notification and deletion backends. Clients never
 		// read or write them directly: every client interaction goes through the
 		// authenticated Cloud Functions, which use the Admin SDK and bypass these
 		// rules. See docs/adr/ADR-015-firestore-access-policy-fcm-notification-
@@ -47,6 +47,8 @@ service cloud.firestore {
 		// outside this list.
 		function serverOnlyCollection(collectionId) {
 			return collectionId in [
+				"account_deletions",
+				"account_deletion_receipts",
 				"devices",
 				"scheduled_notifications",
 				"notification_deliveries",
@@ -93,13 +95,15 @@ service cloud.firestore {
 		function hasAnyRole(roles) {
 			return request.auth != null && request.auth.token.roles.hasAny(roles);
 		}
-match /users/{userId} {
-  allow get: if request.auth != null && request.auth.uid == userId;
-  allow write: if request.auth != null && request.auth.uid == userId;
-}
-// Device table — each user can only write their own doc
-match /devices/{uid} {
-  allow read, write: if request.auth != null && request.auth.uid == uid;
-}
+		function activeOwner(uid) {
+			return request.auth != null && request.auth.uid == uid &&
+				!exists(/databases/$(database)/documents/account_deletions/$(uid));
+		}
+		match /users/{uid} {
+			allow get, write: if activeOwner(uid);
+		}
+		match /devices/{uid} {
+			allow read, write: if activeOwner(uid);
+		}
 	}
 }

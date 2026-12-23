@@ -248,12 +248,16 @@ firebase deploy --only functions --project mezilondb --non-interactive
 The deployment builds TypeScript through the configured predeploy hook. It
 omits `--force`, so function deletion requests needing confirmation fail for
 review rather than being automatically approved. The
-current exports are `registerNotification`, `cancelNotification`,
+notification exports are `registerNotification`, `cancelNotification`,
 `getNotificationMutationVersion`, and `processScheduledNotifications`.
 The scheduled function runs every minute with a 300-second timeout and 512 MiB
 memory. **Treat deployment as making it live**: there is no repository rollout
 flag that keeps it disabled after deployment. The compatibility gate above is
 therefore a pre-deployment requirement, not a runtime kill switch.
+
+This deployment also enables the in-app account deletion endpoints,
+creation trigger and scheduled workers. Complete the
+[account deletion release checks](account-deletion.md) before deployment.
 
 Content provisioning is deliberately part of this protected release job because
 the mobile/web artifacts consume that content. The required reviewers

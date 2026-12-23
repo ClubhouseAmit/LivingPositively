@@ -5082,6 +5082,81 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authSignOut => 'התנתקות';
 
   @override
+  String get accountDetails => 'פרטי החשבון';
+
+  @override
+  String get deletionReceiptTitle => 'מצב מחיקת החשבון';
+
+  @override
+  String get deleteAccount => 'מחיקת החשבון';
+
+  @override
+  String get deletionSave => 'כדאי לשמור עותק לפני המחיקה';
+
+  @override
+  String get deletionWarning =>
+      'מחיקת החשבון מסירה את הפרופיל ואת התזכורות. גם התוכנית האישית, היומן, התמונות ושאר נתוני האפליקציה במכשיר הזה יימחקו, כולל כל מה שנשמר במצב אורח לפני ההתחברות.';
+
+  @override
+  String get deletionCopies =>
+      'אפשר לחזור עכשיו ולשמור כל מה שחשוב לך. עותקים מחוץ לאפליקציה יישארו במקומם. ייתכן שמכשירים אחרים יצטרכו להתחבר שוב לרשת.';
+
+  @override
+  String get deletionTiming =>
+      'המחיקה מתחילה מיד כשהשרת מקבל את הבקשה ואי אפשר לבטל אותה. ניסיונות חוזרים עשויים להאריך את התהליך. נשמור תיעוד של הבקשה למשך 30 יום מסיום המחיקה כדי להציג את מצבה ולמנוע כפילויות.';
+
+  @override
+  String get deletionVerify => 'אימות זהות';
+
+  @override
+  String get deletionVerifyHint =>
+      'קודם נאמת שזה החשבון שלך. אישור המחיקה יופיע בשלב הבא.';
+
+  @override
+  String get deletionVerifyFailed =>
+      'לא הצלחנו לאמת את החשבון. כדאי לבדוק את החיבור לרשת ולנסות שוב עם אותו חשבון.';
+
+  @override
+  String get deletionUnavailable =>
+      'אי אפשר לאמת את החשבון כאן. יש להתחבר שוב במכשיר שתומך בשיטת הכניסה שלך.';
+
+  @override
+  String get deletionConfirm => 'למחוק את החשבון לצמיתות?';
+
+  @override
+  String get deletionConfirmAction => 'מחיקה לצמיתות';
+
+  @override
+  String get deletionBack => 'חזרה';
+
+  @override
+  String get deletionRejected =>
+      'הבקשה לא התקבלה. כדי לנסות שוב יש לאמת את החשבון מחדש.';
+
+  @override
+  String get deletionContactSupport => 'פנייה לתמיכה';
+
+  @override
+  String get deletionCheckStatus => 'ניסיון חוזר למחיקת החשבון';
+
+  @override
+  String get deletionPending => 'הבקשה התקבלה. מחיקת החשבון מתבצעת כעת.';
+
+  @override
+  String get deletionComplete => 'החשבון נמחק.';
+
+  @override
+  String get deletionUnknown =>
+      'ייתכן שמחיקת החשבון כבר החלה. אפשר לנסות שוב או לפנות לתמיכה אם לא ניתן להיכנס.';
+
+  @override
+  String get deletionCleanupFailed =>
+      'הבקשה התקבלה. יש לנסות שוב כדי להשלים את מחיקת הנתונים מהמכשיר הזה.';
+
+  @override
+  String get deletionDone => 'סיום';
+
+  @override
   String get authSignOutConfirmTitle => 'להתנתק?';
 
   @override

@@ -136,25 +136,27 @@ class AuthService {
     );
   }
 
+  /// Opens the same account picker for sign-in and reauthentication.
+  static Future<GoogleSignInAccount?> requestGoogleAccount() async {
+    if (!isGoogleSignInAvailable) return null;
+    final start = debugGoogleSignInStarterOverride ?? _startGoogleSignIn;
+    return start(
+      clientId: defaultTargetPlatform == TargetPlatform.iOS
+          ? _configuredGoogleSignInIosClientId
+          : null,
+      serverClientId: _configuredGoogleSignInServerClientId,
+    );
+  }
+
   /// Starts Google Sign-In, returning `null` when unavailable or cancelled.
   static Future<UserCredential?> signInWithGoogle() async {
-    final serverClientId = _configuredGoogleSignInServerClientId;
-    final iosClientId = _configuredGoogleSignInIosClientId;
     if (!isGoogleSignInAvailable) return null;
-    final clientId = defaultTargetPlatform == TargetPlatform.iOS
-        ? iosClientId
-        : null;
     final lifecycle = _googleLifecycle(_googleSignIn);
     final generation = lifecycle.generation;
     final telemetry = GoogleSignInAttemptTelemetry();
     telemetry.record('started');
     try {
-      final startGoogleSignIn =
-          debugGoogleSignInStarterOverride ?? _startGoogleSignIn;
-      final googleUser = await startGoogleSignIn(
-        clientId: clientId,
-        serverClientId: serverClientId,
-      );
+      final googleUser = await requestGoogleAccount();
       if (generation != lifecycle.generation) {
         telemetry.record('appCanceled');
         return null;
@@ -247,6 +249,9 @@ class AuthService {
       ..addScope('name');
     return await _auth.signInWithProvider(appleProvider);
   }
+
+  static Future<void> revokeAppleAuthorization(String code) =>
+      _auth.revokeTokenWithAuthorizationCode(code);
 
   /// Whether Google Sign-In can be offered for the supplied platform and
   /// configuration.

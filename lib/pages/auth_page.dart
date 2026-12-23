@@ -19,6 +19,7 @@ import 'package:mazilon/features/notifications/data/fcm_scheduled_notification_s
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
 import 'package:mazilon/features/shell/ui/LP_extended_state.dart';
 import 'package:mazilon/features/shell/ui/directional_widgets.dart';
+import 'package:mazilon/features/user_settings/ui/account_deletion_gate.dart';
 import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:mazilon/pages/forgot_password_page.dart';
 import 'package:mazilon/util/userInformation.dart';
@@ -143,13 +144,22 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
     userInfo.updateUserId(user.uid);
     userInfo.updateEmail(user.email ?? '');
     userInfo.updateDisplayName(user.displayName ?? '');
+    if (mounted) {
+      AccountDeletionGate.beforeSync(
+        context,
+        () => _syncAccount(user, userInfo),
+      );
+    }
 
     if (fromNotifications) {
       if (mounted) Navigator.pop(context);
     } else {
       userInfo.updateAuthDecisionMade(true);
     }
+  }
 
+  void _syncAccount(User user, UserInformation userInfo) {
+    if (!userInfo.loggedIn || userInfo.userId != user.uid) return;
     unawaited(_persistAuthenticatedUser(user));
     unawaited(
       FcmScheduledNotificationService.migrateLegacyDefaultReminderWithReporting(

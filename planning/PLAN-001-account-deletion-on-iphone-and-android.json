@@ -1,0 +1,1063 @@
+{
+  "schema_version": "1.1",
+  "metadata": {
+    "id": "PLAN-001",
+    "title": "Account deletion on iPhone and Android",
+    "version": "v5",
+    "stage": "Building",
+    "as_of": "2026-12-21",
+    "domain": "Living Positively • Account settings",
+    "owner": "",
+    "participants": [],
+    "immediate_ask": {
+      "status": "none",
+      "description": "Implement authenticated retries and verify signed builds, retention and manual support before release.",
+      "linked_ids": [],
+      "owner": "",
+      "due_date": null
+    }
+  },
+  "overview": {
+    "objective": "Let people permanently delete their Living Positively account and associated data from Settings.",
+    "user_need": "People need to know what they will lose before they confirm, especially when their only copy of a personal plan is on this phone.",
+    "today": "Settings offers sign-out and reset. Reset restores the signed-in identity. Neither action removes the Firebase account.",
+    "plain_language_solution": "In Settings → Account details, choose Delete account. Save a copy if needed, verify ownership and confirm. In-app deletion becomes irreversible on server acceptance. Support handles deletion manually when people cannot sign in.",
+    "why_now": "Apple requires in-app initiation for apps with account creation. Google Play also requires a web request route. The December rejection cited login choice and reviewer access separately."
+  },
+  "plan_now": {
+    "as_of": "2026-12-21",
+    "current_agreed_plan": "Warn that deletion includes earlier guest work. Allow time to save a copy. Treat unlabelled local content as belonging to the signed-in user and protect records explicitly owned by another account. In-app deletion begins on server acceptance. People without access contact support for manual deletion outside this project. For uncertain in-app submissions, offer authenticated retry for the original account. If sign-in is unavailable, use manual support. Other devices may retain local content.",
+    "visual_examples": [
+      {
+        "id": "V-001",
+        "title": "Account details · proposed confirmation",
+        "kind": "sample_output",
+        "url": "",
+        "description": "Delete your account? This removes your profile and reminders, plus this account’s personal plan, journal and saved images on this phone. This includes work you saved as a guest. Save a copy of anything you need first. Once the server accepts your confirmation, you cannot undo deletion.  [Go back]  [Delete account]",
+        "decision_annotations": [
+          {
+            "pin": "1",
+            "decision_id": "D-001"
+          },
+          {
+            "pin": "2",
+            "decision_id": "D-003"
+          },
+          {
+            "pin": "3",
+            "decision_id": "D-101"
+          }
+        ]
+      },
+      {
+        "id": "V-002",
+        "title": "When the connection drops after confirmation",
+        "kind": "sample_output",
+        "url": "",
+        "description": "We could not confirm whether your request arrived. Your deletion may already be underway. Retry when connected or contact support.",
+        "decision_annotations": []
+      }
+    ],
+    "user_journey": [
+      {
+        "sequence": 1,
+        "actor": "Account holder",
+        "action": "Open Settings → Account details → Delete account.",
+        "response": "Show the active account, affected records, any retention and the expected processing time.",
+        "outcome": "The person can exit safely or save a copy first.",
+        "linked_decision_ids": [
+          "D-001",
+          "D-003",
+          "D-101"
+        ]
+      },
+      {
+        "sequence": 2,
+        "actor": "Account holder unable to sign in or without the app",
+        "action": "Contact support through the existing Hebrew or English site.",
+        "response": "Support verifies account ownership, obtains separate final consent and handles deletion manually.",
+        "outcome": "Support confirms the result privately and explains any device cleanup. This path produces no in-app receipt.",
+        "linked_decision_ids": [
+          "D-002",
+          "D-003"
+        ]
+      },
+      {
+        "sequence": 3,
+        "actor": "Signed-in account holder",
+        "action": "Verify identity using a linked provider in the app.",
+        "response": "Keep the same account throughout. Show the final destructive action separately from verification.",
+        "outcome": "Cancellation leaves data and reminders untouched.",
+        "linked_decision_ids": [
+          "D-003"
+        ]
+      },
+      {
+        "sequence": 4,
+        "actor": "Signed-in account holder",
+        "action": "Confirm deletion once.",
+        "response": "Once the server accepts, start permanent deletion, stop account activity and show acceptance. A lost response remains uncertain and offers an authenticated retry.",
+        "outcome": "There is no undo after acceptance. Support handles unresolved outcomes when authentication is unavailable.",
+        "linked_decision_ids": [
+          "D-003"
+        ]
+      },
+      {
+        "sequence": 5,
+        "actor": "Service",
+        "action": "Complete the accepted request.",
+        "response": "Remove account records, resolve any linked Apple authorization and confirm the account is gone.",
+        "outcome": "Backend retries cloud cleanup. Accepted local cleanup resumes separately.",
+        "linked_decision_ids": [
+          "D-003"
+        ]
+      },
+      {
+        "sequence": 6,
+        "actor": "Returning user",
+        "action": "Reopen the app or use another device.",
+        "response": "Resume confirmed local cleanup. Preserve data when the request outcome remains uncertain. Other devices do not automatically detect account deletion.",
+        "outcome": "Support explains local cleanup on other devices.",
+        "linked_decision_ids": [
+          "D-001"
+        ]
+      }
+    ],
+    "edge_cases": [
+      {
+        "scenario": "Guest or shared phone",
+        "expected_behavior": "Keep local reset available. Never present an unauthenticated user with authority to delete someone else’s account. After sign-in, include unlabelled guest work in the active account’s deletion."
+      },
+      {
+        "scenario": "Wrong account, cancelled challenge or no connection",
+        "expected_behavior": "Stop before acceptance. Require a fresh match to the original user ID. Never queue a destructive request silently."
+      },
+      {
+        "scenario": "Two phones, an old client or a delayed push",
+        "expected_behavior": "Block stale writes and new dispatches after acceptance. A push already handed off may arrive. Do not promise remote erasure of offline devices, exports or photos outside the app."
+      },
+      {
+        "scenario": "Account removed but phone cleanup fails",
+        "expected_behavior": "Keep old content inaccessible, retry local cleanup on restart and show the outstanding step separately. Never repeat account deletion for a new identity."
+      }
+    ],
+    "success_measures": [
+      {
+        "id": "M-001",
+        "metric": "Account isolation",
+        "target": "Zero changes to the control user or shared app content",
+        "measured_by": "Compare before and after fixtures for two users, including overlapping ID prefixes."
+      },
+      {
+        "id": "M-002",
+        "metric": "Complete removal",
+        "target": "Every accepted test case reaches confirmed removal or a visible recoverable state",
+        "measured_by": "Check Auth, all inventoried records, pending jobs, device storage and provider results after restart."
+      },
+      {
+        "id": "M-003",
+        "metric": "Reminders",
+        "target": "Zero new sends or registrations for an accepted deletion",
+        "measured_by": "Race token refresh and scheduled delivery against deletion, then rerun the scheduler."
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "A-001",
+        "statement": "The signed release uses the same account stores and enabled providers as the inspected build configuration.",
+        "status": "unverified",
+        "evidence": "Compare the release environment and existing linked identities before implementation. Confirm restrictions for old app versions."
+      },
+      {
+        "id": "A-002",
+        "statement": "A verified channel can deliver completion after the account is gone.",
+        "status": "unverified",
+        "evidence": "Test relay addresses and lost access. Confirm how support reports outcomes without retaining personal content."
+      }
+    ],
+    "supporting_links": [
+      {
+        "title": "Apple • Account deletion and token revocation",
+        "url": "https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion"
+      },
+      {
+        "title": "Google Play • In-app and web deletion requests",
+        "url": "https://support.google.com/googleplay/android-developer/answer/13327111?hl=en"
+      },
+      {
+        "title": "Firebase • Recent login and account deletion",
+        "url": "https://firebase.google.com/docs/auth/flutter/manage-users"
+      },
+      {
+        "title": "Firebase • Apple authorization and revocation",
+        "url": "https://firebase.google.com/docs/auth/ios/apple"
+      },
+      {
+        "title": "Firestore • Removing nested documents",
+        "url": "https://firebase.google.com/docs/firestore/manage-data/delete-data"
+      },
+      {
+        "title": "Hebrew website",
+        "url": "https://hebsite.livepositively.club"
+      },
+      {
+        "title": "English website",
+        "url": "https://engsite.livepositively.club"
+      },
+      {
+        "title": "Hebrew support",
+        "url": "https://hebsite.livepositively.club/Support"
+      },
+      {
+        "title": "English support",
+        "url": "https://engsite.livepositively.club/support"
+      },
+      {
+        "title": "Hebrew privacy statement",
+        "url": "https://hebsite.livepositively.club/privacy-policy"
+      },
+      {
+        "title": "English privacy statement",
+        "url": "https://engsite.livepositively.club/privacy-statement"
+      }
+    ]
+  },
+  "decide": {
+    "questions": [
+      {
+        "id": "D-001",
+        "question": "What should happen to personal content on this phone?",
+        "today": "A guest can save information before signing in. Reset clears local storage and attempts image removal. Sign-out preserves local content.",
+        "why_it_matters": "A blanket wipe can destroy the only copy of a safety plan. Leaving it visible could expose it to the next person.",
+        "what_we_get": "A clear warning and a testable rule for shared phones.",
+        "if_we_skip_it": "The team cannot finalize confirmation copy or verify which files should disappear.",
+        "options": [
+          {
+            "id": "A",
+            "description": "Erase the account’s local content after explicit warning and offer time to save a copy first. Include unlabelled guest material. Protect other identified accounts.",
+            "tradeoff": "On a shared phone, earlier guest work may have been created by someone else. Warn about this before deletion."
+          },
+          {
+            "id": "B",
+            "description": "Also offer to keep an independent local copy of selected entries as a guest.",
+            "tradeoff": "Requires explicit opt-in, separation from all account identifiers and privacy review. Shared phones remain a risk."
+          }
+        ],
+        "my_pick_option_id": "A",
+        "selected_option_id": "A",
+        "status": "settled",
+        "blocking": false,
+        "decision_owner": "",
+        "due_date": null,
+        "note": "Unlabelled guest material on this phone belongs to the active signed-in account for deletion.",
+        "decided_by": "User",
+        "decided_at": "2026-12-16T13:51:14+02:00",
+        "related_step_ids": [
+          "S-001",
+          "S-004",
+          "S-006"
+        ],
+        "related_visual_ids": [
+          "V-001"
+        ]
+      },
+      {
+        "id": "D-002",
+        "question": "How can someone request deletion without the app or access to sign-in?",
+        "today": "The existing Hebrew and English websites provide support channels. The release team still needs to check that people can find the deletion instructions.",
+        "why_it_matters": "People may have lost the phone or access to a provider.",
+        "what_we_get": "People who lost access can request deletion through support without reinstalling the app.",
+        "if_we_skip_it": "The Android release cannot demonstrate a usable external request path.",
+        "options": [
+          {
+            "id": "A",
+            "description": "Use a dedicated web page with a short request form and verified follow-up. Reuse an existing page if it passes testing.",
+            "tradeoff": "Requires a monitored queue, verified handling and a published response time."
+          },
+          {
+            "id": "B",
+            "description": "Provide self-service web sign-in and confirmation.",
+            "tradeoff": "Less manual handling, but adds web authentication, recovery and provider testing."
+          },
+          {
+            "id": "C",
+            "description": "Use manual support for the entire deletion process when someone cannot sign in.",
+            "tradeoff": "Support must verify ownership, obtain final consent, remove the account data and confirm the result."
+          }
+        ],
+        "my_pick_option_id": "C",
+        "selected_option_id": "C",
+        "status": "settled",
+        "blocking": false,
+        "decision_owner": "",
+        "due_date": null,
+        "note": "Support handles these requests outside the project. Keep the existing sites. No dedicated form, intake endpoint or case queue.",
+        "decided_by": "User",
+        "decided_at": "2026-12-18T11:17:55+02:00",
+        "related_step_ids": [
+          "S-001",
+          "S-005",
+          "S-006"
+        ],
+        "related_visual_ids": []
+      },
+      {
+        "id": "D-003",
+        "question": "When does the request become irreversible?",
+        "today": "The server’s acceptance of final confirmation starts irreversible deletion. The work may take longer to finish. Verification alone leaves the account intact.",
+        "why_it_matters": "The chosen point determines cancellation, support handling and the message shown to the user.",
+        "what_we_get": "People know exactly when cancellation ends, even if cleanup takes longer.",
+        "if_we_skip_it": "The confirmation screen could promise an undo that the service cannot honor.",
+        "options": [
+          {
+            "id": "A",
+            "description": "Start permanent deletion as soon as the server accepts the final confirmation.",
+            "tradeoff": "No undo after acceptance. Requires strong warnings and reliable status recovery."
+          },
+          {
+            "id": "B",
+            "description": "Allow a disclosed cancellation period before permanent removal.",
+            "tradeoff": "Keeps data longer. Requires an approved duration, verified cancellation and a revised state model before launch."
+          }
+        ],
+        "my_pick_option_id": "A",
+        "selected_option_id": "A",
+        "status": "settled",
+        "blocking": false,
+        "decision_owner": "",
+        "due_date": null,
+        "note": "",
+        "decided_by": "User",
+        "decided_at": "2026-12-16T13:51:14+02:00",
+        "related_step_ids": [
+          "S-001",
+          "S-002",
+          "S-003",
+          "S-004",
+          "S-005",
+          "S-006"
+        ],
+        "related_visual_ids": [
+          "V-001"
+        ]
+      }
+    ],
+    "defaults": [
+      {
+        "id": "D-101",
+        "question": "How should the action appear in Settings?",
+        "options": [
+          {
+            "id": "A",
+            "description": "A separate Delete account row beside the existing account controls."
+          },
+          {
+            "id": "B",
+            "description": "An Account details screen with a clearly labeled Delete account action."
+          }
+        ],
+        "default_option_id": "A",
+        "selected_option_id": "B",
+        "status": "overridden",
+        "accepted_by": "User",
+        "accepted_at": "2026-12-16T13:51:14+02:00"
+      }
+    ],
+    "direct_decisions": [
+      {
+        "id": "D-201",
+        "statement": "Plan account deletion for Android and iPhone.",
+        "rationale": "The request specifies account deletion and identifies both mobile platforms.",
+        "decided_by": "User",
+        "decided_at": null,
+        "source": "Planning request and platform scope, 2026-12-16",
+        "related_step_ids": [
+          "S-001",
+          "S-004",
+          "S-006"
+        ]
+      }
+    ],
+    "out_this_round": [
+      {
+        "id": "O-001",
+        "description": "Native iPad support",
+        "reason": "The user specified Android and iPhone.",
+        "revisit_when": "The supported platform list changes."
+      },
+      {
+        "id": "O-002",
+        "description": "Changing login providers or supplying reviewer credentials",
+        "reason": "These are separate App Review actions. Deletion must work for all linked identities, including Apple if present.",
+        "revisit_when": "Prepare the login and review-access submission separately."
+      },
+      {
+        "id": "O-003",
+        "description": "Project-hosted deletion forms, public submission endpoints and support case storage",
+        "reason": "Support handles lost-access requests manually through existing channels.",
+        "revisit_when": "The team decides to automate manual requests."
+      }
+    ]
+  },
+  "steps": {
+    "phases": [
+      {
+        "id": "S-001",
+        "sequence": 1,
+        "title": "Verify ownership, retention and public disclosures",
+        "outcome": "An approved inventory for each user ID, device and external processor.",
+        "done_when": "Trace guest content, local files, cloud records, processors and backups. Test that unlabelled guest work is erased and separately identified records are protected. Verify the signed builds against both privacy statements. Document any retention, expected processing time, lost-access handling and the proposed server contract.",
+        "owner": "",
+        "commitment_status": "committed",
+        "depends_on": [],
+        "decision_ids": [
+          "D-001",
+          "D-002",
+          "D-003"
+        ],
+        "target_date": null,
+        "status": "in_progress",
+        "evidence_links": []
+      },
+      {
+        "id": "S-002",
+        "sequence": 2,
+        "title": "Verify ownership and record one request",
+        "outcome": "A trusted service accepts only a recent, verified request for the current user.",
+        "done_when": "Verify identity and freshness on the server, bind final confirmation to that account and accept at most one job per UID. Only acceptance starts irreversible deletion. Block new writes, allow explicit authenticated retry for the same UID and retain uncertain outcomes for support. Never infer rejection from a timeout.",
+        "owner": "",
+        "commitment_status": "committed",
+        "depends_on": [
+          "S-001"
+        ],
+        "decision_ids": [
+          "D-003"
+        ],
+        "target_date": null,
+        "status": "in_progress",
+        "evidence_links": []
+      },
+      {
+        "id": "S-003",
+        "sequence": 3,
+        "title": "Finish cloud and provider cleanup after interruption",
+        "outcome": "Deletion continues if the phone goes offline.",
+        "done_when": "Stop dispatch, resolve in-flight work, revoke linked Apple access when applicable, remove inventoried records and the Auth identity, then verify absence. Test failure at every boundary. Expire minimal job data on the approved schedule.",
+        "owner": "",
+        "commitment_status": "committed",
+        "depends_on": [
+          "S-002"
+        ],
+        "decision_ids": [
+          "D-003"
+        ],
+        "target_date": null,
+        "status": "in_progress",
+        "evidence_links": []
+      },
+      {
+        "id": "S-004",
+        "sequence": 4,
+        "title": "Add Account details and complete local cleanup",
+        "outcome": "Settings → Account details → Delete account shows the active account and its deletion warning in English, Hebrew and Arabic.",
+        "done_when": "Verify the warning, exit to save a copy, linked-provider challenges, cancellation and retry. After acceptance, stop pending writes, clear identity and reminders and erase only account-owned content. Include unlabelled guest files. Protect other accounts and exported copies. Test screen readers, large text, RTL, sign-out and reset. Preserve unresolved requests across restart, permit explicit retry for the same account and explain manual support if sign-in is unavailable. Do not erase another device automatically.",
+        "owner": "",
+        "commitment_status": "committed",
+        "depends_on": [
+          "S-002"
+        ],
+        "decision_ids": [
+          "D-001",
+          "D-003",
+          "D-101"
+        ],
+        "target_date": null,
+        "status": "in_progress",
+        "evidence_links": []
+      },
+      {
+        "id": "S-005",
+        "sequence": 5,
+        "title": "Check manual deletion through existing support",
+        "outcome": "People can find the support route in either language without signing in.",
+        "done_when": "Check both existing sites for clear contact instructions. Test ownership verification, separate consent, data removal and private confirmation with a disposable account. Record the working support URL for release. No form or case management is built here.",
+        "owner": "",
+        "commitment_status": "committed",
+        "depends_on": [
+          "S-001"
+        ],
+        "decision_ids": [
+          "D-002",
+          "D-003"
+        ],
+        "target_date": null,
+        "status": "not_started",
+        "evidence_links": []
+      },
+      {
+        "id": "S-006",
+        "sequence": 6,
+        "title": "Prove removal and stage the release",
+        "outcome": "A release checklist covers both stores and recovery of interrupted requests.",
+        "done_when": "Verify Settings → Account details → Delete account on both platforms and the manual support process in both languages. Test guest ownership, immediate acceptance, completion notices and retention disclosures. Record signed build IDs and sanitized evidence. Check reviewer access separately. Exercise lost responses, stale verification, concurrent retries and local data retained on other devices.",
+        "owner": "",
+        "commitment_status": "proposed",
+        "depends_on": [
+          "S-003",
+          "S-004",
+          "S-005"
+        ],
+        "decision_ids": [
+          "D-001",
+          "D-002",
+          "D-003",
+          "D-101"
+        ],
+        "target_date": null,
+        "status": "not_started",
+        "evidence_links": []
+      }
+    ],
+    "how_we_test_it": {
+      "environment": "Firebase Auth, Firestore and Functions emulators with two synthetic users. Follow with isolated signed Android and iPhone builds, a second device and a browser without the app.",
+      "scenarios": [
+        "Email/password, Google, Apple with Hide My Email if linked, multiple linked methods, revoked provider access and cancelled or expired verification.",
+        "No connection before submit, lost acknowledgement, double tap, two devices, restart during each stage and a new account with the same email.",
+        "Test guest-created content, an unrelated profile, saved images, local reminders, pending profile writes, token refresh and a delivery already in progress.",
+        "Walk through manual support without signing in. Check that a contact request alone cannot authorize deletion. Test failed verification, separate consent, a prior in-app request and private confirmation of the outcome."
+      ],
+      "acceptance_criteria": [
+        "Cancellation before acceptance changes nothing. One accepted request per identity continues through retries without affecting any other user.",
+        "No premature success. All inventoried active records are removed or covered by a disclosed exception. New sign-up cannot recover the old data.",
+        "The old session cannot recreate records or trigger new reminders. Only an authenticated account may submit deletion. No credentials or personal content appear in logs.",
+        "Unlabelled guest entries are erased. A separate account’s records survive. The account holder can leave to save a copy before confirmation. After server acceptance no cancellation or stale session can restore the account."
+      ]
+    },
+    "where_it_ships": {
+      "target": "Living Positively on iPhone and Android, Firebase services and store disclosures. Existing websites are managed separately.",
+      "release_order": "Verify backend safeguards in staging, then test signed builds and manual support before submission.",
+      "release_trigger": "Ownership checks pass, retention and privacy wording are reviewed, and manual support and recovery are available in both languages.",
+      "rollout_strategy": "Start with disposable accounts on internal builds. Watch aggregate pending age, failed stages and unexpected sends before widening access.",
+      "rollback": "Pause a faulty entry point and keep a verified alternative available. Continue reconciling accepted requests. Never restore erased data as a rollback."
+    },
+    "how_it_is_built": {
+      "approach": "Proposed division of work uses the existing Settings actions, authentication repository and notification components. Obtain approval for the server contract and storage changes before implementation.",
+      "quality_gates": [
+        "Run tool/check_guidelines.sh, flutter analyze, flutter test and independent review. Run Functions build and tests, Firestore rule tests and deployment checks.",
+        "Model evidence · TLC v1.8.0 checked the embedded AccountDeletion module with SPECIFICATION Spec and INVARIANT TypeOK Safe. One initial state, five distinct states, nine generated, no errors. This checks ordering only. It does not prove eventual completion, network behavior or the live system."
+      ],
+      "handoffs": [
+        "Data inventory and decisions inform localized copy, provider verification and web support instructions.",
+        "Agree on request and status responses before building clients. Provide sanitized failure cases to testing and a recovery procedure to support.",
+        "Pass verified web URL, review navigation and build evidence to release management. Confirm Apple and Google console access before scheduling."
+      ]
+    },
+    "technical_implications": [
+      {
+        "area": "Settings and local content",
+        "today": "UserSettingsAccountActions.resetData restores the active user. Its image cleanup errors are logged. Sign-out can restore reminders on failure.",
+        "proposed_change": "Keep deletion separate. Audit persistent memory, files, cached views and pending writes. Once accepted, never restore the old reminders. Include unlabelled guest material and surface cleanup failures.",
+        "linked_decision_ids": [
+          "D-001"
+        ]
+      },
+      {
+        "area": "Authentication",
+        "today": "AuthService saves users/{uid} and only the first provider name. Session restoration can resynchronize FCM.",
+        "proposed_change": "Use the live linked providers for the same UID. Require fresh credentials and verify freshness server-side. If Apple is linked, obtain fresh authorization for revocation while the account is accessible. Handle unavailable authorization with a verified recovery path. Keep codes and keys out of logs and persisted state.",
+        "linked_decision_ids": [
+          "D-003"
+        ]
+      },
+      {
+        "area": "Firestore and notification delivery",
+        "today": "Owner writes to users/{uid} and devices/{uid} are allowed. Functions maintain separate schedules, delivery records and nested state.",
+        "proposed_change": "Guard direct writes, privileged workers and retries. Check scheduled_notifications including legacy keys, notification_registration_locks, notification_deliveries and notification_mutation_state/{uid}/types. Match exact ownership. Delete nested records explicitly. Leave shared notification types, scheduler state and other users intact.",
+        "linked_decision_ids": [
+          "D-003"
+        ]
+      },
+      {
+        "area": "Retention and recovery",
+        "today": "Production retention, backups, external processors and the public request URL need verification.",
+        "proposed_change": "Inventory any account-linked Mixpanel and Sentry records. Agree who handles exceptions, expiry and restore checks. Keep the minimum status evidence necessary and provide a verified escalation path without requiring app installation.",
+        "linked_decision_ids": [
+          "D-001",
+          "D-002"
+        ]
+      },
+      {
+        "area": "Public websites",
+        "today": "Both support forms ask about technical issues. Both privacy statements describe phone-only storage of personal data. The current source writes profile fields to Firestore. Production behavior still needs verification.",
+        "proposed_change": "Check existing support instructions in both languages. Reconcile privacy statements with actual local and cloud storage. Website changes and manual requests are handled outside this project.",
+        "linked_decision_ids": [
+          "D-001",
+          "D-002"
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "id": "R-001",
+        "description": "A local wipe removes another person’s safety plan.",
+        "mitigation": "Explain that guest work is included. Allow time to save a copy. Stop on a conflicting account ID and leave records owned by other accounts alone.",
+        "likelihood": "unknown",
+        "impact": "high",
+        "owner": "",
+        "linked_step_ids": [
+          "S-001",
+          "S-004"
+        ]
+      },
+      {
+        "id": "R-002",
+        "description": "An older client recreates a profile or scheduled reminder.",
+        "mitigation": "Race an old session against deletion. On any recreated record, pause rollout and reconcile the affected request while preventing new writes.",
+        "likelihood": "unknown",
+        "impact": "high",
+        "owner": "",
+        "linked_step_ids": [
+          "S-002",
+          "S-003",
+          "S-006"
+        ]
+      },
+      {
+        "id": "R-003",
+        "description": "Cleanup stalls after revocation or identity removal.",
+        "mitigation": "Persist progress before each irreversible operation. Retry only missing work. Escalate overdue requests using private status records rather than asking the user to create another account.",
+        "likelihood": "unknown",
+        "impact": "high",
+        "owner": "",
+        "linked_step_ids": [
+          "S-002",
+          "S-003",
+          "S-005"
+        ]
+      },
+      {
+        "id": "R-004",
+        "description": "App Review loses access after testing deletion.",
+        "mitigation": "Use separate disposable test credentials and verify the reviewer sign-in path again before submission. Keep credentials outside this plan.",
+        "likelihood": "unknown",
+        "impact": "high",
+        "owner": "",
+        "linked_step_ids": [
+          "S-006"
+        ]
+      }
+    ],
+    "records": [
+      {
+        "id": "REF-001",
+        "kind": "Repository",
+        "title": "Account reset and sign-out",
+        "url": "../lib/features/user_settings/ui/user_settings_account_actions.dart",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-002",
+        "kind": "Repository",
+        "title": "Settings actions",
+        "url": "../lib/pages/user_settings_page.dart",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-003",
+        "kind": "Repository",
+        "title": "Identity and profile writes",
+        "url": "../lib/features/auth/data/auth_repository.dart",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-004",
+        "kind": "Repository",
+        "title": "Session restoration",
+        "url": "../lib/features/auth/data/auth_session_restoration.dart",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-005",
+        "kind": "Repository",
+        "title": "Device token writes",
+        "url": "../lib/features/notifications/data/device_token_store.dart",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-006",
+        "kind": "Repository",
+        "title": "Notification handlers and delivery",
+        "url": "../functions/src/index.ts",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-007",
+        "kind": "Repository",
+        "title": "Nested notification records",
+        "url": "../functions/src/notification_mutation.ts",
+        "state_as_of": "2026-12-16"
+      },
+      {
+        "id": "REF-008",
+        "kind": "Repository",
+        "title": "Firestore access rules",
+        "url": "../firestore.rules",
+        "state_as_of": "2026-12-16"
+      }
+    ]
+  },
+  "history": {
+    "events": [
+      {
+        "id": "H-001",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Limited supported platforms to Android and iPhone.",
+        "original_quote": "we shouldn't support ipad. only android and iphone",
+        "affected_ids": [
+          "D-201",
+          "O-001"
+        ]
+      },
+      {
+        "id": "H-002",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "request",
+        "summary": "Requested a plan to add account deletion.",
+        "original_quote": "$tovli-plan add account deletion",
+        "affected_ids": [
+          "D-201"
+        ]
+      },
+      {
+        "id": "H-003",
+        "date": "2026-12-16",
+        "actor": "Codex",
+        "event_type": "planning",
+        "summary": "Traced reset, sign-out, profile and notification storage. Recorded proposals and checked the irreversible path with TLC. No implementation authorized by this plan.",
+        "original_quote": "",
+        "affected_ids": [
+          "D-001",
+          "D-002",
+          "D-003",
+          "G-002"
+        ]
+      },
+      {
+        "id": "H-004",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Warn first, allow time to save a copy and protect unrelated guest entries.",
+        "original_quote": "Erase the account’s local content after explicit warning and offer time to save a copy first. Protect unrelated guest content.",
+        "affected_ids": [
+          "D-001",
+          "S-001",
+          "S-004",
+          "S-006"
+        ],
+        "previous_value": "Open",
+        "new_value": "A"
+      },
+      {
+        "id": "H-005",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Use a dedicated form with verified follow-up. The user supplied the Hebrew and English websites.",
+        "original_quote": "Use a dedicated web page with a short request form and verified follow-up. Reuse an existing page if it passes testing.\nNote: This is the web page\nhebrew: https://hebsite.livepositively.club\nenglish: https://engsite.livepositively.club",
+        "affected_ids": [
+          "D-002",
+          "S-001",
+          "S-005",
+          "S-006"
+        ],
+        "previous_value": "Open",
+        "new_value": "A"
+      },
+      {
+        "id": "H-006",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "No cancellation period follows server acceptance.",
+        "original_quote": "Start permanent deletion as soon as the server accepts the final confirmation.",
+        "affected_ids": [
+          "D-003",
+          "S-001",
+          "S-002",
+          "S-003",
+          "S-004",
+          "S-005",
+          "S-006"
+        ],
+        "previous_value": "Open",
+        "new_value": "A"
+      },
+      {
+        "id": "H-007",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Place Delete account in Account details instead of the proposed Settings row.",
+        "original_quote": "An Account details screen with a clearly labeled Delete account action.",
+        "affected_ids": [
+          "D-101",
+          "S-004",
+          "S-006"
+        ],
+        "previous_value": "A proposed",
+        "new_value": "B"
+      },
+      {
+        "id": "H-008",
+        "date": "2026-12-16",
+        "actor": "Codex",
+        "event_type": "verification",
+        "summary": "Inspected both homepages, support forms and privacy pages. Found general support forms. Dedicated deletion paths remain unverified. Added a check of the phone-only privacy claim against the release build.",
+        "affected_ids": [
+          "S-001",
+          "S-005",
+          "S-006"
+        ]
+      },
+      {
+        "id": "H-009",
+        "date": "2026-12-16",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Treat guest material without an owner ID as belonging to the active account on this phone.",
+        "original_quote": "Assume guest material in client side storage belong to the active signed-in user",
+        "affected_ids": [
+          "D-001",
+          "S-001",
+          "S-004",
+          "S-006"
+        ]
+      },
+      {
+        "id": "H-010",
+        "date": "2026-12-18",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Replaced the dedicated form in D-002 with manual support outside the project for people unable to sign in.",
+        "original_quote": "assume all deletion for users who can't sign in will be manual. no need to support such forms in this project",
+        "affected_ids": [
+          "D-002",
+          "O-003",
+          "S-005",
+          "S-006"
+        ]
+      },
+      {
+        "id": "H-011",
+        "date": "2026-12-21",
+        "actor": "User",
+        "event_type": "decision",
+        "summary": "Implement ADR-022 authenticated retry and remove receipt and watch status checks. Signed-out recovery is handled manually.",
+        "original_quote": "implement with ruflo",
+        "affected_ids": [
+          "S-002",
+          "S-004",
+          "S-006"
+        ]
+      }
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-16",
+        "stage": "Planning",
+        "change_summary": "First draft covers device data, cloud removal, recovery and the external request route. Three decisions remain open."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-16",
+        "stage": "Planning",
+        "change_summary": "Recorded all four v1 answers, the two websites and the Account details navigation. Updated the journey and release checks. Delivery steps remain proposals."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-16",
+        "stage": "Building",
+        "change_summary": "Started implementation and clarified ownership of earlier guest work. Signed device and published site checks remain open."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-18",
+        "stage": "Building",
+        "change_summary": "Limited automated deletion to signed-in users. Replaced the web form and intake queue with manual support outside the project."
+      },
+      {
+        "version": "v5",
+        "date": "2026-12-21",
+        "stage": "Building",
+        "change_summary": "Adopted authenticated deletion retry and manual support for unresolved requests. Release verification remains open."
+      }
+    ]
+  },
+  "diagrams": [
+    {
+      "id": "G-001",
+      "title": "Two ways to request deletion",
+      "type": "flow",
+      "description": "In-app confirmation starts the server job and local cleanup. People without access work directly with support, which verifies ownership and consent and confirms the result manually.",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Account details"
+        },
+        {
+          "id": "manual",
+          "label": "Contact support"
+        },
+        {
+          "id": "owner",
+          "label": "Verify ownership"
+        },
+        {
+          "id": "accept",
+          "label": "Final confirmation"
+        },
+        {
+          "id": "cloud",
+          "label": "Remove account data"
+        },
+        {
+          "id": "local",
+          "label": "Clean up on device"
+        },
+        {
+          "id": "notice",
+          "label": "Confirm cloud result"
+        },
+        {
+          "id": "staff",
+          "label": "Verify and delete manually"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "owner",
+          "label": "In app"
+        },
+        {
+          "from": "manual",
+          "to": "staff",
+          "label": "Check ownership and consent"
+        },
+        {
+          "from": "owner",
+          "to": "accept",
+          "label": "Verified"
+        },
+        {
+          "from": "accept",
+          "to": "cloud",
+          "label": "Accepted"
+        },
+        {
+          "from": "accept",
+          "to": "local",
+          "label": "Accepted and online"
+        },
+        {
+          "from": "cloud",
+          "to": "notice",
+          "label": "Verified absent"
+        },
+        {
+          "from": "staff",
+          "to": "notice",
+          "label": "Private reply"
+        }
+      ],
+      "related_decision_ids": [
+        "D-001",
+        "D-002",
+        "D-003",
+        "D-101"
+      ]
+    },
+    {
+      "id": "G-002",
+      "title": "When a deletion request becomes final",
+      "type": "tla_plus",
+      "description": "Model of the agreed point of no return for one account. Verify represents fresh proof of ownership. Accept records irreversible consent. Purge includes verified cloud and provider cleanup. Finish records completion. Device cleanup is tracked separately. Retry and Resume can repeat without starting another deletion.",
+      "nodes": [
+        {
+          "id": "review",
+          "label": "Review"
+        },
+        {
+          "id": "ready",
+          "label": "Verified"
+        },
+        {
+          "id": "pending",
+          "label": "Accepted"
+        },
+        {
+          "id": "removed",
+          "label": "Cloud removal verified"
+        },
+        {
+          "id": "done",
+          "label": "Complete"
+        }
+      ],
+      "edges": [
+        {
+          "from": "review",
+          "to": "ready",
+          "label": "Verify"
+        },
+        {
+          "from": "ready",
+          "to": "review",
+          "label": "Cancel"
+        },
+        {
+          "from": "ready",
+          "to": "pending",
+          "label": "Accept"
+        },
+        {
+          "from": "pending",
+          "to": "pending",
+          "label": "Retry"
+        },
+        {
+          "from": "pending",
+          "to": "removed",
+          "label": "Purge"
+        },
+        {
+          "from": "removed",
+          "to": "removed",
+          "label": "Resume"
+        },
+        {
+          "from": "removed",
+          "to": "done",
+          "label": "Finish"
+        },
+        {
+          "from": "done",
+          "to": "done",
+          "label": "StayDone"
+        }
+      ],
+      "related_decision_ids": [
+        "D-003"
+      ],
+      "initial_state_ids": [
+        "review"
+      ],
+      "tla_source": "---- MODULE AccountDeletion ----\nVARIABLES phase, verified, erased\nvars == <<phase, verified, erased>>\nInit == /\\ phase = \"review\"\n        /\\ verified = FALSE /\\ erased = FALSE\nVerify == /\\ phase = \"review\" /\\ phase' = \"ready\"\n          /\\ verified' = TRUE /\\ UNCHANGED erased\nCancel == /\\ phase = \"ready\" /\\ phase' = \"review\"\n          /\\ verified' = FALSE /\\ UNCHANGED erased\nAccept == /\\ phase = \"ready\" /\\ verified /\\ phase' = \"pending\"\n          /\\ UNCHANGED <<verified, erased>>\nRetry == /\\ phase = \"pending\" /\\ UNCHANGED vars\nPurge == /\\ phase = \"pending\" /\\ verified /\\ phase' = \"removed\"\n         /\\ erased' = TRUE /\\ UNCHANGED verified\nFinish == /\\ phase = \"removed\" /\\ erased /\\ phase' = \"done\"\n          /\\ UNCHANGED <<verified, erased>>\nResume == /\\ phase = \"removed\" /\\ UNCHANGED vars\nStayDone == /\\ phase = \"done\" /\\ UNCHANGED vars\nNext == Verify \\/ Cancel \\/ Accept \\/ Retry \\/ Purge \\/ Finish \\/ Resume \\/ StayDone\nSpec == Init /\\ [][Next]_vars\nTypeOK == /\\ phase \\in {\"review\",\"ready\",\"pending\",\"removed\",\"done\"}\n          /\\ verified \\in BOOLEAN /\\ erased \\in BOOLEAN\nSafe == /\\ (phase \\in {\"pending\",\"removed\",\"done\"} => verified)\n        /\\ (erased <=> phase \\in {\"removed\",\"done\"})\n====\n"
+    }
+  ]
+}

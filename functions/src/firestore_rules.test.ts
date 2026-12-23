@@ -22,6 +22,8 @@ import {
 // Collections the notification backend owns. No client may reach these by any
 // verb. See docs/adr/ADR-015 decisions 2, 3 and 8.
 const SERVER_ONLY_COLLECTIONS = [
+  "account_deletions",
+  "account_deletion_receipts",
   "devices",
   "scheduled_notifications",
   "notification_deliveries",
@@ -140,6 +142,25 @@ describe("server-only collections", () => {
       await assertFails(deleteDoc(doc(db, path)));
     }
   });
+});
+
+describe("account deletion fences", () => {
+  for (const status of ["pending", "complete"]) {
+    it(`blocks even a stale owner while deletion is ${status}`, async () => {
+      const alice = testEnv.authenticatedContext(ALICE).firestore();
+      const bob = testEnv.authenticatedContext(BOB).firestore();
+      await seed(`account_deletions/${ALICE}`, { status });
+      for (const name of ["users", "devices"]) {
+        const ref = doc(alice, name, ALICE);
+        await assertFails(setDoc(ref, { value: 1 }));
+        await seed(ref.path, { value: 1 });
+        await assertFails(updateDoc(ref, { value: 2 }));
+        await assertFails(getDoc(ref));
+        await assertFails(deleteDoc(ref));
+        await assertSucceeds(setDoc(doc(bob, name, BOB), { value: 1 }));
+      }
+    });
+  }
 });
 
 describe("devices ownership", () => {

@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:mazilon/features/remember_to_breathe/data/breathing_store.dart';
 import 'package:mazilon/features/appearance/ui/appearance_settings.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/user_settings/ui/account_details_view_model.dart';
 import 'package:mazilon/features/user_settings/ui/user_settings_account_actions.dart';
+import 'package:mazilon/pages/account_details_page.dart';
 import 'package:mazilon/features/speech_dictation/ui/suffix_action.dart';
 import 'package:mazilon/util/async/global_enums.dart';
 import 'package:mazilon/pages/first_page.dart';
@@ -29,15 +32,7 @@ import 'package:mazilon/features/onboarding/ui/country_selector.dart';
 
 import 'package:mazilon/l10n/app_localizations.dart';
 
-// Geometry of the settings screen, taken from the pen.dev design
-// "Settings Screen" (node h94Ks). Colours are NOT taken from it — every
-// colour below resolves through the `AppColors`/`ColorScheme` tokens in
-// DESIGN.md, per the user's instruction to use the brand primary for the
-// action button.
-//
-// Note: fields follow DESIGN.md's input tokens (radius 10, 1px outline) via
-// the app-wide `inputDecorationTheme`, not the design's 12. The action
-// buttons keep the design's 14 radius, narrower than DESIGN.md's 20.
+// Settings Screen (pen.dev h94Ks) uses the app's input theme and colors.
 
 /// Gap between the screen's top-level sections.
 const double _kSectionGap = 8;
@@ -159,10 +154,7 @@ class _UserSettingsState extends LPExtendedState<UserSettings> {
     color: colorScheme.onSurface,
   );
 
-  /// The country picker draws its own container rather than going through
-  /// `InputDecoration`, so it restates what the input theme gives the other
-  /// fields: the same radius and 1px outline, and the same fill (none in
-  /// light mode, the elevated surface in dark).
+  /// Match the country picker to the themed form fields.
   BoxDecoration _fieldDecoration(ThemeData theme) {
     final InputDecorationThemeData inputs = theme.inputDecorationTheme;
     return BoxDecoration(
@@ -174,14 +166,7 @@ class _UserSettingsState extends LPExtendedState<UserSettings> {
     );
   }
 
-  /// The screen's five controls share one exact height, which the app-wide
-  /// `inputDecorationTheme` deliberately leaves free (multi-line fields
-  /// elsewhere have to grow). Everything else — fill, radius, borders — comes
-  /// from the theme.
-  ///
-  /// `suffixIconConstraints` is the other addition: `DropdownMenu` hands its
-  /// chevron to the decorator as an `IconButton`, whose 48 minimum tap target
-  /// would otherwise make every dropdown taller than the name field.
+  /// Keep dropdown chevrons from making the controls taller than the name field.
   InputDecorationThemeData _fieldInputTheme(BuildContext context) =>
       Theme.of(context).inputDecorationTheme.copyWith(
         constraints: const BoxConstraints.tightFor(height: _kFieldHeight),
@@ -247,13 +232,7 @@ class _UserSettingsState extends LPExtendedState<UserSettings> {
     );
   }
 
-  /// The two bottom actions. Same 44-high pill; only the fill and the
-  /// optional outline differ. The label takes its colour from the button's
-  /// `foregroundColor` rather than restating it.
-  ///
-  /// Not `ConfirmationButton`/`ResetButton` from `styles.dart`: those are
-  /// radius-20 and route their label through the deprecated
-  /// `myAutoSizedText`, which paints at its `maxFontSize` here.
+  /// Bottom actions share the settings screen's pill geometry.
   Widget _actionButton({
     Key? buttonKey,
     required Color background,
@@ -509,6 +488,17 @@ class _UserSettingsState extends LPExtendedState<UserSettings> {
     );
   }
 
+  void _openAccountDetails(UserInformation userInfo) {
+    final page = AccountDetailsPage(
+      createModel: () => AccountDetailsViewModel(userInfo),
+      onDone: () {
+        widget.phonePageData.reset();
+        _navigateToFirstPage(true, false);
+      },
+    );
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
   Widget _profileSettings(
     UserInformation userInfo,
     ThemeData theme,
@@ -524,6 +514,14 @@ class _UserSettingsState extends LPExtendedState<UserSettings> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _kSectionGap,
         children: [
+          if (!kIsWeb && userInfo.loggedIn)
+            ListTile(
+              key: const Key('userSettingsAccountDetails'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(appLocale.accountDetails),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _openAccountDetails(userInfo),
+            ),
           _nameSetting(colorScheme, gender),
           _ageSetting(colorScheme, gender, fieldWidth),
           _genderSetting(
