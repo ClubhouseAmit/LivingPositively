@@ -1,0 +1,17 @@
+{
+  "name": "daily-test-report",
+  "private": true,
+  "description": "Summarizes the daily Flutter test run with Claude and emails the report.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "marked": "18.4.4",
+    "nodemailer": "11.1.0"
+  }
+}
