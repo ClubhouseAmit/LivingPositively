@@ -94,7 +94,29 @@ const blank=v=>v===undefined||v===null||String(v).trim()==='';
 const text=v=>blank(v)?'Not recorded':String(v);
 const status=v=>String(v||'unknown').replaceAll('_',' ');
 function addText(parent,tag,cls,val){return append(parent,E(tag,cls,val));}
-function safeUrl(url){if(!url||typeof url!=='string')return null;url=url.trim();if(/[\x00-\x1f]/.test(url))return null;try{const u=new URL(url,location.href);if(['https:','http:','mailto:'].includes(u.protocol))return u.href;if(!/^(?:\/\/|[a-z]+:)/i.test(url)&&!url.startsWith('/'))return url}catch{}return null}
+// Only link to this snapshot's reviewed destinations. Keep other references as text.
+const destinations = [
+  'https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion',
+  'https://support.google.com/googleplay/android-developer/answer/13327111?hl=en',
+  'https://firebase.google.com/docs/auth/flutter/manage-users',
+  'https://firebase.google.com/docs/auth/ios/apple',
+  'https://firebase.google.com/docs/firestore/manage-data/delete-data',
+  'https://hebsite.livepositively.club',
+  'https://engsite.livepositively.club',
+  'https://hebsite.livepositively.club/Support',
+  'https://engsite.livepositively.club/support',
+  'https://hebsite.livepositively.club/privacy-policy',
+  'https://engsite.livepositively.club/privacy-statement',
+  '../lib/features/user_settings/ui/user_settings_account_actions.dart',
+  '../lib/pages/user_settings_page.dart',
+  '../lib/features/auth/data/auth_repository.dart',
+  '../lib/features/auth/data/auth_session_restoration.dart',
+  '../lib/features/notifications/data/device_token_store.dart',
+  '../functions/src/index.ts',
+  '../functions/src/notification_mutation.ts',
+  '../firestore.rules'
+];
+function safeUrl(url){return destinations.find(destination => destination === url)}
 function link(label,url){const safe=safeUrl(url);if(!safe)return E('span','subtle',label||url||'Link missing');const a=E('a','',label||url);a.href=safe;a.target='_blank';a.rel='noopener noreferrer';return a}
 function section(parent,title,subtitle){const x=E('section','section');addText(x,'h2','',title);if(subtitle)addText(x,'p','subtle small',subtitle);parent.append(x);return x}
 function empty(parent,message){append(parent,E('div','empty',message))}
