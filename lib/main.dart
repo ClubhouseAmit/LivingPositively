@@ -12,6 +12,7 @@ import 'package:mazilon/util/async/analytics_service.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 import 'package:mazilon/features/shell/ui/async_state_view.dart';
 import 'package:mazilon/features/shell/ui/app_builder.dart';
+import 'package:mazilon/features/user_settings/ui/account_deletion_gate.dart';
 import 'package:mazilon/features/shell/ui/app_time_format.dart';
 import 'package:mazilon/util/async/persistent_memory_service.dart';
 import 'package:mazilon/util/async/app_theme.dart';
@@ -85,17 +86,11 @@ Future<void> _initializeFcmBestEffort(
   }
 }
 
-/// Test seam for `main()`. Performs platform binding + Firebase init +
-/// service-locator setup, then returns the
-/// root widget tree. `main()` only adds the `IncidentLoggerService.
-/// initializeSentry(...)` call (which itself calls `runApp`); a test that
-/// calls `bootstrapApp()` directly can pump the returned widget through the
-/// test binding without going through `runApp`.
+/// Initializes platform binding, Firebase and services before returning
+/// the widget tree. Only main adds Sentry and invokes runApp.
 ///
-/// Named parameters are dependency-injection seams used by
-/// `integration_test/bootstrap_full_test.dart`. Production callers (`main()`
-/// below) omit them and accept defaults that exactly match the production
-/// collaborators. FCM initialization starts after the first rendered frame.
+/// Named parameters support `integration_test/bootstrap_full_test.dart`.
+/// FCM starts after local deletion recovery and the first rendered frame.
 ///
 /// Per ADR-005 § B, this extraction is the **fourth sanctioned production-
 /// code exception** to the no-production-changes guard rail of the coverage
@@ -119,7 +114,6 @@ Future<Widget> bootstrapApp({
   final app = MultiProvider(
     providers: [
       for (int i = 0; i < checkboxCollectionNames.length; i++)
-        // Initialize the phonePageData provider
         ChangeNotifierProvider(
           create: (context) => PhonePageData(
             key: "PhonePage",
@@ -137,12 +131,13 @@ Future<Widget> bootstrapApp({
         ),
 
       ChangeNotifierProvider(create: (context) => AppInformation()),
-      // Initialize the User information provider
       ChangeNotifierProvider(create: (context) => UserInformation()),
     ],
-    child: MyApp(),
+    child: AccountDeletionGate(
+      onReady: () => _scheduleFcmInitialization(fcmInitializer),
+      child: const MyApp(),
+    ),
   );
-  _scheduleFcmInitialization(fcmInitializer);
   return app;
 }
 
@@ -225,7 +220,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _startSession(); // App is active
       _refreshThemeSchedule(force: true);
-      FcmService.onAppResumed();
+      AccountDeletionGate.beforeSync(context, FcmService.onAppResumed);
       if (mounted) {
         setState(() {});
       }
@@ -308,8 +303,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void initState() {
-    FcmService.onNotificationTap = () =>
-        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    FcmService.onNotificationTap = () => _navigatorKey.currentState?.popUntil(
+      (route) =>
+          route.isFirst || route.popDisposition == RoutePopDisposition.doNotPop,
+    );
     WidgetsBinding.instance.addObserver(this);
     AnalyticsService mixPanelService = GetIt.instance<AnalyticsService>();
     mixPanelService.init();
@@ -464,12 +461,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         : ThemeMode.light;
 
     if (widgetNotifier.value == null && !_initializationStarted) {
-      _initializationStarted = true; // Prevent multiple initialization attempts
-
+      _initializationStarted = true;
+      final hydration = loadUserInformation(
+        userInfoProvider,
+        localeService.getLocale(),
+      );
       Future.wait([
-            //load from DB or from json:
             loadAppInformation(appInfoProvider),
-            loadUserInformation(userInfoProvider, localeService.getLocale()),
+            AccountDeletionGate.trackHydration(context, hydration),
             setLocale(),
           ])
           .then((_) {

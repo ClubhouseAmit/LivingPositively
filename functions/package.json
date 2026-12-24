@@ -4,7 +4,7 @@
     "build": "tsc",
     "gcp-build": "npm run verify:dependencies -- --managed && npm audit --include=dev --audit-level=low && npm run build && npm prune --omit=dev --no-audit && npm run verify:dependencies -- --production --managed && npm ls --omit=dev --all && npm audit --omit=dev --audit-level=low",
     "verify:dependencies": "node scripts/verify_dependency_graph.mjs",
-    "test": "npm run build && node --test lib/http_cors.test.js lib/notification_validation.test.js lib/notification_provisioning.test.js lib/scheduled_delivery.test.js",
+    "test": "npm run build && node --test lib/http_cors.test.js lib/notification_validation.test.js lib/notification_provisioning.test.js lib/scheduled_delivery.test.js lib/account_deletion.test.js lib/account_deletion_worker.test.js",
     "provision:notifications": "npm run build && node lib/provision_notifications.js",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
@@ -12,7 +12,7 @@
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test:rules": "npm run build && firebase emulators:exec --only firestore --project mazilon-rules-test --config ../firebase.json \"node --test lib/firestore_rules.test.js\""
+    "test:rules": "npm run build && firebase emulators:exec --only firestore,auth --project mazilon-rules-test --config ../firebase.json \"node --test --test-concurrency=1 lib/firestore_rules.test.js lib/account_deletion_emulator.test.js\""
   },
   "engines": {
     "node": "22",

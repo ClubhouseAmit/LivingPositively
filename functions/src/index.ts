@@ -12,6 +12,7 @@ import { setGlobalOptions } from "firebase-functions";
 import { onRequest, Request } from "firebase-functions/https";
 import * as logger from "firebase-functions/logger";
 import { onSchedule } from "firebase-functions/scheduler";
+import { deletionRef } from "./account_deletion.js";
 import {
   executeNotificationMutation,
   hasActiveDeliveryPermit,
@@ -39,6 +40,11 @@ import {
 
 initializeApp();
 setGlobalOptions({ maxInstances: 10 });
+
+export { requestAccountDeletion } from "./account_deletion_http.js";
+export {
+  startAccountDeletion, reconcileAccountDeletions, expireAccountDeletionRecords,
+} from "./account_deletion_worker.js";
 
 const STALE_TOKEN_DAYS = 180;
 // Allow small scheduler/Firestore clock differences around serverTimestamp().
@@ -775,6 +781,10 @@ export const getNotificationMutationVersion = onRequest(
       return;
     }
 
+    if ((await deletionRef(getFirestore(), uid).get()).exists) {
+      res.status(403).end();
+      return;
+    }
     const stateDoc = await notificationMutationStateRef(
       getFirestore(),
       uid,
@@ -888,6 +898,9 @@ export const registerNotification = onRequest(
     let mutationVersion: number | undefined;
     try {
       mutationVersion = await db.runTransaction(async (transaction) => {
+        if ((await transaction.get(deletionRef(db, uid))).exists) {
+          throw new NotificationMutationConflictError("Account is closed");
+        }
         await transaction.get(quotaRef);
         const existingSchedule = await transaction.get(scheduleRef);
         const legacySchedule =
@@ -1029,6 +1042,9 @@ export const cancelNotification = onRequest(
     };
     try {
       mutationResult = await db.runTransaction(async (transaction) => {
+        if ((await transaction.get(deletionRef(db, uid))).exists) {
+          throw new NotificationMutationConflictError("Account is closed");
+        }
         const [currentSchedule, legacySchedule] = await Promise.all([
           transaction.get(scheduleRef),
           legacyScheduleRef.path === scheduleRef.path
@@ -1533,11 +1549,13 @@ export const processScheduledNotifications = onSchedule(
           {
             create: (data) =>
               db.runTransaction(async (transaction) => {
-                const [currentSchedule, currentState] = await Promise.all([
+                const [currentSchedule, currentState, deletion] = await Promise.all([
                   transaction.get(doc.ref),
                   transaction.get(stateRef),
+                  transaction.get(deletionRef(db, uid)),
                 ]);
                 if (
+                  deletion.exists ||
                   !isCurrentScheduledNotification(
                     selectedSchedule,
                     currentSchedule.exists ? currentSchedule.data() : undefined,
@@ -1582,6 +1600,9 @@ export const processScheduledNotifications = onSchedule(
           },
           async (message) => {
             try {
+              if ((await deletionRef(db, uid).get()).exists) {
+                throw new Error("Account is closed");
+              }
               return await getMessaging().send(message);
             } catch (error: unknown) {
               if (

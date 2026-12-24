@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/features/speech_dictation/ui/suffix_action.dart';
 import 'package:mazilon/util/async/global_enums.dart';
+import 'package:mazilon/pages/account_details_page.dart';
 import 'package:mazilon/pages/user_settings_page.dart';
 import 'package:mazilon/features/personal_plan/data/phone_models.dart';
 import 'package:mazilon/util/userInformation.dart';
@@ -78,7 +79,40 @@ void main() {
       expect(find.byType(UserSettings), findsOneWidget);
       expect(find.byType(AppBar), findsOneWidget);
       expect(find.byType(Scaffold), findsWidgets);
+      expect(find.byKey(const Key('userSettingsAccountDetails')), findsNothing);
     });
+
+    testWidgets(
+      'should open account details separately from reset and sign-out',
+      (
+        tester,
+      ) async {
+        userInformation.loggedIn = true;
+        await pumpWithProviders(
+          tester,
+          _buildWidget(changeLocale: (_) {}),
+          userInformation: userInformation,
+          surfaceSize: const Size(1024, 1800),
+        );
+        expect(
+          find.byKey(const Key('userSettingsSignOutButton')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('user-settings-reset-open')),
+          findsOneWidget,
+        );
+        final details = find.byKey(const Key('userSettingsAccountDetails'));
+        if (kIsWeb) {
+          expect(details, findsNothing);
+          return;
+        }
+        await tester.tap(details);
+        await tester.pumpAndSettle();
+        expect(find.byType(AccountDetailsPage), findsOneWidget);
+        expect(find.text('Delete account'), findsNothing);
+      },
+    );
 
     testWidgets('initializes the name field with widget.username', (
       tester,

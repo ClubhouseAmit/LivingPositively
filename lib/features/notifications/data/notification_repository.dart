@@ -12,6 +12,9 @@ export 'package:mazilon/features/notifications/data/notification_preferences_rep
 
 /// Coordinates scheduling and diagnostics through the preference owner.
 extension NotificationRepositoryScheduling on NotificationRepository {
+  Future<void> stopForDeletion() =>
+      FcmScheduledNotificationService.stopForDeletion();
+
   Future<ReminderDebugSnapshot> readDebugSnapshot() =>
       readReminderDebugSnapshot();
 

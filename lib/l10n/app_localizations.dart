@@ -3394,6 +3394,144 @@ abstract class AppLocalizations {
   /// **'Sign Out'**
   String get authSignOut;
 
+  /// No description provided for @accountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details'**
+  String get accountDetails;
+
+  /// No description provided for @deletionReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion status'**
+  String get deletionReceiptTitle;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deletionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy first'**
+  String get deletionSave;
+
+  /// No description provided for @deletionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account removes your profile and reminders. It also erases your personal plan, journal, photos and other app data on this device, including earlier work as a guest.'**
+  String get deletionWarning;
+
+  /// No description provided for @deletionCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go back now to save anything you need. Copies outside the app stay where you saved them. Other devices may need to reconnect.'**
+  String get deletionCopies;
+
+  /// No description provided for @deletionTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion starts as soon as the server accepts your request and cannot be undone. Retries may take longer. We keep a record of the request for 30 days after completion to show its status and prevent duplicates.'**
+  String get deletionTiming;
+
+  /// No description provided for @deletionVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify identity'**
+  String get deletionVerify;
+
+  /// No description provided for @deletionVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify this account first. You’ll confirm deletion in the next step.'**
+  String get deletionVerifyHint;
+
+  /// No description provided for @deletionVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t verify this account. Check your connection and try again with the same account.'**
+  String get deletionVerifyFailed;
+
+  /// No description provided for @deletionAppleRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is linked to Apple. To delete it, use an iPhone with Sign in with Apple or contact support. Support will verify ownership and ask you to confirm deletion. Never share passwords or codes.'**
+  String get deletionAppleRecovery;
+
+  /// No description provided for @deletionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We can’t verify this account here. Sign in again on a device that supports your sign-in method.'**
+  String get deletionUnavailable;
+
+  /// No description provided for @deletionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete this account?'**
+  String get deletionConfirm;
+
+  /// No description provided for @deletionConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deletionConfirmAction;
+
+  /// No description provided for @deletionBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get deletionBack;
+
+  /// No description provided for @deletionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The request wasn’t accepted. Verify your account again to retry.'**
+  String get deletionRejected;
+
+  /// No description provided for @deletionContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get deletionContactSupport;
+
+  /// No description provided for @deletionCheckStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry deletion'**
+  String get deletionCheckStatus;
+
+  /// No description provided for @deletionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was accepted. Account deletion is in progress.'**
+  String get deletionPending;
+
+  /// No description provided for @deletionComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get deletionComplete;
+
+  /// No description provided for @deletionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request may already be underway. Retry or contact support if you can’t sign in.'**
+  String get deletionUnknown;
+
+  /// No description provided for @deletionCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was accepted. Try again to finish removing data from this device.'**
+  String get deletionCleanupFailed;
+
+  /// No description provided for @deletionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get deletionDone;
+
   /// No description provided for @authSignOutConfirmTitle.
   ///
   /// In en, this message translates to:

@@ -5084,6 +5084,85 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authSignOut => 'تسجيل الخروج';
 
   @override
+  String get accountDetails => 'تفاصيل الحساب';
+
+  @override
+  String get deletionReceiptTitle => 'حالة حذف الحساب';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deletionSave => 'احفظ نسخة أولًا';
+
+  @override
+  String get deletionWarning =>
+      'يؤدي حذف الحساب إلى إزالة ملفك الشخصي وتذكيراتك. وستُحذف أيضًا خطتك الشخصية ويومياتك وصورك وبقية بيانات التطبيق على هذا الجهاز، بما فيها ما حفظته سابقًا كضيف.';
+
+  @override
+  String get deletionCopies =>
+      'يمكنك الرجوع الآن لحفظ ما تحتاج إليه. ستبقى النسخ المحفوظة خارج التطبيق في مكانها. قد تحتاج الأجهزة الأخرى إلى الاتصال بالإنترنت مجددًا.';
+
+  @override
+  String get deletionTiming =>
+      'يبدأ الحذف فور قبول الخادم لطلبك ولا يمكن التراجع عنه. قد تستغرق المحاولات الإضافية وقتًا أطول. نحتفظ بسجل للطلب لمدة 30 يومًا بعد اكتمال الحذف لعرض حالته ومنع تكراره.';
+
+  @override
+  String get deletionVerify => 'التحقق من الهوية';
+
+  @override
+  String get deletionVerifyHint =>
+      'تحقّق أولًا من ملكيتك لهذا الحساب. ستؤكد الحذف في الخطوة التالية.';
+
+  @override
+  String get deletionVerifyFailed =>
+      'تعذّر التحقق من هذا الحساب. تأكّد من اتصالك بالإنترنت وحاول مجددًا باستخدام الحساب نفسه.';
+
+  @override
+  String get deletionAppleRecovery =>
+      'هذا الحساب مرتبط بـ Apple. لحذفه، استخدم جهاز iPhone يدعم تسجيل الدخول باستخدام Apple أو تواصل مع الدعم. سيتحقق فريق الدعم من ملكية الحساب ويطلب منك تأكيد الحذف. لا تشارك كلمات المرور أو الرموز.';
+
+  @override
+  String get deletionUnavailable =>
+      'لا يمكننا التحقق من هذا الحساب هنا. سجّل الدخول مجددًا على جهاز يدعم طريقة تسجيل دخولك.';
+
+  @override
+  String get deletionConfirm => 'هل تريد حذف هذا الحساب نهائيًا؟';
+
+  @override
+  String get deletionConfirmAction => 'حذف نهائي';
+
+  @override
+  String get deletionBack => 'رجوع';
+
+  @override
+  String get deletionRejected =>
+      'لم يُقبل الطلب. تحقّق من حسابك مجددًا لإعادة المحاولة.';
+
+  @override
+  String get deletionContactSupport => 'التواصل مع الدعم';
+
+  @override
+  String get deletionCheckStatus => 'إعادة محاولة حذف الحساب';
+
+  @override
+  String get deletionPending => 'تم قبول طلبك. جارٍ حذف الحساب.';
+
+  @override
+  String get deletionComplete => 'تم حذف حسابك.';
+
+  @override
+  String get deletionUnknown =>
+      'قد يكون حذف الحساب قد بدأ بالفعل. حاول مجددًا أو تواصل مع الدعم إذا تعذر تسجيل الدخول.';
+
+  @override
+  String get deletionCleanupFailed =>
+      'تم قبول طلبك. حاول مجددًا لإكمال إزالة البيانات من هذا الجهاز.';
+
+  @override
+  String get deletionDone => 'تم';
+
+  @override
   String get authSignOutConfirmTitle => 'تسجيل الخروج؟';
 
   @override

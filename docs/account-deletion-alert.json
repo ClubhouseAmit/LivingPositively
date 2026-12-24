@@ -1,0 +1,26 @@
+{
+  "displayName": "Account deletion requires investigation",
+  "documentation": {
+    "content": "Check account_deletions where attentionRequired is true. Match the random jobId in logs and inspect phase and failureKind. For endpoint and cleanup failures, use requestId when available. Follow docs/account-deletion.md. Keep account identifiers and credentials out of alerts.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Deletion worker, expiry or API error",
+      "conditionMatchedLog": {
+        "filter": "resource.type=\"cloud_run_revision\" AND severity>=ERROR AND jsonPayload.failureKind:* AND jsonPayload.message=~\"(?i)deletion\""
+      }
+    }
+  ],
+  "alertStrategy": {
+    "notificationRateLimit": {
+      "period": "300s"
+    },
+    "autoClose": "86400s"
+  },
+  "notificationChannels": [
+    "projects/mezilondb/notificationChannels/REPLACE_WITH_VERIFIED_CHANNEL_ID"
+  ],
+  "enabled": true
+}

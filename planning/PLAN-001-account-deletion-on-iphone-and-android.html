@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Account deletion on iPhone and Android | Planning Canvas</title>
+<style>
+:root{--paper:#FBF7EE;--canvas:#EFECE4;--white:#fff;--ink:#112b29;--deep:#0B3B3A;--quiet:#526660;--gold:#9C6E1D;--goldsoft:#F3DFB1;--line:#D6DCD3;--teal:#DDF5F1;--red:#8B3B26;--redsoft:#F8E6DF;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#e8e8e1}body{margin:0;color:var(--ink);font:15px/1.58 var(--sans)}button,input,textarea{font:inherit}button{cursor:pointer}.page{max-width:1160px;min-height:100vh;background:var(--paper);margin:auto;padding:0 clamp(18px,4vw,46px) 64px;box-shadow:0 5px 70px #1c393517}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.21;margin:0 0 12px}h1{font-size:clamp(28px,4.2vw,43px);max-width:850px}h2{font-size:clamp(23px,3vw,31px);margin-top:32px}h3{font-size:21px;margin-bottom:8px}p{margin:8px 0 12px}a{color:var(--deep);text-decoration-thickness:1px;text-underline-offset:3px}.topline{padding:18px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:13px;color:var(--quiet)}.brand strong{color:var(--ink)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #9eafa5;background:var(--white);color:var(--deep);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:650}.btn:hover{background:var(--teal)}.btn-primary{background:var(--deep);color:white;border-color:var(--deep)}.btn-primary:hover{background:#235b56}.eyebrow{font:700 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--gold);margin-top:28px}.subtle{color:var(--quiet)}.intro{max-width:840px;font-size:17px;line-height:1.65}.status-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}.chip{padding:3px 10px;border-radius:999px;background:var(--canvas);font-size:12px;font-weight:650;display:inline-block}.chip.deep{color:#fff;background:var(--deep)}.chip.gold{background:var(--goldsoft);color:#6D5017}.chip.red{background:var(--redsoft);color:var(--red)}.chip.teal{background:var(--teal)}.meta{font:12px var(--mono);color:var(--quiet)}.ask{margin-top:20px;max-width:900px;background:white;border:1px solid var(--line);border-left:4px solid var(--deep);border-radius:12px;padding:15px 18px}.ask.warn{border-left-color:var(--gold)}.ask .label,.label{font:700 11px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}.tabs{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:clamp(8px,3vw,27px);border-bottom:1px solid var(--line);overflow-x:auto;background:var(--paper);margin-top:27px;box-shadow:0 6px 12px -13px #223}.tabs button{white-space:nowrap;padding:15px 3px 12px;border:0;border-bottom:3px solid transparent;color:var(--quiet);background:none;font-size:15px}.tabs button[aria-selected="true"]{border-color:var(--deep);font-weight:750;color:var(--ink)}.count{background:var(--goldsoft);border-radius:999px;padding:2px 6px;margin-left:5px;font:700 11px var(--mono)}[hidden]{display:none!important}.panel{padding-top:24px;min-height:220px}.section{margin-bottom:30px}.section>h2{margin-bottom:12px}.section-title{font-size:22px;margin:24px 0 12px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:17px 18px;overflow-wrap:anywhere}.card.tight{padding:12px 14px}.card h3{font-size:20px}.empty{color:var(--quiet);background:var(--canvas);border:1px dashed #a5b0a9;border-radius:10px;padding:12px 15px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.stat{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 15px;min-width:130px}.stat b{font:700 22px var(--mono);display:block;color:var(--deep)}.stat span{color:var(--quiet);font-size:12px}.detail{display:grid;grid-template-columns:145px 1fr;gap:8px 14px;margin:8px 0}.detail dt{font:700 11px/1.55 var(--mono);color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.detail dd{margin:0}.tag{font:650 11px var(--mono);padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:var(--canvas)}.choice{padding:12px 13px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fff;display:flex;gap:11px;align-items:flex-start}.choice.recommended{border-style:dashed;border-color:var(--gold)}.choice.selected{background:var(--teal);border-color:#3e8a80}.choice .key{flex-shrink:0;font:700 12px var(--mono);background:var(--canvas);border-radius:5px;padding:2px 6px}.choice small{display:block;color:var(--quiet);margin-top:3px}.choice .flags{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}.qcard{padding:20px 22px;margin-bottom:17px}.qhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.id{font:650 11px var(--mono);color:var(--gold)}.link-pill{border:1px solid #acc4b9;border-radius:18px;display:inline-block;background:var(--teal);font-size:11px;padding:2px 9px;cursor:pointer}.ref{font-family:var(--mono);color:var(--gold)}.list{padding-left:19px;margin:9px 0}.list li{margin:8px 0}.inline-list{display:flex;flex-wrap:wrap;gap:6px}.pill{background:var(--canvas);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px}.pill.pick{background:var(--teal);border-color:#76b8a8}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--white);font-size:13px}th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font:700 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.035em;color:var(--gold);background:var(--canvas)}.step-list{display:grid;gap:12px}.step{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;background:white;border:1px solid var(--line);border-radius:12px;padding:15px}.step .num{font:700 15px var(--mono);color:var(--gold)}.step h3{font-size:19px;margin-bottom:6px}.step .stepmeta{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.note{border-left:3px solid var(--gold);padding:7px 12px;background:var(--canvas);border-radius:0 6px 6px 0;margin:8px 0}.diagram{border:1px solid var(--line);background:white;border-radius:14px;padding:15px;margin-bottom:15px}.diagram h3{margin-bottom:2px}.diagram-scroller{overflow-x:auto;width:100%;padding:8px 0}.diagram svg{height:auto;max-width:none}.diagram details{color:var(--quiet);font-size:12px}.timeline{border-left:2px solid #b2c5b9;margin-left:7px;padding-left:20px}.event{position:relative;padding:0 0 20px}.event:before{content:"";position:absolute;left:-26px;top:5px;width:10px;height:10px;background:var(--deep);border:2px solid var(--paper);border-radius:50%}.quote{border-left:3px solid var(--gold);padding:6px 12px;color:var(--quiet);margin-top:8px;font-style:italic}.filters{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}.filters button{border:1px solid #a9b9b0;background:white;padding:6px 12px;font-size:12px;border-radius:999px}.filters button[aria-pressed="true"]{background:var(--deep);color:white}.footer{border-top:1px solid var(--line);margin-top:50px;padding-top:18px;color:var(--quiet);font-size:12px}.plainline{white-space:pre-line}.small{font-size:13px}.mutedbox{background:var(--canvas);border-radius:10px;padding:14px 16px;margin:10px 0}.layout2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.illustration-item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:720px){.detail{grid-template-columns:1fr}.layout2{grid-template-columns:1fr}.page{box-shadow:none}.tabs{gap:17px}.qcard{padding:15px}.stat{min-width:0;flex:1}.grid{grid-template-columns:1fr}}
+@media print{html,body{background:white!important}body{font-size:11px}.page{max-width:none;padding:0 18px;box-shadow:none}.tabs,.actions,.filters,.footer{display:none!important}.panel[hidden]:not(:empty){display:block!important}.panel{min-height:0}.section{break-inside:avoid}.card,.step,.diagram{break-inside:avoid}h1{font-size:29px}h2{font-size:22px}a{text-decoration:underline}}
+.tabs button:focus-visible,.panel:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+.diagram .unreachable-state rect{fill:var(--redsoft);stroke:var(--red);stroke-dasharray:4 3}
+.diagram .transition-labels{font-family:monospace;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+
+/* Interactive decision drafts: never mark a draft as an accepted decision. */
+.choice{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:background .12s,border-color .12s;align-items:flex-start}
+.choice:hover{background:#F5FAF8;border-color:#6C9F94}
+.choice[aria-pressed="true"],.choice.draft-selected{background:var(--deep);border-color:var(--deep);color:#fff}
+.choice[aria-pressed="true"] .key,.choice.draft-selected .key{background:#FBF7EE;color:var(--deep)}
+.choice[aria-pressed="true"] small,.choice.draft-selected small{color:#E1EEEB}
+.choice[aria-pressed="true"] .chip,.choice.draft-selected .chip{color:var(--ink)}
+.choice.recorded{background:var(--teal);border-color:#83BAAF}
+.choice.recorded[aria-pressed="false"],.choice.recorded[aria-pressed="true"]:not(.draft-selected){background:var(--teal);color:var(--ink)}
+.choice.recorded[aria-pressed="true"]:not(.draft-selected) small{color:var(--quiet)}
+.choice.recorded.draft-selected{background:var(--deep);color:#fff}
+.choice.recommended:not([aria-pressed="true"]){border-style:dashed;border-color:var(--gold)}
+.choice:focus-visible,.default-option:focus-visible,textarea:focus-visible{outline:3px solid #D19A3F;outline-offset:3px}
+.answer-edit{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+.answer-edit label{display:block;font-size:13px;font-weight:700;margin:8px 0 5px}
+.answer-text{background:#fff;border:1px solid #91a9a0;border-radius:9px;resize:vertical;width:100%;min-height:70px;padding:10px 12px;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink)}
+.answer-text::placeholder{color:#62756F}
+.custom-active .answer-text.custom-input{border:2px solid var(--deep);background:#F3FFFC}
+.default-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.default-option{border:1px solid #A8BAB1;border-radius:999px;background:#fff;padding:7px 12px;text-align:left;font-size:13px;color:var(--ink)}
+.default-option[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.default-option.recommended:not([aria-pressed="true"]){border-style:dashed;border-color:var(--gold)}
+.default-option.recorded:not([aria-pressed="true"]){background:var(--teal);border-color:#83BAAF}
+.default-options .default-option{max-width:100%}
+.draft-status{font:12px/1.4 var(--mono);color:var(--quiet);padding:9px 0}
+.copy-wrap{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fff;margin:10px 0}
+.copy-wrap textarea{min-height:150px;margin-top:8px;font-family:var(--mono);font-size:12px}
+.draft-help{font-size:12px;color:var(--quiet);margin-top:4px}
+.clear-draft{font-size:12px;text-decoration:underline;border:none;background:transparent;color:var(--deep);padding:6px 0;margin-top:5px}
+.clear-draft:hover{color:var(--gold)}
+.tla-source{margin-top:10px}
+.tla-source pre{overflow-x:auto;background:var(--canvas);color:var(--ink);padding:12px 14px;border-radius:8px;font:12px/1.6 var(--mono)}
+@media print{.answer-edit,.draft-status,.copy-wrap{display:none!important}}
+</style>
+</head>
+<body><div class="page">
+<header class="topline"><div class="brand"><strong>PLANNING CANVAS</strong> <span id="header-version"></span></div><div class="actions"><button class="btn btn-primary" id="copyAnswers" type="button">Copy answers</button><button class="btn" id="downloadAnswers" type="button">Download answers JSON</button><button class="btn" id="copySummary" type="button">Copy summary</button><button class="btn" id="downloadJson" type="button">Download plan JSON</button><button class="btn btn-primary" id="printPlan" type="button">Print / PDF</button></div></header>
+<div id="answersSaveStatus" class="draft-status" role="status" aria-live="polite">Choices in the Decide tab are drafts. Copy or export them to update the project plan.</div>
+<div id="copyWrap" class="copy-wrap" hidden><label class="label" for="copyBox">Answers to share with your planning agent</label><textarea id="copyBox" class="answer-text" readonly></textarea><p class="small subtle">Select the text and copy it manually if your browser blocked clipboard access.</p></div>
+<div class="eyebrow" id="ownerline">WORK PLAN</div>
+<h1 id="project-title">Work plan</h1>
+<div class="status-line" id="project-meta"></div>
+<p class="intro" id="project-summary"></p>
+<div id="overview-context" class="plainline small"></div>
+<div id="immediate-ask"></div>
+<nav class="tabs" role="tablist" aria-label="Planning sections">
+  <button type="button" id="tab-now" role="tab" aria-selected="true" aria-controls="panel-now" tabindex="0">Plan now</button>
+  <button type="button" id="tab-decide" role="tab" aria-selected="false" aria-controls="panel-decide" tabindex="-1">Decide <span class="count" id="openBadge" hidden></span></button>
+  <button type="button" id="tab-models" role="tab" aria-selected="false" aria-controls="panel-models" tabindex="-1" hidden>Business Models</button>
+  <button type="button" id="tab-steps" role="tab" aria-selected="false" aria-controls="panel-steps" tabindex="-1">Steps</button>
+  <button type="button" id="tab-tla-plus" role="tab" aria-selected="false" aria-controls="panel-tla-plus" tabindex="-1" hidden>TLA+</button>
+  <button type="button" id="tab-history" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1">History</button>
+</nav>
+<main>
+ <section class="panel" id="panel-now" role="tabpanel" aria-labelledby="tab-now" tabindex="0"></section>
+ <section class="panel" id="panel-decide" role="tabpanel" aria-labelledby="tab-decide" tabindex="0" hidden></section>
+ <section class="panel" id="panel-models" role="tabpanel" aria-labelledby="tab-models" tabindex="0" hidden></section>
+ <section class="panel" id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" tabindex="0" hidden></section>
+ <section class="panel" id="panel-tla-plus" role="tabpanel" aria-labelledby="tab-tla-plus" tabindex="0" hidden></section>
+ <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden></section>
+</main>
+<footer class="footer">This page is a snapshot generated from <code>plan.json</code>. Selections, custom answers, and notes in Decide are <b>draft responses</b>, not accepted changes to the plan. Use Copy answers or Download answers JSON to share them with the planning skill. Regenerate this page after updating the canonical JSON. Recommendations and unaccepted defaults are not decisions.</footer>
+</div>
+<script id="plan-data" type="application/json">{"schema_version":"1.1","metadata":{"id":"PLAN-001","title":"Account deletion on iPhone and Android","version":"v5","stage":"Building","as_of":"2026-12-21","domain":"Living Positively • Account settings","owner":"","participants":[],"immediate_ask":{"status":"none","description":"Implement authenticated retries and verify signed builds, retention and manual support before release.","linked_ids":[],"owner":"","due_date":null}},"overview":{"objective":"Let people permanently delete their Living Positively account and associated data from Settings.","user_need":"People need to know what they will lose before they confirm, especially when their only copy of a personal plan is on this phone.","today":"Settings offers sign-out and reset. Reset restores the signed-in identity. Neither action removes the Firebase account.","plain_language_solution":"In Settings → Account details, choose Delete account. Save a copy if needed, verify ownership and confirm. In-app deletion becomes irreversible on server acceptance. Support handles deletion manually when people cannot sign in.","why_now":"Apple requires in-app initiation for apps with account creation. Google Play also requires a web request route. The December rejection cited login choice and reviewer access separately."},"plan_now":{"as_of":"2026-12-21","current_agreed_plan":"Warn that deletion includes earlier guest work. Allow time to save a copy. Treat unlabelled local content as belonging to the signed-in user and protect records explicitly owned by another account. In-app deletion begins on server acceptance. People without access contact support for manual deletion outside this project. For uncertain in-app submissions, offer authenticated retry for the original account. If sign-in is unavailable, use manual support. Other devices may retain local content.","visual_examples":[{"id":"V-001","title":"Account details · proposed confirmation","kind":"sample_output","url":"","description":"Delete your account? This removes your profile and reminders, plus this account’s personal plan, journal and saved images on this phone. This includes work you saved as a guest. Save a copy of anything you need first. Once the server accepts your confirmation, you cannot undo deletion.  [Go back]  [Delete account]","decision_annotations":[{"pin":"1","decision_id":"D-001"},{"pin":"2","decision_id":"D-003"},{"pin":"3","decision_id":"D-101"}]},{"id":"V-002","title":"When the connection drops after confirmation","kind":"sample_output","url":"","description":"We could not confirm whether your request arrived. Your deletion may already be underway. Retry when connected or contact support.","decision_annotations":[]}],"user_journey":[{"sequence":1,"actor":"Account holder","action":"Open Settings → Account details → Delete account.","response":"Show the active account, affected records, any retention and the expected processing time.","outcome":"The person can exit safely or save a copy first.","linked_decision_ids":["D-001","D-003","D-101"]},{"sequence":2,"actor":"Account holder unable to sign in or without the app","action":"Contact support through the existing Hebrew or English site.","response":"Support verifies account ownership, obtains separate final consent and handles deletion manually.","outcome":"Support confirms the result privately and explains any device cleanup. This path produces no in-app receipt.","linked_decision_ids":["D-002","D-003"]},{"sequence":3,"actor":"Signed-in account holder","action":"Verify identity using a linked provider in the app.","response":"Keep the same account throughout. Show the final destructive action separately from verification.","outcome":"Cancellation leaves data and reminders untouched.","linked_decision_ids":["D-003"]},{"sequence":4,"actor":"Signed-in account holder","action":"Confirm deletion once.","response":"Once the server accepts, start permanent deletion, stop account activity and show acceptance. A lost response remains uncertain and offers an authenticated retry.","outcome":"There is no undo after acceptance. Support handles unresolved outcomes when authentication is unavailable.","linked_decision_ids":["D-003"]},{"sequence":5,"actor":"Service","action":"Complete the accepted request.","response":"Remove account records, resolve any linked Apple authorization and confirm the account is gone.","outcome":"Backend retries cloud cleanup. Accepted local cleanup resumes separately.","linked_decision_ids":["D-003"]},{"sequence":6,"actor":"Returning user","action":"Reopen the app or use another device.","response":"Resume confirmed local cleanup. Preserve data when the request outcome remains uncertain. Other devices do not automatically detect account deletion.","outcome":"Support explains local cleanup on other devices.","linked_decision_ids":["D-001"]}],"edge_cases":[{"scenario":"Guest or shared phone","expected_behavior":"Keep local reset available. Never present an unauthenticated user with authority to delete someone else’s account. After sign-in, include unlabelled guest work in the active account’s deletion."},{"scenario":"Wrong account, cancelled challenge or no connection","expected_behavior":"Stop before acceptance. Require a fresh match to the original user ID. Never queue a destructive request silently."},{"scenario":"Two phones, an old client or a delayed push","expected_behavior":"Block stale writes and new dispatches after acceptance. A push already handed off may arrive. Do not promise remote erasure of offline devices, exports or photos outside the app."},{"scenario":"Account removed but phone cleanup fails","expected_behavior":"Keep old content inaccessible, retry local cleanup on restart and show the outstanding step separately. Never repeat account deletion for a new identity."}],"success_measures":[{"id":"M-001","metric":"Account isolation","target":"Zero changes to the control user or shared app content","measured_by":"Compare before and after fixtures for two users, including overlapping ID prefixes."},{"id":"M-002","metric":"Complete removal","target":"Every accepted test case reaches confirmed removal or a visible recoverable state","measured_by":"Check Auth, all inventoried records, pending jobs, device storage and provider results after restart."},{"id":"M-003","metric":"Reminders","target":"Zero new sends or registrations for an accepted deletion","measured_by":"Race token refresh and scheduled delivery against deletion, then rerun the scheduler."}],"assumptions":[{"id":"A-001","statement":"The signed release uses the same account stores and enabled providers as the inspected build configuration.","status":"unverified","evidence":"Compare the release environment and existing linked identities before implementation. Confirm restrictions for old app versions."},{"id":"A-002","statement":"A verified channel can deliver completion after the account is gone.","status":"unverified","evidence":"Test relay addresses and lost access. Confirm how support reports outcomes without retaining personal content."}],"supporting_links":[{"title":"Apple • Account deletion and token revocation","url":"https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion"},{"title":"Google Play • In-app and web deletion requests","url":"https://support.google.com/googleplay/android-developer/answer/13327111?hl=en"},{"title":"Firebase • Recent login and account deletion","url":"https://firebase.google.com/docs/auth/flutter/manage-users"},{"title":"Firebase • Apple authorization and revocation","url":"https://firebase.google.com/docs/auth/ios/apple"},{"title":"Firestore • Removing nested documents","url":"https://firebase.google.com/docs/firestore/manage-data/delete-data"},{"title":"Hebrew website","url":"https://hebsite.livepositively.club"},{"title":"English website","url":"https://engsite.livepositively.club"},{"title":"Hebrew support","url":"https://hebsite.livepositively.club/Support"},{"title":"English support","url":"https://engsite.livepositively.club/support"},{"title":"Hebrew privacy statement","url":"https://hebsite.livepositively.club/privacy-policy"},{"title":"English privacy statement","url":"https://engsite.livepositively.club/privacy-statement"}]},"decide":{"questions":[{"id":"D-001","question":"What should happen to personal content on this phone?","today":"A guest can save information before signing in. Reset clears local storage and attempts image removal. Sign-out preserves local content.","why_it_matters":"A blanket wipe can destroy the only copy of a safety plan. Leaving it visible could expose it to the next person.","what_we_get":"A clear warning and a testable rule for shared phones.","if_we_skip_it":"The team cannot finalize confirmation copy or verify which files should disappear.","options":[{"id":"A","description":"Erase the account’s local content after explicit warning and offer time to save a copy first. Include unlabelled guest material. Protect other identified accounts.","tradeoff":"On a shared phone, earlier guest work may have been created by someone else. Warn about this before deletion."},{"id":"B","description":"Also offer to keep an independent local copy of selected entries as a guest.","tradeoff":"Requires explicit opt-in, separation from all account identifiers and privacy review. Shared phones remain a risk."}],"my_pick_option_id":"A","selected_option_id":"A","status":"settled","blocking":false,"decision_owner":"","due_date":null,"note":"Unlabelled guest material on this phone belongs to the active signed-in account for deletion.","decided_by":"User","decided_at":"2026-12-16T13:51:14+02:00","related_step_ids":["S-001","S-004","S-006"],"related_visual_ids":["V-001"]},{"id":"D-002","question":"How can someone request deletion without the app or access to sign-in?","today":"The existing Hebrew and English websites provide support channels. The release team still needs to check that people can find the deletion instructions.","why_it_matters":"People may have lost the phone or access to a provider.","what_we_get":"People who lost access can request deletion through support without reinstalling the app.","if_we_skip_it":"The Android release cannot demonstrate a usable external request path.","options":[{"id":"A","description":"Use a dedicated web page with a short request form and verified follow-up. Reuse an existing page if it passes testing.","tradeoff":"Requires a monitored queue, verified handling and a published response time."},{"id":"B","description":"Provide self-service web sign-in and confirmation.","tradeoff":"Less manual handling, but adds web authentication, recovery and provider testing."},{"id":"C","description":"Use manual support for the entire deletion process when someone cannot sign in.","tradeoff":"Support must verify ownership, obtain final consent, remove the account data and confirm the result."}],"my_pick_option_id":"C","selected_option_id":"C","status":"settled","blocking":false,"decision_owner":"","due_date":null,"note":"Support handles these requests outside the project. Keep the existing sites. No dedicated form, intake endpoint or case queue.","decided_by":"User","decided_at":"2026-12-18T11:17:55+02:00","related_step_ids":["S-001","S-005","S-006"],"related_visual_ids":[]},{"id":"D-003","question":"When does the request become irreversible?","today":"The server’s acceptance of final confirmation starts irreversible deletion. The work may take longer to finish. Verification alone leaves the account intact.","why_it_matters":"The chosen point determines cancellation, support handling and the message shown to the user.","what_we_get":"People know exactly when cancellation ends, even if cleanup takes longer.","if_we_skip_it":"The confirmation screen could promise an undo that the service cannot honor.","options":[{"id":"A","description":"Start permanent deletion as soon as the server accepts the final confirmation.","tradeoff":"No undo after acceptance. Requires strong warnings and reliable status recovery."},{"id":"B","description":"Allow a disclosed cancellation period before permanent removal.","tradeoff":"Keeps data longer. Requires an approved duration, verified cancellation and a revised state model before launch."}],"my_pick_option_id":"A","selected_option_id":"A","status":"settled","blocking":false,"decision_owner":"","due_date":null,"note":"","decided_by":"User","decided_at":"2026-12-16T13:51:14+02:00","related_step_ids":["S-001","S-002","S-003","S-004","S-005","S-006"],"related_visual_ids":["V-001"]}],"defaults":[{"id":"D-101","question":"How should the action appear in Settings?","options":[{"id":"A","description":"A separate Delete account row beside the existing account controls."},{"id":"B","description":"An Account details screen with a clearly labeled Delete account action."}],"default_option_id":"A","selected_option_id":"B","status":"overridden","accepted_by":"User","accepted_at":"2026-12-16T13:51:14+02:00"}],"direct_decisions":[{"id":"D-201","statement":"Plan account deletion for Android and iPhone.","rationale":"The request specifies account deletion and identifies both mobile platforms.","decided_by":"User","decided_at":null,"source":"Planning request and platform scope, 2026-12-16","related_step_ids":["S-001","S-004","S-006"]}],"out_this_round":[{"id":"O-001","description":"Native iPad support","reason":"The user specified Android and iPhone.","revisit_when":"The supported platform list changes."},{"id":"O-002","description":"Changing login providers or supplying reviewer credentials","reason":"These are separate App Review actions. Deletion must work for all linked identities, including Apple if present.","revisit_when":"Prepare the login and review-access submission separately."},{"id":"O-003","description":"Project-hosted deletion forms, public submission endpoints and support case storage","reason":"Support handles lost-access requests manually through existing channels.","revisit_when":"The team decides to automate manual requests."}]},"steps":{"phases":[{"id":"S-001","sequence":1,"title":"Verify ownership, retention and public disclosures","outcome":"An approved inventory for each user ID, device and external processor.","done_when":"Trace guest content, local files, cloud records, processors and backups. Test that unlabelled guest work is erased and separately identified records are protected. Verify the signed builds against both privacy statements. Document any retention, expected processing time, lost-access handling and the proposed server contract.","owner":"","commitment_status":"committed","depends_on":[],"decision_ids":["D-001","D-002","D-003"],"target_date":null,"status":"in_progress","evidence_links":[]},{"id":"S-002","sequence":2,"title":"Verify ownership and record one request","outcome":"A trusted service accepts only a recent, verified request for the current user.","done_when":"Verify identity and freshness on the server, bind final confirmation to that account and accept at most one job per UID. Only acceptance starts irreversible deletion. Block new writes, allow explicit authenticated retry for the same UID and retain uncertain outcomes for support. Never infer rejection from a timeout.","owner":"","commitment_status":"committed","depends_on":["S-001"],"decision_ids":["D-003"],"target_date":null,"status":"in_progress","evidence_links":[]},{"id":"S-003","sequence":3,"title":"Finish cloud and provider cleanup after interruption","outcome":"Deletion continues if the phone goes offline.","done_when":"Stop dispatch, resolve in-flight work, revoke linked Apple access when applicable, remove inventoried records and the Auth identity, then verify absence. Test failure at every boundary. Expire minimal job data on the approved schedule.","owner":"","commitment_status":"committed","depends_on":["S-002"],"decision_ids":["D-003"],"target_date":null,"status":"in_progress","evidence_links":[]},{"id":"S-004","sequence":4,"title":"Add Account details and complete local cleanup","outcome":"Settings → Account details → Delete account shows the active account and its deletion warning in English, Hebrew and Arabic.","done_when":"Verify the warning, exit to save a copy, linked-provider challenges, cancellation and retry. After acceptance, stop pending writes, clear identity and reminders and erase only account-owned content. Include unlabelled guest files. Protect other accounts and exported copies. Test screen readers, large text, RTL, sign-out and reset. Preserve unresolved requests across restart, permit explicit retry for the same account and explain manual support if sign-in is unavailable. Do not erase another device automatically.","owner":"","commitment_status":"committed","depends_on":["S-002"],"decision_ids":["D-001","D-003","D-101"],"target_date":null,"status":"in_progress","evidence_links":[]},{"id":"S-005","sequence":5,"title":"Check manual deletion through existing support","outcome":"People can find the support route in either language without signing in.","done_when":"Check both existing sites for clear contact instructions. Test ownership verification, separate consent, data removal and private confirmation with a disposable account. Record the working support URL for release. No form or case management is built here.","owner":"","commitment_status":"committed","depends_on":["S-001"],"decision_ids":["D-002","D-003"],"target_date":null,"status":"not_started","evidence_links":[]},{"id":"S-006","sequence":6,"title":"Prove removal and stage the release","outcome":"A release checklist covers both stores and recovery of interrupted requests.","done_when":"Verify Settings → Account details → Delete account on both platforms and the manual support process in both languages. Test guest ownership, immediate acceptance, completion notices and retention disclosures. Record signed build IDs and sanitized evidence. Check reviewer access separately. Exercise lost responses, stale verification, concurrent retries and local data retained on other devices.","owner":"","commitment_status":"proposed","depends_on":["S-003","S-004","S-005"],"decision_ids":["D-001","D-002","D-003","D-101"],"target_date":null,"status":"not_started","evidence_links":[]}],"how_we_test_it":{"environment":"Firebase Auth, Firestore and Functions emulators with two synthetic users. Follow with isolated signed Android and iPhone builds, a second device and a browser without the app.","scenarios":["Email/password, Google, Apple with Hide My Email if linked, multiple linked methods, revoked provider access and cancelled or expired verification.","No connection before submit, lost acknowledgement, double tap, two devices, restart during each stage and a new account with the same email.","Test guest-created content, an unrelated profile, saved images, local reminders, pending profile writes, token refresh and a delivery already in progress.","Walk through manual support without signing in. Check that a contact request alone cannot authorize deletion. Test failed verification, separate consent, a prior in-app request and private confirmation of the outcome."],"acceptance_criteria":["Cancellation before acceptance changes nothing. One accepted request per identity continues through retries without affecting any other user.","No premature success. All inventoried active records are removed or covered by a disclosed exception. New sign-up cannot recover the old data.","The old session cannot recreate records or trigger new reminders. Only an authenticated account may submit deletion. No credentials or personal content appear in logs.","Unlabelled guest entries are erased. A separate account’s records survive. The account holder can leave to save a copy before confirmation. After server acceptance no cancellation or stale session can restore the account."]},"where_it_ships":{"target":"Living Positively on iPhone and Android, Firebase services and store disclosures. Existing websites are managed separately.","release_order":"Verify backend safeguards in staging, then test signed builds and manual support before submission.","release_trigger":"Ownership checks pass, retention and privacy wording are reviewed, and manual support and recovery are available in both languages.","rollout_strategy":"Start with disposable accounts on internal builds. Watch aggregate pending age, failed stages and unexpected sends before widening access.","rollback":"Pause a faulty entry point and keep a verified alternative available. Continue reconciling accepted requests. Never restore erased data as a rollback."},"how_it_is_built":{"approach":"Proposed division of work uses the existing Settings actions, authentication repository and notification components. Obtain approval for the server contract and storage changes before implementation.","quality_gates":["Run tool/check_guidelines.sh, flutter analyze, flutter test and independent review. Run Functions build and tests, Firestore rule tests and deployment checks.","Model evidence · TLC v1.8.0 checked the embedded AccountDeletion module with SPECIFICATION Spec and INVARIANT TypeOK Safe. One initial state, five distinct states, nine generated, no errors. This checks ordering only. It does not prove eventual completion, network behavior or the live system."],"handoffs":["Data inventory and decisions inform localized copy, provider verification and web support instructions.","Agree on request and status responses before building clients. Provide sanitized failure cases to testing and a recovery procedure to support.","Pass verified web URL, review navigation and build evidence to release management. Confirm Apple and Google console access before scheduling."]},"technical_implications":[{"area":"Settings and local content","today":"UserSettingsAccountActions.resetData restores the active user. Its image cleanup errors are logged. Sign-out can restore reminders on failure.","proposed_change":"Keep deletion separate. Audit persistent memory, files, cached views and pending writes. Once accepted, never restore the old reminders. Include unlabelled guest material and surface cleanup failures.","linked_decision_ids":["D-001"]},{"area":"Authentication","today":"AuthService saves users/{uid} and only the first provider name. Session restoration can resynchronize FCM.","proposed_change":"Use the live linked providers for the same UID. Require fresh credentials and verify freshness server-side. If Apple is linked, obtain fresh authorization for revocation while the account is accessible. Handle unavailable authorization with a verified recovery path. Keep codes and keys out of logs and persisted state.","linked_decision_ids":["D-003"]},{"area":"Firestore and notification delivery","today":"Owner writes to users/{uid} and devices/{uid} are allowed. Functions maintain separate schedules, delivery records and nested state.","proposed_change":"Guard direct writes, privileged workers and retries. Check scheduled_notifications including legacy keys, notification_registration_locks, notification_deliveries and notification_mutation_state/{uid}/types. Match exact ownership. Delete nested records explicitly. Leave shared notification types, scheduler state and other users intact.","linked_decision_ids":["D-003"]},{"area":"Retention and recovery","today":"Production retention, backups, external processors and the public request URL need verification.","proposed_change":"Inventory any account-linked Mixpanel and Sentry records. Agree who handles exceptions, expiry and restore checks. Keep the minimum status evidence necessary and provide a verified escalation path without requiring app installation.","linked_decision_ids":["D-001","D-002"]},{"area":"Public websites","today":"Both support forms ask about technical issues. Both privacy statements describe phone-only storage of personal data. The current source writes profile fields to Firestore. Production behavior still needs verification.","proposed_change":"Check existing support instructions in both languages. Reconcile privacy statements with actual local and cloud storage. Website changes and manual requests are handled outside this project.","linked_decision_ids":["D-001","D-002"]}],"risks":[{"id":"R-001","description":"A local wipe removes another person’s safety plan.","mitigation":"Explain that guest work is included. Allow time to save a copy. Stop on a conflicting account ID and leave records owned by other accounts alone.","likelihood":"unknown","impact":"high","owner":"","linked_step_ids":["S-001","S-004"]},{"id":"R-002","description":"An older client recreates a profile or scheduled reminder.","mitigation":"Race an old session against deletion. On any recreated record, pause rollout and reconcile the affected request while preventing new writes.","likelihood":"unknown","impact":"high","owner":"","linked_step_ids":["S-002","S-003","S-006"]},{"id":"R-003","description":"Cleanup stalls after revocation or identity removal.","mitigation":"Persist progress before each irreversible operation. Retry only missing work. Escalate overdue requests using private status records rather than asking the user to create another account.","likelihood":"unknown","impact":"high","owner":"","linked_step_ids":["S-002","S-003","S-005"]},{"id":"R-004","description":"App Review loses access after testing deletion.","mitigation":"Use separate disposable test credentials and verify the reviewer sign-in path again before submission. Keep credentials outside this plan.","likelihood":"unknown","impact":"high","owner":"","linked_step_ids":["S-006"]}],"records":[{"id":"REF-001","kind":"Repository","title":"Account reset and sign-out","url":"../lib/features/user_settings/ui/user_settings_account_actions.dart","state_as_of":"2026-12-16"},{"id":"REF-002","kind":"Repository","title":"Settings actions","url":"../lib/pages/user_settings_page.dart","state_as_of":"2026-12-16"},{"id":"REF-003","kind":"Repository","title":"Identity and profile writes","url":"../lib/features/auth/data/auth_repository.dart","state_as_of":"2026-12-16"},{"id":"REF-004","kind":"Repository","title":"Session restoration","url":"../lib/features/auth/data/auth_session_restoration.dart","state_as_of":"2026-12-16"},{"id":"REF-005","kind":"Repository","title":"Device token writes","url":"../lib/features/notifications/data/device_token_store.dart","state_as_of":"2026-12-16"},{"id":"REF-006","kind":"Repository","title":"Notification handlers and delivery","url":"../functions/src/index.ts","state_as_of":"2026-12-16"},{"id":"REF-007","kind":"Repository","title":"Nested notification records","url":"../functions/src/notification_mutation.ts","state_as_of":"2026-12-16"},{"id":"REF-008","kind":"Repository","title":"Firestore access rules","url":"../firestore.rules","state_as_of":"2026-12-16"}]},"history":{"events":[{"id":"H-001","date":"2026-12-16","actor":"User","event_type":"decision","summary":"Limited supported platforms to Android and iPhone.","original_quote":"we shouldn't support ipad. only android and iphone","affected_ids":["D-201","O-001"]},{"id":"H-002","date":"2026-12-16","actor":"User","event_type":"request","summary":"Requested a plan to add account deletion.","original_quote":"$tovli-plan add account deletion","affected_ids":["D-201"]},{"id":"H-003","date":"2026-12-16","actor":"Codex","event_type":"planning","summary":"Traced reset, sign-out, profile and notification storage. Recorded proposals and checked the irreversible path with TLC. No implementation authorized by this plan.","original_quote":"","affected_ids":["D-001","D-002","D-003","G-002"]},{"id":"H-004","date":"2026-12-16","actor":"User","event_type":"decision","summary":"Warn first, allow time to save a copy and protect unrelated guest entries.","original_quote":"Erase the account’s local content after explicit warning and offer time to save a copy first. Protect unrelated guest content.","affected_ids":["D-001","S-001","S-004","S-006"],"previous_value":"Open","new_value":"A"},{"id":"H-005","date":"2026-12-16","actor":"User","event_type":"decision","summary":"Use a dedicated form with verified follow-up. The user supplied the Hebrew and English websites.","original_quote":"Use a dedicated web page with a short request form and verified follow-up. Reuse an existing page if it passes testing.\nNote: This is the web page\nhebrew: https://hebsite.livepositively.club\nenglish: https://engsite.livepositively.club","affected_ids":["D-002","S-001","S-005","S-006"],"previous_value":"Open","new_value":"A"},{"id":"H-006","date":"2026-12-16","actor":"User","event_type":"decision","summary":"No cancellation period follows server acceptance.","original_quote":"Start permanent deletion as soon as the server accepts the final confirmation.","affected_ids":["D-003","S-001","S-002","S-003","S-004","S-005","S-006"],"previous_value":"Open","new_value":"A"},{"id":"H-007","date":"2026-12-16","actor":"User","event_type":"decision","summary":"Place Delete account in Account details instead of the proposed Settings row.","original_quote":"An Account details screen with a clearly labeled Delete account action.","affected_ids":["D-101","S-004","S-006"],"previous_value":"A proposed","new_value":"B"},{"id":"H-008","date":"2026-12-16","actor":"Codex","event_type":"verification","summary":"Inspected both homepages, support forms and privacy pages. Found general support forms. Dedicated deletion paths remain unverified. Added a check of the phone-only privacy claim against the release build.","affected_ids":["S-001","S-005","S-006"]},{"id":"H-009","date":"2026-12-16","actor":"User","event_type":"decision","summary":"Treat guest material without an owner ID as belonging to the active account on this phone.","original_quote":"Assume guest material in client side storage belong to the active signed-in user","affected_ids":["D-001","S-001","S-004","S-006"]},{"id":"H-010","date":"2026-12-18","actor":"User","event_type":"decision","summary":"Replaced the dedicated form in D-002 with manual support outside the project for people unable to sign in.","original_quote":"assume all deletion for users who can't sign in will be manual. no need to support such forms in this project","affected_ids":["D-002","O-003","S-005","S-006"]},{"id":"H-011","date":"2026-12-21","actor":"User","event_type":"decision","summary":"Implement ADR-022 authenticated retry and remove receipt and watch status checks. Signed-out recovery is handled manually.","original_quote":"implement with ruflo","affected_ids":["S-002","S-004","S-006"]}],"versions":[{"version":"v1","date":"2026-12-16","stage":"Planning","change_summary":"First draft covers device data, cloud removal, recovery and the external request route. Three decisions remain open."},{"version":"v2","date":"2026-12-16","stage":"Planning","change_summary":"Recorded all four v1 answers, the two websites and the Account details navigation. Updated the journey and release checks. Delivery steps remain proposals."},{"version":"v3","date":"2026-12-16","stage":"Building","change_summary":"Started implementation and clarified ownership of earlier guest work. Signed device and published site checks remain open."},{"version":"v4","date":"2026-12-18","stage":"Building","change_summary":"Limited automated deletion to signed-in users. Replaced the web form and intake queue with manual support outside the project."},{"version":"v5","date":"2026-12-21","stage":"Building","change_summary":"Adopted authenticated deletion retry and manual support for unresolved requests. Release verification remains open."}]},"diagrams":[{"id":"G-001","title":"Two ways to request deletion","type":"flow","description":"In-app confirmation starts the server job and local cleanup. People without access work directly with support, which verifies ownership and consent and confirms the result manually.","nodes":[{"id":"app","label":"Account details"},{"id":"manual","label":"Contact support"},{"id":"owner","label":"Verify ownership"},{"id":"accept","label":"Final confirmation"},{"id":"cloud","label":"Remove account data"},{"id":"local","label":"Clean up on device"},{"id":"notice","label":"Confirm cloud result"},{"id":"staff","label":"Verify and delete manually"}],"edges":[{"from":"app","to":"owner","label":"In app"},{"from":"manual","to":"staff","label":"Check ownership and consent"},{"from":"owner","to":"accept","label":"Verified"},{"from":"accept","to":"cloud","label":"Accepted"},{"from":"accept","to":"local","label":"Accepted and online"},{"from":"cloud","to":"notice","label":"Verified absent"},{"from":"staff","to":"notice","label":"Private reply"}],"related_decision_ids":["D-001","D-002","D-003","D-101"]},{"id":"G-002","title":"When a deletion request becomes final","type":"tla_plus","description":"Model of the agreed point of no return for one account. Verify represents fresh proof of ownership. Accept records irreversible consent. Purge includes verified cloud and provider cleanup. Finish records completion. Device cleanup is tracked separately. Retry and Resume can repeat without starting another deletion.","nodes":[{"id":"review","label":"Review"},{"id":"ready","label":"Verified"},{"id":"pending","label":"Accepted"},{"id":"removed","label":"Cloud removal verified"},{"id":"done","label":"Complete"}],"edges":[{"from":"review","to":"ready","label":"Verify"},{"from":"ready","to":"review","label":"Cancel"},{"from":"ready","to":"pending","label":"Accept"},{"from":"pending","to":"pending","label":"Retry"},{"from":"pending","to":"removed","label":"Purge"},{"from":"removed","to":"removed","label":"Resume"},{"from":"removed","to":"done","label":"Finish"},{"from":"done","to":"done","label":"StayDone"}],"related_decision_ids":["D-003"],"initial_state_ids":["review"],"tla_source":"---- MODULE AccountDeletion ----\nVARIABLES phase, verified, erased\nvars == \u003c\u003cphase, verified, erased\u003e\u003e\nInit == /\\ phase = \"review\"\n        /\\ verified = FALSE /\\ erased = FALSE\nVerify == /\\ phase = \"review\" /\\ phase' = \"ready\"\n          /\\ verified' = TRUE /\\ UNCHANGED erased\nCancel == /\\ phase = \"ready\" /\\ phase' = \"review\"\n          /\\ verified' = FALSE /\\ UNCHANGED erased\nAccept == /\\ phase = \"ready\" /\\ verified /\\ phase' = \"pending\"\n          /\\ UNCHANGED \u003c\u003cverified, erased\u003e\u003e\nRetry == /\\ phase = \"pending\" /\\ UNCHANGED vars\nPurge == /\\ phase = \"pending\" /\\ verified /\\ phase' = \"removed\"\n         /\\ erased' = TRUE /\\ UNCHANGED verified\nFinish == /\\ phase = \"removed\" /\\ erased /\\ phase' = \"done\"\n          /\\ UNCHANGED \u003c\u003cverified, erased\u003e\u003e\nResume == /\\ phase = \"removed\" /\\ UNCHANGED vars\nStayDone == /\\ phase = \"done\" /\\ UNCHANGED vars\nNext == Verify \\/ Cancel \\/ Accept \\/ Retry \\/ Purge \\/ Finish \\/ Resume \\/ StayDone\nSpec == Init /\\ [][Next]_vars\nTypeOK == /\\ phase \\in {\"review\",\"ready\",\"pending\",\"removed\",\"done\"}\n          /\\ verified \\in BOOLEAN /\\ erased \\in BOOLEAN\nSafe == /\\ (phase \\in {\"pending\",\"removed\",\"done\"} =\u003e verified)\n        /\\ (erased \u003c=\u003e phase \\in {\"removed\",\"done\"})\n====\n"}]}</script>
+<script>
+(()=>{'use strict';
+const data=JSON.parse(document.getElementById('plan-data').textContent);
+const meta=data.metadata||{}, overview=data.overview||{}, pn=data.plan_now||{}, dec=data.decide||{}, st=data.steps||{}, hist=data.history||{};
+const qs=dec.questions||[], defaults=dec.defaults||[], direct=dec.direct_decisions||[], excluded=dec.out_this_round||[], phases=st.phases||[], diagrams=data.diagrams||[];
+let decisionFilter='all';
+const draftKey='wpc-answers:'+String(meta.id||'new-plan')+':'+String(meta.version||'v0');
+const draftState={questions:{},defaults:{}};
+let draftCanPersist=false;
+try{const saved=JSON.parse(localStorage.getItem(draftKey)||'null');if(saved&&saved.questions&&saved.defaults){Object.assign(draftState.questions,saved.questions);Object.assign(draftState.defaults,saved.defaults)}localStorage.setItem(draftKey,JSON.stringify(draftState));draftCanPersist=true}catch(_e){}
+const $=id=>document.getElementById(id), E=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=String(txt);return e};
+const append=(e,...items)=>{for(const x of items)if(x!==null&&x!==undefined)e.append(x);return e};
+const blank=v=>v===undefined||v===null||String(v).trim()==='';
+const text=v=>blank(v)?'Not recorded':String(v);
+const status=v=>String(v||'unknown').replaceAll('_',' ');
+function addText(parent,tag,cls,val){return append(parent,E(tag,cls,val));}
+// Only link to this snapshot's reviewed destinations. Keep other references as text.
+const destinations = [
+  'https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion',
+  'https://support.google.com/googleplay/android-developer/answer/13327111?hl=en',
+  'https://firebase.google.com/docs/auth/flutter/manage-users',
+  'https://firebase.google.com/docs/auth/ios/apple',
+  'https://firebase.google.com/docs/firestore/manage-data/delete-data',
+  'https://hebsite.livepositively.club',
+  'https://engsite.livepositively.club',
+  'https://hebsite.livepositively.club/Support',
+  'https://engsite.livepositively.club/support',
+  'https://hebsite.livepositively.club/privacy-policy',
+  'https://engsite.livepositively.club/privacy-statement',
+  '../lib/features/user_settings/ui/user_settings_account_actions.dart',
+  '../lib/pages/user_settings_page.dart',
+  '../lib/features/auth/data/auth_repository.dart',
+  '../lib/features/auth/data/auth_session_restoration.dart',
+  '../lib/features/notifications/data/device_token_store.dart',
+  '../functions/src/index.ts',
+  '../functions/src/notification_mutation.ts',
+  '../firestore.rules'
+];
+function safeUrl(url){return destinations.find(destination => destination === url)}
+function link(label,url){const safe=safeUrl(url);if(!safe)return E('span','subtle',label||url||'Link missing');const a=E('a','',label||url);a.href=safe;a.target='_blank';a.rel='noopener noreferrer';return a}
+function section(parent,title,subtitle){const x=E('section','section');addText(x,'h2','',title);if(subtitle)addText(x,'p','subtle small',subtitle);parent.append(x);return x}
+function empty(parent,message){append(parent,E('div','empty',message))}
+function chip(parent,label,kind){append(parent,E('span','chip '+(kind||''),label))}
+function refs(parent,ids){if(!ids||!ids.length)return;const wrap=E('span','inline-list');ids.forEach(id=>{const b=E('button','link-pill',id);b.type='button';b.addEventListener('click',()=>goToDecision(id));wrap.append(b)});parent.append(wrap)}
+function goToDecision(id){show($('tab-decide'));const node=document.getElementById('decision-'+id);if(node)node.scrollIntoView({behavior:'smooth',block:'start'})}
+function list(parent,items,make){if(!items||!items.length)return empty(parent,'Not recorded yet.');const ul=E('ul','list');items.forEach(item=>{const li=E('li');if(make)make(li,item);else li.textContent=String(item);ul.append(li)});parent.append(ul)}
+function pair(parent,key,value){const row=E('div','');addText(row,'div','label',key);addText(row,'div','',value);parent.append(row)}
+function dl(parent,items){const box=E('dl','detail');items.forEach(([k,v])=>{append(box,E('dt','',k),E('dd','',text(v)))});parent.append(box);return box}
+function summaryCards(){return{open:qs.filter(q=>q.status==='open').length,settled:qs.filter(q=>q.status==='settled').length+direct.length,active:phases.filter(s=>s.status==='in_progress').length,excluded:excluded.length}}
+function renderOverview(){ $('header-version').textContent='· '+text(meta.version);$('project-title').textContent=text(meta.title);$('project-summary').textContent=overview.objective||'Objective not recorded.';
+  $('ownerline').textContent=[meta.domain,meta.id].filter(Boolean).join(' · ')||'WORK PLAN';
+  const pm=$('project-meta');chip(pm,status(meta.stage),'deep');if(meta.as_of)chip(pm,meta.as_of);if(meta.owner)chip(pm,'Owner: '+meta.owner);if(meta.participants?.length)chip(pm,meta.participants.length+' participants');
+  const ctx=$('overview-context');if(overview.user_need)pair(ctx,'Problem / user need',overview.user_need);if(overview.plain_language_solution)pair(ctx,'Proposed approach',overview.plain_language_solution);if(overview.why_now)pair(ctx,'Why now',overview.why_now);
+  const ask=meta.immediate_ask||{};const box=E('div','ask '+(['open','blocked','unknown'].includes(ask.status)?'warn':''));addText(box,'div','label','What I need from you');
+  if(ask.status==='none')addText(box,'div','','Nothing required right now.');else if(ask.status==='unknown')addText(box,'div','','Not established yet; review open decisions.');else addText(box,'div','',text(ask.description));
+  const m=E('div','small subtle');m.textContent=[ask.owner?'Owner: '+ask.owner:'',ask.due_date?'Due: '+ask.due_date:'',ask.status?'Status: '+status(ask.status):''].filter(Boolean).join(' · ');box.append(m);refs(box,ask.linked_ids);$('immediate-ask').append(box);
+  const n=qs.filter(q=>q.status==='open').length;$('openBadge').hidden=n===0;$('openBadge').textContent=n;
+}
+function renderNow(){const root=$('panel-now');const cur=section(root,'How it looks right now'+(pn.as_of?' · '+pn.as_of:''));addText(cur,'p','intro',pn.current_agreed_plan||'No agreed plan recorded yet.');const c=summaryCards();const row=E('div','stats');[['Open questions',c.open],['Settled decisions',c.settled],['Active steps',c.active],['Out this round',c.excluded]].forEach(([lab,n])=>{const b=E('div','stat');append(b,E('b','',n),E('span','',lab));row.append(b)});cur.append(row);
+  const needs=section(root,'Needs you','Only open, blocking questions and the immediate ask are shown.');const blockers=qs.filter(q=>q.status==='open'&&q.blocking!==false);const needsItems=[];
+  const ask=meta.immediate_ask||{};if(['open','blocked','in_progress'].includes(ask.status)&&ask.description)needsItems.push({id:(ask.linked_ids||[])[0],name:ask.description,owner:ask.owner});
+  blockers.forEach(q=>{if(!needsItems.some(it=>it.id===q.id))needsItems.push({id:q.id,name:q.question,owner:q.decision_owner})});
+  if(needsItems.length){const ul=E('ul','list');needsItems.forEach(it=>{const li=E('li');addText(li,'span','',it.name+' ');if(it.owner)addText(li,'span','subtle',' · '+it.owner);if(it.id)refs(li,[it.id]);ul.append(li)});needs.append(ul)}else empty(needs,'No known blocking questions. This does not imply the whole plan is complete.');
+  const settled=section(root,'Settled','Accepted choices only. Recommendations and proposed defaults are kept separate.');
+  const known=qs.filter(q=>q.status==='settled');let count=0;
+  for(const q of known){const item=E('div','card tight');const sel=(q.options||[]).find(o=>o.id===q.selected_option_id);addText(item,'div','id',q.id);addText(item,'div','',sel?.description||q.note||q.question);if(q.decided_by)addText(item,'div','small subtle','Decided by '+q.decided_by+(q.decided_at?' · '+q.decided_at.slice(0,10):''));settled.append(item);count++}
+  for(const d of direct){const item=E('div','card tight');addText(item,'div','id',d.id);addText(item,'div','',d.statement);if(d.decided_by)addText(item,'div','small subtle','Decided by '+d.decided_by+(d.decided_at?' · '+d.decided_at.slice(0,10):''));settled.append(item);count++}
+  const accepted=defaults.filter(d=>d.status!=='proposed');for(const d of accepted){const item=E('div','card tight');addText(item,'div','id',d.id+' · '+status(d.status));addText(item,'div','',d.question+' — '+(d.options||[]).find(o=>o.id===(d.selected_option_id||d.default_option_id))?.description);settled.append(item);count++}
+  if(!count)empty(settled,'Nothing has been explicitly settled yet.');
+  const out=section(root,'Out this round');if(excluded.length)list(out,excluded,(li,x)=>{addText(li,'b','',x.id+' · '+x.description);if(x.reason)addText(li,'div','subtle small','Reason: '+x.reason);if(x.revisit_when)addText(li,'div','subtle small','Revisit: '+x.revisit_when)});else empty(out,'No exclusions recorded.');
+  if(pn.visual_examples?.length){const v=section(root,'Proposed experience / references');const g=E('div','grid');pn.visual_examples.forEach(it=>{const card=E('div','card');addText(card,'div','label',it.kind||'Reference');addText(card,'h3','',it.title);addText(card,'p','',it.description||'');if(it.url)card.append(link('Open reference',it.url));refs(card,(it.decision_annotations||[]).map(x=>x.decision_id));g.append(card)});v.append(g)}
+  const planDiagrams = diagrams.filter(d => d.type !== 'tla_plus');
+  if(planDiagrams.length){const v=section(root,'Diagrams','Optional views of the flow, dependencies, or architecture.');planDiagrams.forEach(d=>v.append(drawDiagram(d)))}
+  if(pn.user_journey?.length){const v=section(root,'End-to-end journey','How the work will be used; this is different from build order.');const cards=E('div','step-list');pn.user_journey.forEach(x=>{const card=E('div','step');addText(card,'div','num',x.sequence);const body=E('div');addText(body,'h3','',x.action);dl(body,[['Actor',x.actor],['Response',x.response],['Result',x.outcome]]);refs(body,x.linked_decision_ids);cards.append(append(card,body))});v.append(cards)}
+  if(pn.success_measures?.length){const v=section(root,'Success measures');list(v,pn.success_measures,(li,x)=>{addText(li,'b','',x.metric);addText(li,'div','subtle small','Target: '+text(x.target)+(x.measured_by?' · Measured by: '+x.measured_by:''))})}
+  if(pn.assumptions?.length){const v=section(root,'Assumptions');list(v,pn.assumptions,(li,x)=>{addText(li,'b','',x.statement);addText(li,'div','subtle small',status(x.status)+(x.evidence?' · '+x.evidence:''))})}
+  if(pn.edge_cases?.length){const v=section(root,'Edge cases');list(v,pn.edge_cases,(li,x)=>{addText(li,'b','',x.scenario);addText(li,'div','subtle',x.expected_behavior)})}
+  if(pn.supporting_links?.length){const v=section(root,'Supporting materials');list(v,pn.supporting_links,(li,x)=>li.append(link(x.title,x.url)))}
+}
+function getDraft(kind,id){return draftState[kind][id]}
+function hasDraft(kind,id){return Object.prototype.hasOwnProperty.call(draftState[kind],id)}
+function draftCount(){return Object.keys(draftState.questions).length+Object.keys(draftState.defaults).length}
+function draftStatus(){const el=$('answersSaveStatus');const n=draftCount();el.textContent=n+(n===1?' draft response':' draft responses')+' entered. '+(draftCanPersist?'Saved locally for this plan version.':'Local storage is unavailable; copy or download answers before closing.')+' These are not changes to plan.json.'}
+function persistDrafts(){if(!$('copyWrap').hidden)$('copyBox').value=copyAnswersText();if(draftCanPersist){try{localStorage.setItem(draftKey,JSON.stringify(draftState))}catch(_e){draftCanPersist=false}}draftStatus()}
+function clearDraft(kind,id){delete draftState[kind][id];persistDrafts();if(kind==='questions')renderDecisionCards();else renderDefaultCards()}
+function clearDraftButton(kind,id){const btn=E('button','clear-draft','Clear draft and restore recorded choice');btn.type='button';btn.addEventListener('click',()=>clearDraft(kind,id));return btn}
+function updateDraft(kind,id,patch){const prev=getDraft(kind,id)||{};draftState[kind][id]={...prev,...patch,at:new Date().toISOString()};persistDrafts()}
+function draftSelection(kind,id,canonical){return hasDraft(kind,id)?(getDraft(kind,id).choice_id||''):(canonical||'')}
+function wireDraftText(group,id,field,el,trigger){el.addEventListener('input',()=>{const patch={[field]:el.value};if(trigger){const old=getDraft(group,id)||{};patch.choice_id=el.value.trim()?'__custom__':(old.choice_id==='__custom__'?'':old.choice_id)}updateDraft(group,id,patch);if(trigger)trigger(patch.choice_id)})}
+function textArea(label,placeholder,value,aria){const wrap=E('div','');const lab=E('label','',label);const text=E('textarea','answer-text');text.placeholder=placeholder;text.setAttribute('aria-label',aria);text.value=value||'';lab.append(text);wrap.append(lab);return [wrap,text]}
+function selectableQuestion(q){const card=E('article','card qcard');card.id='decision-'+q.id;
+ const header=E('div','qhead');append(header,E('span','id',q.id),E('span','chip '+(q.status==='open'?'gold':q.status==='settled'?'teal':''),status(q.status)));card.append(header);addText(card,'h3','',q.question);
+ dl(card,[['Today',q.today],['Why it matters',q.why_it_matters],['My pick (not a decision)',(q.options||[]).find(o=>o.id===q.my_pick_option_id)?.description||'No recommendation recorded'],['What we get',q.what_we_get],['If we skip it',q.if_we_skip_it]]);
+ if(q.status==='settled')addText(card,'p','small subtle','The recorded decision remains unchanged until you incorporate a new answer into plan.json.');
+ const options=E('div','choice-options');const all=[];const draft=getDraft('questions',q.id)||{};const current=draftSelection('questions',q.id,q.selected_option_id);const updateActive=v=>{for(const [btn,code] of all){const active=code===v;btn.setAttribute('aria-pressed',String(active));btn.classList.toggle('draft-selected',active&&hasDraft('questions',q.id))}customArea.classList.toggle('custom-active',v==='__custom__')};
+ (q.options||[]).forEach(o=>{const btn=E('button','choice'+(q.my_pick_option_id===o.id?' recommended':'')+(q.selected_option_id===o.id?' recorded':''));btn.type='button';btn.setAttribute('aria-pressed',String(current===o.id));btn.append(E('span','key',o.id));const body=E('span');append(body,E('span','',o.description));const flags=E('div','flags');if(o.id===q.my_pick_option_id)chip(flags,'my pick','gold');if(o.id===q.selected_option_id)chip(flags,'recorded in plan','teal');if(current===o.id&&hasDraft('questions',q.id))chip(flags,'draft choice','teal');if(flags.childElementCount)body.append(flags);if(o.tradeoff)addText(body,'small','subtle','Trade-off: '+o.tradeoff);btn.append(body);btn.addEventListener('click',()=>{const next=draftSelection('questions',q.id,q.selected_option_id)===o.id?'':o.id;updateDraft('questions',q.id,{choice_id:next});renderDecisionCards();});options.append(btn);all.push([btn,o.id])});card.append(options);
+ const customArea=E('div','answer-edit'+(current==='__custom__'?' custom-active':''));const [customWrap,customInput]=textArea('Custom answer','Write your own answer instead of choosing one of the options.',draft.custom_answer,'Custom answer for '+q.question);customArea.append(customWrap);customInput.classList.add('custom-input');wireDraftText('questions',q.id,'custom_answer',customInput,updateActive);
+ const [noteWrap,noteInput]=textArea('Additional note (optional)','Why this choice, a condition, or a question. A note without a selection is allowed.',draft.note,'Additional note for '+q.question);customArea.append(noteWrap);wireDraftText('questions',q.id,'note',noteInput);addText(customArea,'div','draft-help','Typing a custom answer selects it instead of an A/B/C option. Your answer stays a draft until applied to plan.json.');card.append(customArea);if(hasDraft('questions',q.id))card.append(clearDraftButton('questions',q.id));
+ if(q.note)addText(card,'div','note','Recorded rationale: '+q.note);if(q.decided_by||q.decided_at||q.due_date)addText(card,'div','small subtle',[q.decided_by?'Decided by: '+q.decided_by:'',q.decided_at?'On: '+q.decided_at.slice(0,10):'',q.due_date?'Due: '+q.due_date:''].filter(Boolean).join(' · '));
+ if(q.related_step_ids?.length)addText(card,'div','small subtle','Related steps: '+q.related_step_ids.join(', '));return card}
+function renderDecide(){const root=$('panel-decide');const intro=section(root,'Major decisions','Click an answer or write your own. Selections are drafts until recorded in the source JSON.');const controls=E('div','filters');[['all','All'],['open','Open'],['settled','Settled'],['deferred','Deferred / superseded']].forEach(([k,label])=>{const b=E('button','',label);b.type='button';b.setAttribute('aria-pressed',String(decisionFilter===k));b.addEventListener('click',()=>{decisionFilter=k;renderDecisionCards();controls.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});controls.append(b)});intro.append(controls);const cardroot=E('div','');cardroot.id='question-cards';intro.append(cardroot);renderDecisionCards();
+ const defs=section(root,'My defaults','Smaller choices. Suggested defaults are not accepted until explicitly selected and reconciled into the plan.');if(defaults.length)defaults.forEach(d=>{const card=E('div','card tight');const head=E('div','qhead');append(head,E('b','',d.question),E('span','chip '+(d.status==='proposed'?'gold':'teal'),status(d.status)));card.append(head);const current=draftSelection('defaults',d.id,d.selected_option_id);const opts=E('div','default-options');const draft=getDraft('defaults',d.id)||{};const all=[];
+ const updateActive=v=>{all.forEach(([b,id])=>{b.setAttribute('aria-pressed',String(id===v));b.classList.toggle('draft-selected',id===v&&hasDraft('defaults',d.id))});customArea.classList.toggle('custom-active',v==='__custom__')};
+ for(const o of d.options||[]){const btn=E('button','default-option'+(d.default_option_id===o.id?' recommended':'')+(d.selected_option_id===o.id?' recorded':''));btn.type='button';btn.setAttribute('aria-pressed',String(o.id===current));btn.textContent=o.id+': '+o.description+(o.id===d.default_option_id?' (default)':'')+(o.id===d.selected_option_id?' (recorded)':'');btn.addEventListener('click',()=>{const next=draftSelection('defaults',d.id,d.selected_option_id)===o.id?'':o.id;updateDraft('defaults',d.id,{choice_id:next});renderDefaultCards();});opts.append(btn);all.push([btn,o.id])}card.append(opts);
+ const customArea=E('div','answer-edit'+(current==='__custom__'?' custom-active':''));const [customWrap,customInput]=textArea('Custom answer','Choose a different default by describing it here.',draft.custom_answer,'Custom default answer for '+d.question);customArea.append(customWrap);customInput.classList.add('custom-input');wireDraftText('defaults',d.id,'custom_answer',customInput,updateActive);
+ const [noteWrap,noteInput]=textArea('Additional note (optional)','Explain your preference.',draft.note,'Additional note for default '+d.question);customArea.append(noteWrap);wireDraftText('defaults',d.id,'note',noteInput);card.append(customArea);if(hasDraft('defaults',d.id))card.append(clearDraftButton('defaults',d.id));defs.append(card)});else empty(defs,'No defaults recorded.');defs.id='default-section';
+ if(direct.length){const s=section(root,'Other settled decisions','Direct approvals without a multiple-choice question.');direct.forEach(x=>{const c=E('div','card');addText(c,'div','id',x.id);addText(c,'h3','',x.statement);if(x.rationale)addText(c,'p','',x.rationale);addText(c,'div','small subtle',[x.decided_by,x.decided_at?.slice(0,10),x.source].filter(Boolean).join(' · '));s.append(c)})}
+ const out=section(root,'Out this round');if(excluded.length)list(out,excluded,(li,x)=>{addText(li,'b','',x.id+' · '+x.description);if(x.reason)addText(li,'div','subtle','Reason: '+x.reason);if(x.revisit_when)addText(li,'div','subtle','Revisit when: '+x.revisit_when)});else empty(out,'Nothing explicitly deferred or excluded.');draftStatus()}
+function renderDefaultCards(){const old=$('default-section');if(!old)return;const selected=decisionFilter;const root=$('panel-decide');root.replaceChildren();renderDecide();decisionFilter=selected}
+function renderDecisionCards(){const parent=$('question-cards');if(!parent)return;parent.replaceChildren();let matches=qs.filter(q=>decisionFilter==='all'||q.status===decisionFilter||(decisionFilter==='deferred'&&q.status==='superseded'));if(!matches.length){empty(parent,'No questions in this category.');return}matches.forEach(q=>parent.append(selectableQuestion(q)))}
+function answersExport(){return{kind:'tovli-plan-answers',schema_version:'1.0',plan_id:meta.id||'',plan_version:meta.version||'',created_at:new Date().toISOString(),status:'draft_not_applied',questions:qs.filter(q=>hasDraft('questions',q.id)).map(q=>({id:q.id,question:q.question,...getDraft('questions',q.id)})),defaults:defaults.filter(d=>hasDraft('defaults',d.id)).map(d=>({id:d.id,question:d.question,...getDraft('defaults',d.id)}))}}
+function copyAnswersText(){const lines=[String(meta.title||'Work plan')+' ('+String(meta.version||'')+')','DRAFT ANSWERS - not yet applied to plan.json'];let n=0;
+ for(const q of qs){if(!hasDraft('questions',q.id))continue;const a=getDraft('questions',q.id);const chosen=(q.options||[]).find(o=>o.id===a.choice_id);const answer=a.choice_id==='__custom__'?'Custom: '+(a.custom_answer||'').trim():chosen?a.choice_id+': '+chosen.description:a.choice_id===null||a.choice_id===''?'No option selected':'No option selected';lines.push('',q.id+' - '+q.question,'Answer: '+answer);if((a.note||'').trim())lines.push('Note: '+a.note.trim());n++}
+ for(const d of defaults){if(!hasDraft('defaults',d.id))continue;const a=getDraft('defaults',d.id);const chosen=(d.options||[]).find(o=>o.id===a.choice_id);const answer=a.choice_id==='__custom__'?'Custom: '+(a.custom_answer||'').trim():chosen?a.choice_id+': '+chosen.description:'No option selected';lines.push('',d.id+' - '+d.question,'Answer: '+answer);if((a.note||'').trim())lines.push('Note: '+a.note.trim());n++}
+ if(!n)lines.push('No draft answers entered yet.');return lines.join('\n')}
+function downloadText(filename,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=E('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function fallbackAnswerCopy(txt){const w=$('copyWrap'),box=$('copyBox');w.hidden=false;box.value=txt;box.focus();box.select();try{const done=document.execCommand('copy');$('answersSaveStatus').textContent=done?'Answers copied. The text is also visible below.':'Clipboard blocked. Select and copy the text below.'}catch(_e){$('answersSaveStatus').textContent='Clipboard blocked. Select and copy the text below.'}}
+function copyAnswers(){const txt=copyAnswersText();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>{$('answersSaveStatus').textContent='Answers copied to clipboard. Remember: these are drafts, not plan.json changes.'},()=>fallbackAnswerCopy(txt))}else fallbackAnswerCopy(txt)}
+function renderSteps(){const root=$('panel-steps');const phase=section(root,'Delivery steps','Order is a presentation sequence; explicit dependencies are recorded separately.');if(phases.length){const list=E('div','step-list');[...phases].sort((a,b)=>(a.sequence||0)-(b.sequence||0)).forEach(x=>{const row=E('div','step');row.id='step-'+x.id;row.tabIndex=-1;append(row,E('div','num',String(x.sequence).padStart(2,'0')));const body=E('div');const h=E('div','qhead');append(h,E('h3','',x.title),E('span','chip '+(x.status==='blocked'?'red':x.status==='done'?'teal':''),status(x.status)));body.append(h);if(x.outcome)addText(body,'p','',x.outcome);const badges=E('div','stepmeta');if(x.commitment_status)chip(badges,status(x.commitment_status),x.commitment_status==='proposed'?'gold':'');if(x.owner)chip(badges,'Owner: '+x.owner);if(x.target_date)chip(badges,'Target: '+x.target_date);if(badges.childElementCount)body.append(badges);if(x.depends_on?.length)addText(body,'div','small subtle','Depends on: '+x.depends_on.join(', '));if(x.decision_ids?.length){addText(body,'div','label','Linked decisions');refs(body,x.decision_ids)};if(x.done_when)addText(body,'p','small','Done when: '+x.done_when);if(x.evidence_links?.length){x.evidence_links.forEach(it=>body.append(link(it.title,it.url),E('span','',' ')))};list.append(append(row,body))});phase.append(list)}else empty(phase,'No delivery steps defined yet.');
+  const edges=phases.flatMap(x=>(x.depends_on||[]).filter(y=>phases.some(p=>p.id===y)).map(y=>({from:y,to:x.id,label:''})));if(edges.length&&phases.length>1){const sec=section(root,'Step dependencies','Edges indicate explicit dependencies, not just order.');sec.append(drawDiagram({id:'generated-dependencies',title:'Dependency map',type:'dependency',description:'Automatically derived from steps.phases[].depends_on.',nodes:phases.map(p=>({id:p.id,label:p.title||p.id})),edges}))}
+  const how=st.how_we_test_it||{};const test=section(root,'How we validate it');if(how.environment)addText(test,'p','',how.environment);if(how.scenarios?.length){addText(test,'h3','','Scenarios');list(test,how.scenarios)}if(how.acceptance_criteria?.length){addText(test,'h3','','Acceptance criteria');list(test,how.acceptance_criteria)}if(!how.environment&&!how.scenarios?.length&&!how.acceptance_criteria?.length)empty(test,'Validation strategy not yet recorded.');
+  const ship=st.where_it_ships||{};const delivery=section(root,'Where the outcome lands','Release / delivery details apply to technical and non-technical work.');dl(delivery,[['Destination',ship.target],['Delivery approach',ship.release_order],['Trigger / approval',ship.release_trigger],['Rollout',ship.rollout_strategy],['Recovery / rollback',ship.rollback]]);
+  const build=st.how_it_is_built||{};const method=section(root,'How the work is done');if(build.approach)addText(method,'p','',build.approach);if(build.quality_gates?.length){addText(method,'h3','','Quality gates');list(method,build.quality_gates)}if(build.handoffs?.length){addText(method,'h3','','Handoffs');list(method,build.handoffs)}if(!build.approach&&!build.quality_gates?.length&&!build.handoffs?.length)empty(method,'Approach not recorded.');
+  if(st.technical_implications?.length){const sec=section(root,'Implications and changes');const grid=E('div','grid');st.technical_implications.forEach(x=>{const c=E('div','card');addText(c,'h3','',x.area);dl(c,[['Today',x.today],['Change',x.proposed_change]]);refs(c,x.linked_decision_ids);grid.append(c)});sec.append(grid)}
+  if(st.risks?.length){const sec=section(root,'Risks');list(sec,st.risks,(li,x)=>{addText(li,'b','',x.id+' · '+x.description);addText(li,'div','small subtle','Likelihood: '+(x.likelihood||'unknown')+' · Impact: '+(x.impact||'unknown'));if(x.mitigation)addText(li,'div','','Mitigation: '+x.mitigation)})}
+  if(st.records?.length){const sec=section(root,'Records','Supporting documents, tasks, issues, research, and evidence.');const ul=E('ul','list');st.records.forEach(x=>{const li=E('li');li.append(E('span','id',x.id+' · '+x.kind+' · '),link(x.title,x.url));if(x.state_as_of)addText(li,'span','small subtle',' · '+x.state_as_of);ul.append(li)});sec.append(ul)}
+}
+function modelTable(parent, title, headers, rows) {
+  const table = E('table');
+  table.setAttribute('aria-label', title);
+  const heading = table.createTHead().insertRow();
+  for (const header of headers) {
+    const cell = E('th', '', header);
+    cell.scope = 'col';
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().append(value);
+  }
+  const wrap = E('div', 'tablewrap');
+  wrap.tabIndex = 0;
+  wrap.append(table);
+  parent.append(wrap);
+}
+
+function jumpTo(label, tab, target) {
+  const button = E('button', 'link-pill', label);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    show($('tab-' + tab));
+    $(target).focus();
+    $(target).scrollIntoView({block: 'center'});
+  });
+  return button;
+}
+
+function renderBusinessModels() {
+  const models = data.business_models || [];
+  const traces = data.traceability || [];
+  if (models.length) $('tab-models').hidden = false;
+  for (const model of models) {
+    const root = section($('panel-models'), model.title, model.id + ' · ' + model.type.toUpperCase());
+    root.id = 'model-' + model.id;
+    root.tabIndex = -1;
+    if (model.type === 'bpmn') {
+      root.append(drawDiagram({...model, title: 'Process flow', type: 'bpmn'}));
+    } else if (model.type === 'cmmn') {
+      modelTable(root, model.title, ['Case item', 'Type', 'Entry criterion', 'Exit criterion'],
+        model.items.map(item => [item.id + ' · ' + item.label, item.kind, item.entry, item.exit || '—']));
+      addText(root, 'p', '', 'Case completion: ' + model.completion);
+    } else if (model.type === 'dmn') {
+      addText(root, 'p', 'small', 'Hit policy: ' + model.hit_policy + ' · “-” matches any listed value.');
+      modelTable(root, model.title, ['Rule', ...model.inputs.map(input => input.name), model.output],
+        model.rules.map(rule => [rule.id, ...rule.when, rule.then]));
+      for (const input of model.inputs) addText(root, 'div', 'small subtle', input.name + ': ' + input.values.join(', '));
+    }
+    const steps = new Set(traces.filter(row => row.model_ids?.includes(model.id)).map(row => row.step_id));
+    for (const id of steps) root.append(jumpTo(id, 'steps', 'step-' + id));
+  }
+  if (!traces.length) return;
+  const records = new Map((st.records || []).map(record => [record.id, record]));
+  const root = section($('panel-steps'), 'Traceability');
+  const rows = traces.map(row => {
+    const models = E('div', 'inline-list');
+    for (const id of row.model_ids || []) models.append(jumpTo(id, 'models', 'model-' + id));
+    const sources = E('div', 'inline-list');
+    for (const id of row.record_ids || []) {
+      const record = records.get(id);
+      sources.append(link(record.kind + ' · ' + id, record.url));
+    }
+    return [jumpTo(row.step_id, 'steps', 'step-' + row.step_id), models, sources];
+  });
+  modelTable(root, 'Traceability', ['Delivery step', 'Business models', 'Linked records'], rows);
+}
+
+function renderTlaPlus() {
+  const models = diagrams.filter(d => d.type === 'tla_plus');
+  if (!models.length) return;
+  $('tab-tla-plus').hidden = false;
+  const root = section($('panel-tla-plus'), 'TLA+ state diagrams');
+  for (const model of models) {
+    const card = drawDiagram(model);
+    const source = E('details', 'tla-source');
+    source.append(E('summary', '', 'TLA+ source'), append(E('pre'), E('code', '', model.tla_source)));
+    card.append(source);
+    root.append(card);
+  }
+}
+function renderHistory(){const root=$('panel-history');const events=section(root,'Decision and feedback history','Events are append-only. Preserve the original wording and significant reversals.');if(hist.events?.length){const line=E('div','timeline');[...hist.events].reverse().forEach(x=>{const li=E('div','event');addText(li,'div','id',(x.date||'Unknown date')+' · '+(x.actor||'Unknown actor')+(x.event_type?' · '+x.event_type:''));addText(li,'div','',x.summary);if(x.original_quote)addText(li,'blockquote','quote',x.original_quote);if(x.affected_ids?.length)addText(li,'div','small subtle','Affected: '+x.affected_ids.join(', '));if(x.previous_value||x.new_value)addText(li,'div','small subtle','Changed: '+(x.previous_value||'—')+' → '+(x.new_value||'—'));line.append(li)});events.append(line)}else empty(events,'No history entries yet.');
+ const versions=section(root,'Versions');if(hist.versions?.length){const wrap=E('div','tablewrap'),table=E('table');const thead=E('thead');const tr=E('tr');['Version','Date','Stage','What changed'].forEach(t=>tr.append(E('th','',t)));thead.append(tr);table.append(thead);const tbody=E('tbody');[...hist.versions].reverse().forEach(v=>{const row=E('tr');[v.version,v.date,v.stage,v.change_summary].forEach(val=>row.append(E('td','',val||'')));tbody.append(row)});table.append(tbody);wrap.append(table);versions.append(wrap)}else empty(versions,'No versions recorded.');
+}
+function svgElt(name,attrs={}){const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
+function groupTransitions(edges) {
+  const transitions = new Map();
+  for (const edge of edges) {
+    const key = JSON.stringify([edge.from, edge.to]);
+    const transition = transitions.get(key);
+    if (transition) transition.label += ', ' + edge.label;
+    else transitions.set(key, {...edge});
+  }
+  return [...transitions.values()];
+}
+function stateTransition(a, b, width, height, returnY) {
+  if (a === b) {
+    const start = a.x + width * 0.35, end = a.x + width * 0.65, top = a.y - 28;
+    return {path: `M ${start} ${a.y} C ${start} ${top}, ${end} ${top}, ${end} ${a.y - 4}`,
+      x: a.x + width / 2, y: top};
+  }
+  if (a.x === b.x) {
+    const down = a.y < b.y;
+    const side = down ? a.x + width : a.x;
+    const direction = down ? 1 : -1;
+    const bend = side + direction * 42;
+    const sy = a.y + height / 2, ey = b.y + height / 2;
+    return {path: `M ${side} ${sy} C ${bend} ${sy}, ${bend} ${ey}, ${side + direction * 4} ${ey}`,
+      x: bend, y: (sy + ey) / 2 - 8};
+  }
+  const sy = a.y + height * 0.77, ey = b.y + height * 0.77;
+  const end = b.x + width + 4;
+  if (returnY !== undefined) {
+    const fromLane = a.x - 22, toLane = end + 18;
+    return {path: `M ${a.x} ${sy} H ${fromLane} V ${returnY} H ${toLane} V ${ey} H ${end}`,
+      x: (fromLane + toLane) / 2, y: returnY - 7};
+  }
+  const bend = Math.max(25, (a.x - end) / 2);
+  return {path: `M ${a.x} ${sy} C ${a.x - bend} ${sy}, ${end + bend} ${ey}, ${end} ${ey}`,
+    x: (a.x + end) / 2, y: (sy + ey) / 2 - 8};
+}
+function drawDiagram(d){
+  const isTlaPlus = d.type === 'tla_plus';
+  const isProcess = d.type === 'bpmn';
+  const initialStates = new Set(isTlaPlus ? d.initial_state_ids : []);
+  const unreachableStates = new Set();
+  const cont = E('div', 'diagram');
+  if (!isTlaPlus && !isProcess) addText(cont, 'div', 'label', d.type || 'diagram');
+  addText(cont, 'h3', '', d.title || 'Diagram');
+  if (d.description) addText(cont, 'p', 'small subtle', d.description);
+  const nodes = d.nodes || [], edges = d.edges || [];
+  if (!nodes.length) { empty(cont, 'No diagram nodes defined.'); return cont; }
+  const ids=new Map(nodes.map((n,i)=>[n.id,i]));const indeg=new Map(nodes.map(n=>[n.id,0]));const adj=new Map(nodes.map(n=>[n.id,[]]));edges.forEach(e=>{if(ids.has(e.from)&&ids.has(e.to)){indeg.set(e.to,indeg.get(e.to)+1);adj.get(e.from).push(e.to)}});
+  const level = new Map(nodes.map(n => [n.id, 0]));
+  if (isTlaPlus) {
+    // Rank states by distance from Init so cycles leave the initial states on the left.
+    const queue = nodes.filter(n => initialStates.has(n.id)).map(n => n.id);
+    const visited = new Set(queue);
+    for (let i = 0; i < queue.length; i++) {
+      for (const child of adj.get(queue[i])) {
+        if (visited.has(child)) continue;
+        visited.add(child);
+        level.set(child, level.get(queue[i]) + 1);
+        queue.push(child);
+      }
+    }
+    const lastColumn = Math.max(...level.values()) + 1;
+    for (const node of nodes) {
+      if (visited.has(node.id)) continue;
+      unreachableStates.add(node.id);
+      level.set(node.id, lastColumn);
+    }
+  } else {
+    const remaining=new Map(indeg);const queue=nodes.filter(n=>indeg.get(n.id)===0).map(n=>n.id);let head=0;while(head<queue.length){const id=queue[head++];for(const child of adj.get(id)){level.set(child,Math.max(level.get(child),level.get(id)+1));remaining.set(child,remaining.get(child)-1);if(remaining.get(child)===0)queue.push(child)}};
+    nodes.forEach((n,i)=>{if(remaining.get(n.id)>0)level.set(n.id,Math.min(5,i))});
+  }
+  const columns = Array.from({length: Math.max(...level.values()) + 1}, () => []);
+  nodes.forEach(n => columns[level.get(n.id)].push(n));
+  const W = isProcess ? 146 : 188, H = isProcess ? 60 : 70;
+  const GX = isTlaPlus ? 124 : isProcess ? 62 : 90;
+  const GY = isTlaPlus || isProcess ? 46 : 29, PAD = isTlaPlus || isProcess ? 54 : 28;
+  const rows = Math.max(...columns.map(c => c.length));
+  const width = PAD * 2 + columns.length * W + (columns.length - 1) * GX;
+  const graphHeight = PAD * 2 + rows * H + (rows - 1) * GY;
+  const drawnEdges = isTlaPlus ? groupTransitions(edges) : edges;
+  const returns = (isTlaPlus || isProcess) ? drawnEdges.filter(e => level.get(e.from) - level.get(e.to) > 1) : [];
+  const returnLanes = new Map(returns.map((edge, i) => [edge, graphHeight - 12 + i * 23]));
+  const height = graphHeight + returns.length * 23;
+  const svg=svgElt('svg',{viewBox:`0 0 ${width} ${height}`,width:width,height:height,role:'img','aria-label':d.title||'Diagram'});const title=svgElt('title');title.textContent=d.title||'Diagram';svg.append(title);const defs=svgElt('defs');const markerId='arrow-'+String(d.id||'diagram').replace(/[^a-z0-9_-]/gi,'-');const m=svgElt('marker',{id:markerId,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(svgElt('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#568078'}));defs.append(m);svg.append(defs);
+  const pos=new Map();columns.forEach((ns,col)=>{const total=ns.length*H+(ns.length-1)*GY;const offset=(graphHeight-total)/2;ns.forEach((n,row)=>pos.set(n.id,{x:PAD+col*(W+GX),y:offset+row*(H+GY)}))});
+  if (isProcess) {
+    for (const node of nodes) {
+      const item = pos.get(node.id);
+      item.inset = node.kind === 'task' ? 0 : (W - H) / 2;
+    }
+  }
+  let leftEdge = 0, rightEdge = width;
+  const labels = isTlaPlus || isProcess ? svgElt('g', {class:'transition-labels'}) : svg;
+  for (const edge of drawnEdges) {
+    const a = pos.get(edge.from), b = pos.get(edge.to);
+    if (!a || !b) continue;
+    const sx = a.x + W - (a.inset || 0), sy = a.y + H / 2, ex = b.x + (b.inset || 0), ey = b.y + H / 2;
+    const dx = Math.max(25, Math.abs(ex - sx) / 2);
+    const route = (isTlaPlus || isProcess) && a.x >= b.x ? stateTransition(a, b, W, H, returnLanes.get(edge)) : {
+      path: `M ${sx} ${sy} C ${sx + dx} ${sy}, ${ex - dx} ${ey}, ${ex - 4} ${ey}`,
+      x: (sx + ex) / 2, y: (sy + ey) / 2 - 8
+    };
+    const path = svgElt('path', {d: route.path, fill: 'none', stroke: '#568078', 'stroke-width': 1.8,
+      'marker-end': `url(#${markerId})`});
+    svg.append(path);
+    if (edge.label) {
+      const label = svgElt('text', {x: route.x, y: route.y, 'text-anchor': 'middle', 'font-size': 11, fill: '#526660'});
+      const shown = edge.label.length > 26 ? edge.label.slice(0, 24) + '…' : edge.label;
+      label.textContent = shown;
+      if (isProcess) {
+        label.setAttribute('paint-order', 'stroke');
+        label.setAttribute('stroke', 'white');
+        label.setAttribute('stroke-width', '4');
+      }
+      if (isTlaPlus || isProcess) {
+        // Reserve up to one 11px em per character. This also works inside a hidden tab.
+        const halfWidth = shown.length * 5.5 + 6;
+        leftEdge = Math.min(leftEdge, Math.floor(route.x - halfWidth));
+        rightEdge = Math.max(rightEdge, Math.ceil(route.x + halfWidth));
+        if (shown !== edge.label) {
+          const fullLabel = svgElt('title');
+          fullLabel.textContent = edge.label;
+          label.append(fullLabel);
+        }
+      }
+      labels.append(label);
+    }
+  }
+  if (isTlaPlus || isProcess) svg.append(labels);
+  if (leftEdge < 0 || rightEdge > width) {
+    svg.setAttribute('viewBox', `${leftEdge} 0 ${rightEdge - leftEdge} ${height}`);
+    svg.setAttribute('width', String(rightEdge - leftEdge));
+  }
+  nodes.forEach(n=>{
+    const p = pos.get(n.id), initial = initialStates.has(n.id), g = svgElt('g');
+    const unreachable = unreachableStates.has(n.id);
+    if (isProcess && n.kind !== 'task') {
+      const cx = p.x + W / 2, cy = p.y + H / 2, radius = H / 2;
+      const paint = {fill:'#F3FAF7', stroke:'#235B56', 'stroke-width':n.kind === 'end' ? 4 : 1.7};
+      if (n.kind === 'start' || n.kind === 'end') {
+        g.append(svgElt('circle', {cx, cy, r:radius, ...paint}));
+      } else {
+        const points = [[cx, p.y], [cx + radius, cy], [cx, cy + radius], [cx - radius, cy]];
+        g.append(svgElt('polygon', {points:points.join(' '), ...paint}));
+        const symbol = svgElt('text', {x:cx, y:cy+8, 'text-anchor':'middle', 'font-size':25, fill:'#235B56'});
+        symbol.textContent = n.kind === 'parallel' ? '+' : '×';
+        g.append(symbol);
+      }
+      const caption = svgElt('text', {x:cx, y:cy+radius+17, 'text-anchor':'middle', 'font-size':12, fill:'#173E3A'});
+      caption.textContent = n.label.length > 24 ? n.label.slice(0, 22) + '…' : n.label;
+      const title = svgElt('title');
+      title.textContent = n.kind + ' · ' + n.label;
+      g.append(title, caption);
+      svg.append(g);
+      return;
+    }
+    const stateMarker = initial ? 'Init' : unreachable ? 'Unreachable' : '';
+    if (unreachable) g.classList.add('unreachable-state');
+    g.append(svgElt('rect', {x:p.x, y:p.y, width:W, height:H, rx:9, fill:initial?'#E1EEEB':'#FBF7EE',
+      stroke:initial?'#235B56':'#71918B', 'stroke-width':initial?2:1.5}));
+    const tt = svgElt('title');
+    tt.textContent = n.label;
+    g.append(tt);
+    if (stateMarker) {
+      const marker = svgElt('text', {x:p.x+W/2, y:p.y+15, 'text-anchor':'middle', 'font-size':10, 'font-weight':700,
+        fill:unreachable?'var(--red)':'#235B56'});
+      marker.textContent = stateMarker;
+      g.append(marker);
+    }
+    const lineLimit = isProcess ? 18 : 24;
+    const label=String(n.label||n.id);const words=label.split(' ');const lines=[''];for(const word of words){if((lines[lines.length-1]+' '+word).trim().length>lineLimit&&lines.length<3)lines.push(word);else lines[lines.length-1]=(lines[lines.length-1]+' '+word).trim()}const visible=lines.slice(0,3);visible.forEach((line,i)=>{const e=svgElt('text',{x:p.x+W/2,y:p.y+H/2+(stateMarker?8:0)-((visible.length-1)*8)+i*17,'text-anchor':'middle','font-family':'system-ui, sans-serif','font-size':12,'font-weight':i===0?'650':'500',fill:'#173E3A'});e.textContent=line.length>lineLimit+4?line.slice(0,lineLimit+3)+'…':line;g.append(e)});svg.append(g);
+  });
+  const scroll = E('div', 'diagram-scroller');
+  if (isTlaPlus || isProcess) {
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', d.title + ' diagram');
+  }
+  scroll.append(svg);
+  const details = E('details');
+  details.append(E('summary', '', 'Accessible text version'));
+  list(details, nodes, (li, node) => {
+    const outgoing = edges.filter(edge => edge.from === node.id)
+      .map(edge => edge.to + (edge.label ? ' (' + edge.label + ')' : ''));
+    const marker = initialStates.has(node.id) ? ' (Init)' : unreachableStates.has(node.id) ? ' (Unreachable)' : '';
+    const state = node.id + ': ' + node.label + marker + (node.kind ? ' (' + node.kind + ')' : '');
+    li.textContent = state + (outgoing.length ? ' → ' + outgoing.join(', ') : '');
+  });
+  cont.append(scroll, details);
+  return cont;
+}
+function show(activeTab) {
+  for (const tab of document.querySelectorAll('.tabs [role="tab"]')) {
+    const selected = tab === activeTab;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+function setupTabs() {
+  const list = document.querySelector('.tabs');
+  const tabs = [...list.querySelectorAll('[role="tab"]:not([hidden])')];
+  tabs.forEach(tab => tab.addEventListener('click', () => show(tab)));
+  list.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target);
+    if (index === -1) return;
+    let next;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    show(tabs[next]);
+    tabs[next].focus();
+  });
+}
+function setup(){renderOverview();renderNow();renderDecide();renderSteps();renderBusinessModels();renderTlaPlus();renderHistory();setupTabs();
+ $('downloadJson').addEventListener('click',()=>downloadText('plan.json',JSON.stringify(data,null,2)+'\n','application/json'));
+ $('copyAnswers').addEventListener('click',copyAnswers);
+ $('downloadAnswers').addEventListener('click',()=>downloadText('answers.json',JSON.stringify(answersExport(),null,2)+'\n','application/json'));
+ $('copySummary').addEventListener('click',()=>{const lines=[meta.title||'Work plan','Objective: '+(overview.objective||'not recorded'),'Stage: '+(meta.stage||'unknown'),'Current plan: '+(pn.current_agreed_plan||'not recorded'),'Open decisions: '+qs.filter(q=>q.status==='open').map(q=>q.id+' '+q.question).join('; '),'Next steps: '+phases.filter(s=>s.status!=='done'&&s.status!=='cancelled').map(s=>s.id+' '+s.title).join('; ')];const txt=lines.join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>{$('copySummary').textContent='Copied'},()=>fallbackCopy(txt));else fallbackCopy(txt)});
+ $('printPlan').addEventListener('click',()=>window.print());function fallbackCopy(txt){const t=E('textarea');t.value=txt;t.style.cssText='position:fixed;top:0;left:0;width:100%;height:80px;z-index:9';document.body.append(t);t.select();try{document.execCommand('copy');$('copySummary').textContent='Copied'}catch{$('copySummary').textContent='Select and copy'}setTimeout(()=>t.remove(),3000)}
+}
+setup();
+})();
+</script>
+</body></html>

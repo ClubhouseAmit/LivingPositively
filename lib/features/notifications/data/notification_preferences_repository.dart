@@ -41,6 +41,37 @@ class NotificationRepository {
   bool isActiveAccount(String uid) =>
       uid.isNotEmpty && _activeAccountUid == uid;
 
+  /// Discard paused and active reminders without reactivating another user.
+  Future<void> forgetDeletedAccount(String uid) async {
+    if (uid.isEmpty) throw ArgumentError.value(uid, 'uid');
+    await _pendingWrite;
+    final stored = await _memory.readSnapshot({
+      'notificationPreferences': PersistentMemoryType.String,
+      'notificationReminderSettings': PersistentMemoryType.String,
+    });
+    final backup = stored['notificationReminderSettings'] as String?;
+    try {
+      restorePersistedJson(
+        stored['notificationPreferences'] as String?,
+        backup,
+      );
+    } on FormatException {
+      try {
+        restoreJson(backup);
+      } on FormatException {
+        // Neither copy contains a readable reminder snapshot. Discard only
+        // these corrupt settings so accepted deletion can still finish.
+        restoreJson(null);
+      }
+    }
+    final remaining = {..._accountSnapshots}..remove(uid);
+    if ((_activeAccountUid ?? _pausedAccountOwnerUid ?? uid) == uid) {
+      restoreJson(null);
+    }
+    _accountSnapshots = remaining;
+    await _persist();
+  }
+
   Future<void> activateAccount(String uid) async {
     if (uid.isEmpty) throw ArgumentError.value(uid, 'uid');
     if (_activeAccountUid == uid) return;
@@ -49,6 +80,10 @@ class NotificationRepository {
         ..._accountSnapshots,
         previousUid: _encodePreferences(includeSnapshots: false),
       };
+      final snapshots = _accountSnapshots;
+      restoreJson(snapshots[uid]);
+      _accountSnapshots = snapshots;
+    } else if (_accountSnapshots.containsKey(uid)) {
       final snapshots = _accountSnapshots;
       restoreJson(snapshots[uid]);
       _accountSnapshots = snapshots;

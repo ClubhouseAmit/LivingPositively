@@ -47,6 +47,13 @@ class FcmScheduledNotificationService {
   static bool _legacyMigrationDisabled = false;
   static int _resetEpoch = 0;
 
+  /// Drain old mutations before discarding preferences for a deleted account.
+  static Future<void> stopForDeletion() {
+    _legacyMigrationDisabled = true;
+    _resetEpoch++;
+    return _enqueue(FcmService.cancelAllLegacyLocalNotifications);
+  }
+
   /// Test-only HTTP substitute for all scheduler requests.
   @visibleForTesting
   static NotificationHttpPost? debugPostOverride;

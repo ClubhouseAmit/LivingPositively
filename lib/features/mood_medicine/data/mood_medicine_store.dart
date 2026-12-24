@@ -15,6 +15,9 @@ final class MoodMedicineStore implements MoodMedicineRepository {
   final PersistentMemoryService _memoryService;
   Future<void> _pendingOperation = Future<void>.value();
 
+  /// Account deletion must wait for queued read-modify-write operations.
+  Future<void> drainPendingWrites() => _pendingOperation;
+
   /// Loads the local snapshot after earlier Mood Medicine operations complete.
   ///
   /// Only an exact empty string is an absent snapshot. A null value, another
