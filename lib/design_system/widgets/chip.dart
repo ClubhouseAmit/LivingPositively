@@ -34,6 +34,8 @@ class Chip extends StatelessWidget {
     final AppColorTokens colors = context.colors;
     final Color fill = pressed ? colors.accentPrimary : colors.surfaceRaised;
     return Semantics(
+      // Its own node, so nearby text isn't read as part of its name.
+      container: true,
       button: true,
       enabled: true,
       toggled: pressed,
