@@ -1,0 +1,4 @@
+interface:
+  display_name: "LivingPositively Product Manager"
+  short_description: "Turn LivingPositively ideas and drafts into testable PRDs"
+  default_prompt: "Use $livingpositively-prd to refine my feature idea into a PRD and identify the first coding task."

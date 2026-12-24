@@ -1,0 +1,494 @@
+LivingPositively Product Manager Domain Research
+
+Research date: December 7, 2026
+Primary evidence base: LivingPositively public product website and the public ClubhouseAmit/LivingPositively GitHub repository. Current app-store listings, standards bodies, clinical-source material, and regulatory sources are used only to supplement those primary sources.
+
+Evidence convention used throughout this document
+
+Label	Meaning
+Verified	Directly supported by current product-site, repository, app-store, or authoritative external evidence.
+Inference	A reasonable interpretation of verified evidence, but not explicitly stated by the product team.
+Recommendation	Proposed PM action or product direction.
+Unknown	Material information that could not be verified from the accessible public evidence.
+Executive summary and product framing
+
+LivingPositively, also referred to internally and historically as Mazilon/Mezilon, is a Flutter-based mental-health and emotional-resilience application designed to help people prepare for difficult periods, maintain everyday wellness practices, and reach support quickly during crisis situations. Its core product proposition combines a personalized crisis/prevention plan, gratitude journaling, positive-trait reflection, emergency/SOS access, personal “Feel Good” imagery, breathing and other wellness tools, mood-related features, reminders, and shareable plans. The public website describes the product as a “personal companion” that puts preparation, reflection, and support in one private place; the repository's product specification explicitly says the primary user may be distressed, have limited attention and emotional bandwidth, and require rapid access to help. citeturn460329view3turn460329view2
+
+The most important product characteristic is that this is not merely a wellness app. Its UX, architecture, content governance, and release quality need to be assessed as a safety-adjacent product because it explicitly targets users who may be experiencing suicidal thoughts and markets suicide-prevention interventions. The Personal Plan is described publicly as combining a Relapse Prevention Plan with the Stanley-Brown Safety Planning Intervention, while the SOS capability provides emergency and personal-contact access. citeturn460329view3turn692334view0
+
+The repository is active and substantial: its current public GitHub view shows 949 commits, 35 open issues and seven open pull requests, with dedicated folders for application code, Firebase Functions, Android/iOS/web targets, tests, integration tests, coverage artifacts, documentation and design resources. The codebase is licensed LGPL-3.0. citeturn460329view0 This is therefore better understood as an evolving production product than a prototype, although repository documentation itself identifies unresolved production prerequisites around Firebase configuration, Firestore rules deployment, notification infrastructure, iOS distribution, and environment ownership. citeturn692334view2
+
+The repository and live stores reveal a product that is broader than the marketing website. The site prominently presents Gratitude Journal, Personal Plan and SOS; the application code and dependencies additionally show Feel Good imagery, Mood Medicine, breathing exercises, wellness videos, reminders/notifications, PDF generation, location sharing, speech input, contact handling, QR scanning, Firebase authentication, Google and Apple sign-in, and telemetry/error-reporting integrations. citeturn460329view3turn460329view4
+
+A central PM challenge is domain coherence. “Living Positively,” “LP,” “Mazilon,” “Mezilon,” and Tovli/Clubhouse identifiers all appear across customer-facing surfaces, package names, repository documentation and infrastructure. The public website says Living Positively; Google Play calls the product Living Positively but says it is part of the Mazilon project; the README is titled “Mezilon App Documentation”; Android uses com.matzilon.mezilon; and production Firebase infrastructure is named mezilondb. citeturn692334view0turn460329view1turn692334view2 This does not necessarily create a user problem, but it is a product, analytics, support and operational taxonomy risk.
+
+The clearest strengths of the current product are its crisis-first design philosophy, broad local self-support toolkit, multilingual/RTL intent, strong accessibility principles, ability to function with local user data, and a product model that connects preventive preparation with immediate help. Its most significant risks are clinical/content governance, emergency-data accuracy, privacy disclosure alignment, reliability of local persistence and synchronization, notification/deployment maturity, localization completeness, fragmented telemetry, and ambiguity over which product behaviors are clinically validated versus merely inspired by established interventions.
+
+The highest-priority PM objective should therefore not be adding another wellness feature. It should be to establish a safety-grade product operating model: a canonical domain model, explicit clinical/content ownership, verified crisis-resource governance, complete privacy/data-flow documentation, measurable crisis reliability, consistent account/sync semantics, release gates for safety-critical flows, and a small set of outcome-oriented KPIs.
+
+Product domain, users, jobs-to-be-done and glossary
+Product purpose and boundaries
+
+The product's stated purpose is to offer mental-health support and personal planning with a calm, practical experience. The repository identifies personal planning, gratitude journaling, positive-trait reflection, emergency-contact access, Feel Good imagery and wellness resources as primary product capabilities. It defines success less in terms of engagement volume than in the user's ability to “find help,” understand what is being asked, recover from mistakes, and continue a support workflow without inaccessible controls or dead ends. citeturn460329view2
+
+That framing is important. A conventional consumer-wellness product often optimizes usage frequency and content consumption. LivingPositively should instead optimize preparedness, successful access to help, successful completion of self-support actions, safety, and user agency. Engagement is valuable only insofar as it contributes to those outcomes.
+
+The public positioning spans three adjacent domains:
+
+Domain	Verified product role	PM interpretation
+Crisis preparedness	Personal Plan combines relapse-prevention and Stanley-Brown-inspired planning. citeturn460329view3	Core differentiator; must have clinical/content governance and strong completion/retrieval reliability.
+Acute support access	SOS gives rapid access to emergency services and personal contacts; store copy explicitly references suicide prevention. citeturn460329view3turn692334view0	Safety-critical workflow where latency, country accuracy, failure handling and offline behavior matter more than visual polish.
+Everyday resilience	Gratitude, positive traits, Feel Good content, wellness tools, breathing, mood features and reminders support ongoing self-care. citeturn460329view2turn460329view4	Retention layer that may help users construct useful material before a crisis.
+
+Inference: The product's best strategic identity is a continuum-of-support companion rather than either a pure crisis app or a generic wellness app. Its everyday features create and reinforce resources that can later be useful in difficult moments.
+
+Target users and personas
+
+The repository explicitly identifies the primary user as someone using a mental-health support app during vulnerable or distressed moments, potentially with severely constrained attention and patience. Secondary use includes people maintaining wellness habits and family/caregiver contexts. citeturn460329view2
+
+A PM-oriented persona model should therefore be behavioral rather than demographic:
+
+Persona / state	Primary need	Product requirements
+Person in acute distress	“Help me reach an appropriate person or service immediately without making me think through a complicated interface.”	Persistent SOS access, short paths, correct locale/country resources, robust launch of phone/message/chat/location actions, high contrast and accessibility.
+Person preparing for future difficult moments	“Help me make a plan while I have enough capacity so I do not need to improvise later.”	Guided Personal Plan, prompts, meaningful sections, contacts, safety/environment actions, sharing/export.
+Person maintaining resilience	“Help me remember what is going well and practice habits that support me.”	Gratitude journal, positive qualities, breathing, mood check-ins, Feel Good imagery, wellness resources, reminders.
+Returning user after a difficult period	“Restore my context without making me re-enter everything.”	Durable local storage/sync, predictable navigation, recoverable edits, account semantics and migration.
+Supporter/caregiver context	“Help me support someone without violating their agency or privacy.”	Presently only partially evidenced; sharing and plan access matter, but there is no verified dedicated caregiver account model.
+
+A direct market comparator, Stay Alive, explicitly differentiates onboarding for people using the product for themselves, people helping someone else, and people learning about suicide prevention. It provides crisis resources, a safety plan, wellness plan, reasons-for-living content and a “LifeBox” for meaningful media. citeturn925687view17 LivingPositively currently appears more centered on the individual user, although its repository acknowledges caregiver contexts. That leaves a strategic question: whether supporter mode is intentionally outside scope or simply underdeveloped.
+
+Jobs to be done
+
+The product evidence supports the following principal jobs:
+
+When I sense that a difficult period may be approaching, help me recognize my warning signs and prepare a concrete plan so I can rely on it when my capacity is low.
+When I am overwhelmed or unsafe, get me to a useful person, emergency service, message or plan as quickly as possible.
+When I am relatively stable, help me build a personal inventory of strengths, routines, memories, images and practices that can support me later.
+When I want to monitor how I am doing, let me reflect on mood, gratitude and coping without turning the experience into clinical administration.
+When I want another person to understand how to help me, let me share the relevant parts of my plan in a usable format.
+When I return across days or devices, preserve my work and preferences consistently and explain what is local versus synchronized.
+
+The first two jobs are substantially higher-risk than the others. They should therefore receive stronger acceptance criteria, automated tests, operational monitoring and product review gates.
+
+Domain glossary
+Term	Working domain definition
+LivingPositively / LP	Current customer-facing product name. citeturn460329view3turn692334view0
+Mazilon / Mezilon	Historical/internal project and package terminology still present in app/store/repository/infrastructure. citeturn460329view1turn692334view2
+Personal Plan	A personalized, shareable collection of coping, safety and resilience information intended for difficult periods. The website says it combines a Relapse Prevention Plan with the Stanley-Brown Safety Planning Intervention. citeturn460329view3
+Difficult Events	User-entered items represented in the user model; functionally they appear to describe situations/signals relevant to the Personal Plan. citeturn460329view7
+Feel Better	Personal-plan user entries describing actions/resources that help the user feel better. citeturn460329view7
+Distractions	Personal-plan coping/distraction entries. citeturn460329view7
+Make Safer / Safe Environment	Safety-oriented Personal Plan fields related to modifying surroundings or identifying safer conditions. citeturn460329view7
+Dreams and Goals	Future-oriented Personal Plan content; the user model stores values and selection-source metadata. citeturn460329view7
+Positive Traits / Qualities	User-selected positive attributes intended to reinforce strengths and identity. citeturn460329view2turn460329view7
+Gratitude Journal / Thanks	Date-associated gratitude entries stored in the user's thanks structure. citeturn460329view7
+SOS	Crisis-access surface for emergency resources and personal contacts. citeturn460329view3
+Feel Good	A personal visual/image-based support capability represented in the app and product specification. citeturn460329view2turn460329view4
+Mood Medicine	Mood check-in/insight capability present in application code; it is not a major element of the public marketing page.
+Wellness Tools	Resource/video and self-support capabilities beyond the Personal Plan, including breathing and media content. citeturn460329view1turn460329view4
+Reminder	Notification-based prompt functionality; its stability has evolved over releases, with reminders removed temporarily in May 2026 and later reintroduced. citeturn692334view1
+Public content	App-wide text/suggestions/video metadata sourced from Firestore and locally cached, distinct from user-generated data. citeturn460329view8turn692334view3
+Guest/local user	A user who proceeds without authentication; repository flows support an authentication decision separate from logged-in status. Exact cloud-sync semantics need formal product documentation. citeturn460329view7
+Authenticated user	User with Firebase identity; repository rules scope /users/{uid} and /devices/{uid} to the corresponding authenticated user. citeturn692334view3
+Content administrator	Backend role represented through Rowy/Firebase claims such as ADMIN, EDITOR, VIEWER and OWNER; these are operational/content roles, not demonstrated consumer personas. citeturn692334view3
+Capability map, feature inventory and business rules
+Capability map
+Product domain	Capabilities visible in evidence	User value	Product-critical questions
+Onboarding and identity	Disclaimer, onboarding/profile information, optional authentication, email/Google/Apple identity, guest path. Firebase Auth is a dependency. citeturn460329view4turn460329view7	Start using the app without excessive friction; optionally preserve account identity.	Which functions require sign-in? What does account creation synchronize? What does “skip” mean for backup/recovery?
+Personal planning	Difficult events, distractions, feel-better actions, safety/environment actions, dreams/goals, qualities, personal contacts, custom categories, share/PDF. citeturn460329view3turn460329view7	Prepare useful actions and reminders in advance.	Which sections are clinically required, optional or product-specific? How is completeness defined?
+Crisis access	SOS, emergency resources, personal contacts, location capability, external launch actions. Product principles require crisis access in every state. citeturn692334view4turn460329view4	Reduce effort/time needed to reach help.	How are numbers and service channels sourced, validated and versioned per country/age?
+Reflection	Gratitude journal and positive traits/qualities. citeturn460329view1turn460329view7	Reinforce positive memories, strengths and identity.	What user outcome is expected beyond engagement?
+Self-regulation	Breathing, Mood Medicine, wellness resources/videos. citeturn460329view4	Offer low-friction tools during stress and routine wellness.	Are tools evidence-informed? How should they behave when distress appears severe?
+Personal supportive media	Feel Good imagery and local image handling. Image picker/path dependencies appear in the app stack. citeturn460329view2turn460329view4	Personal repository of meaningful/positive visual material.	Is data backed up? What happens on device migration or image deletion outside app?
+Reminders and re-engagement	Local notifications, Firebase Messaging, server-side notification collections and Cloud Functions. citeturn460329view4turn460329view5	Bring useful content/practices back at appropriate times.	Consent, timing, crisis-sensitive wording, delivery reliability, quiet hours and localization.
+Sharing and export	share_plus, PDF/printing and plan-sharing functionality. citeturn460329view4turn460329view1	Share a plan with supporters or keep a portable copy.	Does export contain highly sensitive data? What warnings and redaction options exist?
+Content management	Firestore-loaded titles, suggestions, quotes, page strings, wellness videos, share text and PDF text; local cache. citeturn460329view8	Change content without full app release; locale-specific resources.	Who approves clinical wording and emergency changes? Is there staging/versioning/rollback?
+Telemetry and reliability	Mixpanel dependency/manual analytics and Sentry logging. citeturn460329view4turn925687view11turn925687view12	Product learning and defect detection.	What data is attached to events/errors? What consent and redaction rules govern sensitive context?
+Feature-domain matrix
+
+The user data model is revealing because it effectively encodes the product's current domain vocabulary. It contains profile and locale fields, consent/disclaimer status, all main Personal Plan categories, authentication identity, dark-mode settings, gratitude data, and custom categories. citeturn460329view7
+
+Feature	Main domain objects	Persistence/content source	Safety criticality	Current PM assessment
+Personal Plan	difficultEvents, distractions, feelBetter, makeSafer, safeEnvironment, dreamsAndGoals, customCategories	Primarily user persistence; content prompts remotely configured	High	Core differentiator. Needs explicit clinical mapping, completeness definition and versioning.
+SOS	emergency service records, personal contacts, location/action channels	Combination of bundled/remote resource data and device capabilities	Very high	Treat as critical path with country-specific validation and failure telemetry.
+Gratitude Journal	thanks entries + dates/suggestions	Local user data + remote suggestions	Low	Useful routine engagement mechanism; value should be tied to resilience/retention hypothesis.
+Positive Traits	user traits + suggestions	Local user data + remote suggestions	Low	Identity/strength reinforcement; could feed Personal Plan more explicitly.
+Feel Good	user-selected images	Device-local media	Medium	Strong personal relevance, but backup/migration semantics are unclear.
+Breathing	practice parameters/history/rating state	Mostly local app state	Medium	Should never obstruct SOS; useful pre/post outcome measure.
+Mood Medicine	check-ins/history/insights	Device-oriented data	Medium	Could become longitudinal insight layer; requires careful interpretation and non-diagnostic wording.
+Wellness videos	localized video ID, headline, description, transcript	Firestore content/cache	Medium	Transcript support aligns with accessibility principles.
+Reminders	preference/schedule/device token/delivery state	Local + FCM/Firestore/Cloud Functions	Medium-high	Operationally complex; past removal/reintroduction demonstrates reliability sensitivity. citeturn692334view1
+Account/auth	UID, email, display name, provider identity	Firebase Auth/user document	Medium-high	Needs an explicit sync/backup proposition and account-deletion policy.
+Share/PDF	Personal Plan content, share copy	Local generation + platform share	High privacy sensitivity	Sharing is useful but export may expose crisis/health information outside app controls.
+Core business and interaction rules
+
+Several important rules are explicit in the repository's product specification:
+
+Crisis access must remain reachable in every app state. Distressed users should receive one clear next action rather than a dense choice architecture. Destructive or dismissive actions should have confirmation, undo or a visible recovery path. The same fundamental behavior should remain predictable across English, Hebrew and Arabic, text scaling, screen readers and small screens. citeturn692334view4
+
+This should be elevated from design guidance to product acceptance criteria. For example, a new full-screen wellness experience should fail release criteria if it obscures or delays SOS access.
+
+A second implicit business rule is that system content and user content are different domains. Firestore provides remotely managed titles, form prompts, suggestions, quotes, page copy, share/PDF strings and wellness video metadata; the app can cache this content locally. citeturn460329view8 User data such as plan entries, thanks, preferences and identity live through separate persistence mechanisms. citeturn460329view7 This separation is strategically useful and should be made explicit in the product/content operating model.
+
+A third rule is owner scoping for identifiable cloud user records. Firestore rules allow an authenticated user to access their own /users/{userId} and /devices/{uid} records, while notification backend collections are explicitly server-only and manipulated via authenticated Cloud Functions. Public application-content collections are broadly readable and writable only by designated administrative roles. citeturn692334view3
+
+A fourth rule concerns offline/cached content behavior. The application first attempts to load cached data.json app information on non-web clients and falls back to Firebase if necessary. citeturn460329view8 This is valuable for a crisis-oriented product: core content should not unexpectedly disappear when connectivity fails. The evidence does not establish, however, that every emergency resource and every user workflow is fully functional offline.
+
+Evidence-based clinical alignment
+
+The website explicitly says the Personal Plan combines a Relapse Prevention Plan and the Stanley-Brown Safety Planning Intervention. citeturn460329view3 The Stanley-Brown model is intended to provide a concrete response during acute suicidal crisis, beginning with awareness of personal warning signs and proceeding through coping strategies, social support and professional/emergency help. citeturn925687view13
+
+This creates a critical distinction: “inspired by” and “implements” are not equivalent product claims. A PM should maintain a controlled mapping between each LivingPositively Personal Plan field and the intended clinical construct. The current user model includes categories resembling several safety-planning elements, but its exact fidelity, order, wording and requiredness cannot be established from the public evidence alone. citeturn460329view7turn925687view13
+
+The Stanley-Brown materials also state that permission is required for certain changes/adaptations or programming of the form into a digital application. That makes licensing/permission status a P0 product-governance question, not merely a legal housekeeping item. citeturn925687view13
+
+WHO guidance supports evidence-based digital interventions as potential support for people with suicidal thoughts or self-harm histories, but this should not be read as validating any particular LivingPositively implementation. citeturn925687view14 The PM implication is to keep claims narrowly tied to the evidence for each intervention and avoid implying that the entire product has been clinically validated unless such evidence exists.
+
+Journey maps and operating workflows
+First-use journey
+
+A likely end-to-end journey, reconstructed from product and repository evidence, is:
+
+Stage	User intent	Product behavior	PM success criterion	Key risks
+Entry	Understand whether this app is for me	Introductory content/disclaimer and initial setup	User understands scope without blocking urgent help	Too much copy; unclear distinction between wellness and emergency support
+Identity choice	Continue quickly or create identity	Authentication state tracks loggedIn and authDecisionMade; Firebase Auth is available	Guest path remains usable; account benefits are explained	Forced identity in vulnerable moment; unclear sync promise
+Personalization	Make app relevant	Locale, age, gender/name/location and Personal Plan fields exist in user model	Minimal necessary questions; safe defaults	Collection of sensitive data without clear necessity
+Preparedness	Build Personal Plan	Guided categories, suggestions and contacts	User can make a minimally useful plan in one sitting	Long form abandonment; clinically important sections skipped
+Home	Know where to go next	Core tools and persistent crisis access	One obvious action; SOS always reachable	Navigation complexity as feature set grows
+
+Recommendation: onboarding should be state-aware. A person who opens the product because of an immediate crisis should not have to complete setup before accessing SOS. The repository's design principles strongly support this. citeturn692334view4
+
+Personal Plan creation journey
+
+The ideal PM model for this journey is:
+
+Trigger → Guided reflection → Selection/entry → Review → Identify gaps → Save → Share/export → Revisit/update.
+
+The product already has much of the necessary domain surface: warning/difficult-event-like content, coping/distraction actions, ways to feel better, safety/environment changes, dreams/goals, qualities and contacts. citeturn460329view7 The missing product artifact is a visible plan quality/completeness model.
+
+A binary “plan exists” metric is insufficient. A plan containing one generic item is materially different from one that includes actionable warning signs, internal coping options, reachable contacts, professional resources and environment-safety actions. A clinically reviewed “preparedness rubric” should therefore be defined and versioned.
+
+Routine resilience journey
+
+The everyday product loop can be conceptualized as:
+
+Prompt or self-initiation → short activity → personal content created/reinforced → optional reflection → return later.
+
+Possible entry points include gratitude journaling, qualities, Feel Good imagery, breathing, Mood Medicine, wellness video content and reminders. Repository dependencies demonstrate notification, image, video and local persistence support. citeturn460329view4
+
+This loop should not be measured mainly by daily active users. The better PM question is: does regular use increase the probability that the user has useful, personally meaningful resources available when distressed? This can be operationalized without making a clinical efficacy claim—for example, “percentage of active users with at least two usable coping resources and one verified support contact.”
+
+Crisis/SOS journey
+
+A safety-oriented journey should be modeled explicitly:
+
+Need help → locate SOS → select appropriate support path → launch call/message/chat/contact → optionally include location or plan → confirm external action initiated → recover if launch fails.
+
+Google Play describes the SOS function as immediate emergency assistance, and the iOS release history says the product improved SOS support options by selected country, call/text/chat actions, links and small-screen layout; a later release added support for youth SOS. citeturn692334view0turn692334view1
+
+The PM should treat every transition in this path as independently measurable. “SOS button tapped” is not success. Meaningful operational metrics are:
+
+time from app open to SOS surface;
+time from SOS surface to chosen support action;
+percentage of actions successfully handed off to the OS/external app;
+invalid/unavailable number or URI rate;
+geolocation acquisition success/timeout;
+fallback success after location or channel failure;
+country/resource mismatch incidents;
+crash-free SOS sessions;
+percentage of SOS flows where the user can still reach a generic emergency option if specialized content fails.
+Reminder journey
+
+The notification stack is materially more sophisticated than a simple local alarm. The repository includes local notification and FCM dependencies, dedicated Firestore collections for devices, scheduled notifications, delivery records and scheduler state, and Cloud Functions acting as the trusted backend boundary. citeturn460329view4turn460329view5
+
+The iOS release history is instructive: reminders were removed in May 2026 “until” stable, and by October a later version again advertised mood-boosting reminders. citeturn692334view1 That history signals that notification reliability is already a known product concern.
+
+A robust reminder workflow should therefore be:
+
+Consent → choose type → choose timing → register device/state → schedule → deliver → open/deep-link → record outcome → handle timezone/device/token changes → allow pause/delete.
+
+Notification copy is especially sensitive in this domain. A lock-screen notification could reveal mental-health information to another person with physical access to the device. Privacy-safe copy and a preview setting should be explicit product requirements.
+
+Content publishing workflow
+
+The code shows a remote content system covering page titles, forms, suggestions, quotes, Personal Plan text, share/PDF copy and wellness videos. citeturn460329view8 The operational workflow should therefore be treated like a lightweight CMS:
+
+Author → clinical/content review → translation → RTL/accessibility review → staging → publish → cache/version propagation → monitor → rollback.
+
+There is no public evidence of a formal clinical-review workflow, content version object, translation-status dashboard or emergency rollback SLA. Those are important unknowns because a remote content edit can alter the behavior of a mental-health product without an app-store release.
+
+Data model, permissions, architecture and integrations
+Product data model
+
+A high-level domain model derived from code looks like this:
+
+Entity / aggregate	Representative attributes	Relationship / purpose	Evidence
+UserInformation	locale, gender, name, age, location, disclaimer, logged-in state, UID/email/display name, dark-mode preference	Root user state	citeturn460329view7
+Personal Plan	difficultEvents, makeSafer, feelBetter, distractions, safeEnvironment, dreamsAndGoals	Owned by user; preparedness aggregate	citeturn460329view7
+Dreams and Goals metadata	values + selection-source metadata	Tracks origin/normalization of selected goals	citeturn460329view7
+Custom categories	key/value-style category records	Extends Personal Plan beyond fixed categories	citeturn460329view7
+Positive Traits	list of user traits	Strengths/qualities domain	citeturn460329view7
+Gratitude / Thanks	map of date-oriented lists	Journal domain	citeturn460329view7
+AppInformation/content	page titles, onboarding content, suggestions, phone/SOS text, share/PDF text, quotes, wellness videos	Global/localized remotely managed content	citeturn460329view8
+Device	authenticated UID-linked notification/device state	Enables remote notifications	citeturn692334view3
+Scheduled Notification	scheduling state	Backend-owned reminder orchestration	citeturn460329view5
+Notification Delivery	delivery/claim records with TTL requirement	Operational delivery tracking	citeturn692334view2
+User cloud record	/users/{uid}	Account-specific backend record	citeturn692334view3
+
+One architectural concern is that the product appears to be partly local-first and partly cloud-backed. shared_preferences is a core dependency; user-state code directly contains a PersistentMemoryService; app content is cached to a local JSON file; and README documentation claims cross-device synchronization. citeturn460329view4turn460329view7turn460329view1
+
+Unknown: the exact synchronization contract for each user-data type is not clear enough from public evidence. A PM needs a canonical matrix saying, for every datum, whether it is local-only, cloud-backed, synchronized across devices, included in export, deleted on logout, retained after uninstall, or restored after reinstall.
+
+Content model
+
+The remote application-content layer appears granular rather than monolithic. Code references Firestore collections for home-page titles, personal information forms, introduction forms, warning and gratitude suggestions, positive-trait suggestions, phone-page text, journal title, disclaimer text, Personal Plan screens/buttons/share copy, inspirational quotes, Feel Good titles, phone-related plan text, PDF-sharing text, wellness videos and sync-related pages. citeturn460329view8
+
+This supports fast content iteration, but creates four PM governance requirements:
+
+Schema ownership: fields and acceptable values need a documented contract.
+Versioning: a user should not receive incompatible content halfway through a structured plan.
+Locale completeness: publication must not silently create mixed-language experiences.
+Safety review: crisis resource and intervention wording needs a different approval class from a motivational quote.
+Architecture relevant to product decisions
+
+The application is built in Flutter, with a minimum Dart SDK shown as >=3.13.7 and Flutter >=3.47.8 in the current manifest. Major dependencies include Firebase Core, Firestore, Firebase Auth, Firebase Messaging, Provider, SharedPreferences, Sentry, Mixpanel, geolocation, permission handling, local notifications, PDF/printing, image picking, YouTube playback, speech-to-text, file/contact capabilities, Google/Apple sign-in and sharing. citeturn460329view4
+
+The architecture creates several product-relevant properties:
+
+Architectural property	PM consequence
+Cross-platform Flutter application	Feature behavior can be shared, but iOS/Android permission, notification and deep-link behavior still require platform-specific acceptance testing.
+Firebase content/auth/notification backend	Remote configuration and identity are convenient, but introduce vendor dependency and environment/configuration governance.
+Local persistence and cache	Good for low connectivity and privacy, but introduces migration, backup and partial-write risks.
+OS handoff for crisis actions	Success depends on device permissions and external apps; “button worked” must be measured through handoff/fallback behavior.
+Remote content plus local app release	PM must distinguish “content release” from “binary release” and maintain separate rollback paths.
+Mixpanel + Sentry	Enables learning and debugging but increases privacy/data-governance obligations for a sensitive product.
+Roles and permissions
+
+There are at least three separate role concepts, which should not be conflated:
+
+Consumer state: guest/local versus authenticated user. The user model has separate loggedIn and authDecisionMade flags and identity properties. citeturn460329view7
+
+Data ownership: authenticated users can read/write their own /users/{uid} and /devices/{uid} records. citeturn692334view3
+
+Operational/content roles: Firestore/Rowy rules use roles including ADMIN, EDITOR, VIEWER and OWNER, with broader write access reserved to administrative roles. citeturn692334view3
+
+There is no verified dedicated caregiver, clinician, counselor or organization-user role model in the public evidence. The repository merely identifies caregiver contexts as secondary use. citeturn460329view2 Product planning should therefore avoid assuming multi-user care-team workflows already exist.
+
+External integrations and dependencies
+
+The product's integration surface includes:
+
+Integration/dependency	Purpose	PM concern
+Firebase Auth	User identity	Provider availability, account recovery, deletion, migration
+Firestore	Remote app content and user/device records	Rules, schema changes, outages, privacy
+Firebase Messaging + Cloud Functions	Remote reminders/notification orchestration	Delivery SLA, token lifecycle, quiet hours, consent
+SharedPreferences/device storage	Local user state	Backup, corruption, migrations, uninstall behavior
+Mixpanel	Product analytics	Sensitive event taxonomy and consent
+Sentry	Error diagnostics	Avoid accidental user-plan/health-data leakage in context/breadcrumbs
+Geolocation	SOS/location share	Permission denial, accuracy, timeout, disclosure
+Contacts / external messaging	Reaching personal support	Permission and channel availability
+PDF/printing/share sheet	Share Personal Plan	Highly sensitive export outside app boundary
+YouTube player	Wellness content	Availability, tracking, ads/external behavior, accessibility
+Image picker/files	Feel Good media	Storage durability and privacy
+Google / Apple sign-in	Account creation	Configuration and cross-provider identity semantics
+
+The deployment guide is especially relevant for PM release governance. On merge to main, notification backend changes can deploy to production Firebase, Android artifacts can progress to Google Play internal testing, and the production website can deploy. iOS distribution and Google Play production promotion remain manual. citeturn692334view2 This means a merge can be a production event even when the mobile app itself is not being released; product release notes and approvals should reflect that.
+
+The same guide records unresolved prerequisites including obtaining canonical production Firestore rules/deployment ownership, testing access restrictions, configuring TTL for notification-delivery records, validating indexes/billing/permissions, completing authentication/APNs setup and correcting production FlutterFire configuration. citeturn692334view2 These are not merely engineering chores: each can affect user-visible reliability or privacy.
+
+Safety, privacy, accessibility, operations, market and measurement
+Safety and clinical governance
+
+LivingPositively occupies a high-consequence domain because it directly mentions suicidal thoughts, crisis management and suicide-prevention interventions in its app-store description. citeturn692334view0turn692334view1 Product management therefore needs a safety taxonomy.
+
+A useful model is:
+
+Severity	Example feature	Required product controls
+Safety-critical	SOS, country-specific crisis service, Personal Plan crisis use	Clinical/domain review, exhaustive failure paths, release blocking tests, monitoring, documented fallback
+Safety-relevant	reminders, mood feedback, breathing during distress, plan-sharing	Harm review, copy review, accessibility, privacy review
+Wellness	gratitude, qualities, general imagery	Standard UX/content quality controls, while preserving crisis access
+
+The most important clinical unknowns are who owns clinical governance, how often intervention content is reviewed, whether the Stanley-Brown implementation has formal authorization, whether emergency information has a verified source/refresh SLA, and whether claims such as “evidence-based” are mapped to specific features and evidence rather than the product as a whole. citeturn460329view3turn692334view0turn925687view13
+
+Privacy and data protection
+
+The product can contain information that would reasonably be considered highly sensitive: crisis-prevention content, mood information, personal support contacts, location, account identity and potentially images. Under the GDPR, data concerning health is a special category of personal data subject to heightened protections when GDPR applies. citeturn925687view16 This report does not make a determination about which legal regimes apply to every LivingPositively user; that depends on offering, targeting, controller/processor roles and jurisdiction.
+
+A material discrepancy requires immediate investigation: the current Google Play listing states, based on the developer's declaration, “No data shared with third parties” and “No data collected.” citeturn692334view0 Yet the current application manifest includes Firebase Auth, Firestore, Firebase Messaging, Mixpanel and Sentry dependencies, among others. citeturn460329view4 A dependency does not prove that reportable personal data is actually collected in every runtime configuration, so it would be incorrect to call the store declaration false from repository evidence alone. But the combination creates a P0 verification requirement: build a data-flow inventory from actual production configuration and reconcile it with both stores and the privacy policy.
+
+The privacy inventory should answer, per datum/event:
+
+Question	Required answer
+What is collected?	Exact fields/events, not package names
+Why?	Purpose and product necessity
+Where is it stored?	Device, Firebase, Mixpanel, Sentry or elsewhere
+Is it linked to identity?	UID/email/device ID/session pseudonym
+How long is it retained?	Explicit retention duration or deletion trigger
+Who receives it?	Internal team and processors/subprocessors
+Can a user delete/export it?	Method and completeness
+Does it appear on lock screens or exported PDFs?	Secondary disclosure risk
+Does telemetry ever contain plan/journal/SOS text?	Must be prevented or explicitly controlled
+Accessibility and localization
+
+The repository's product specification is unusually explicit: WCAG AA is the baseline; controls need accessible labels and adequate touch targets; focus and screen-reader announcements must work; strings must be localized; layout must support RTL; text scaling must work; and audio/video content needs accessible alternatives such as transcripts or captions. citeturn692334view4
+
+W3C WCAG 2.2 includes requirements covering visible focus, pointer operation and a Level AA minimum target-size criterion, among many other accessibility requirements. citeturn925687view15 For LivingPositively, ordinary conformance is necessary but not sufficient. A user in acute distress may also have reduced motor precision, attention, vision or cognitive processing. The product should therefore adopt crisis-specific usability thresholds that are stricter than generic minimum compliance for key actions.
+
+English, Hebrew and Arabic are clearly within intended product behavior: the product specification explicitly refers to predictable behavior across all three languages, and the iOS version history documents Arabic support and later Arabic translation improvements. citeturn692334view4turn692334view1 The App Store metadata currently lists only English in its language field, however. citeturn692334view1 That inconsistency should be corrected or explained.
+
+Localization is not only string translation. For this product it includes emergency-resource geography, culturally appropriate wording, phone/text/chat availability, RTL layout, gendered language where applicable, video transcript parity, and legal/privacy content.
+
+Operations, support and release management
+
+The public Google Play listing gives a support email and links to a privacy policy. citeturn460329view9 The repository also has a security policy and substantial CI/deployment documentation, indicating operational maturity beyond an early prototype. The public repository includes test, integration-test and coverage directories. citeturn460329view0
+
+Release management nevertheless has clear complexity. Production backend/content changes, Android internal releases, web deployment and manual iOS/Google Play production steps do not share one atomic release mechanism. citeturn692334view2 A PM should therefore maintain a release matrix with:
+
+app binary version;
+backend revision;
+content schema/version;
+emergency-resource data version;
+localization version;
+notification configuration version;
+production Firebase project;
+supported minimum client version.
+
+Without this, support cannot reliably answer “what experience did this user actually have?”
+
+The notification deployment guide's unresolved prerequisites indicate that operational readiness should be evidence-based, not inferred from successful builds. The document itself explicitly warns against inferring readiness from compilation and requires external project/configuration checks. citeturn460329view6
+
+Monetization and business model
+
+There is no evidence of a conventional consumer monetization model in the reviewed material. The iOS app is listed as free, and Google Play exposes the application without evidence of a paid tier in the retrieved listing. citeturn692334view1turn692334view0
+
+Inference: LivingPositively currently appears closer to a mission/public-benefit product than a consumer subscription business, given its Clubhouse association, public repository, free distribution and suicide-prevention positioning.
+
+Unknown: funding source, organizational sponsorship, grant model, B2B/B2G partnerships, donor economics, cost per active user, and long-term sustainability. Those should be documented because they determine roadmap priorities: an NGO-funded crisis resource has different success economics from a retention-driven consumer subscription product.
+
+Competitive and market context
+
+The closest evidence-backed comparator reviewed here is Stay Alive, a free suicide-prevention application from Grassroots Suicide Prevention. Its feature set includes a crisis-resource database, personalized safety plan, wellness plan, reasons for living and personal life-affirming media; it also explicitly supports people helping someone else. citeturn925687view17
+
+The comparison suggests:
+
+Dimension	LivingPositively	Stay Alive comparator
+Crisis resources	Yes	Yes
+Personalized safety/crisis plan	Yes	Yes
+Positive personal media	Feel Good imagery	LifeBox media
+Wellness/reflection	Gratitude, traits, breathing, mood, videos	Wellness plan/reasons for living
+Supporter/caregiver mode	Context acknowledged, dedicated mode not verified	Explicit self/other/learning onboarding
+Remote reminders	Yes	Not evaluated here
+Multilingual RTL focus	English/Hebrew/Arabic intent	Not evaluated here
+Open public code	LivingPositively repository is public	Not evaluated here
+
+This implies that feature breadth alone is unlikely to be a durable differentiator. The stronger strategic differentiators could be localized crisis navigation, multilingual/RTL excellence, continuity between daily resilience and crisis preparation, low-friction plan sharing, and a demonstrably safe/reliable operating model.
+
+Google Play currently shows only 100+ downloads, so the Android footprint visible publicly remains small. citeturn692334view0 That number should not be treated as total user count because it excludes other platforms and may be bucketed/delayed, but it does suggest that discoverability and distribution remain meaningful product questions.
+
+Analytics and KPI system
+
+The repository contains Mixpanel as an analytics dependency and Sentry for diagnostic/error reporting. citeturn460329view4turn925687view11turn925687view12 The available code evidence indicates manually triggered analytics rather than a fully observable safety/outcome system.
+
+The PM metric hierarchy should be redesigned around preparedness, access and reliability, not raw session counts.
+
+Level	Recommended metric	Why it matters
+North-star candidate	Prepared User Rate: proportion of active users with a clinically reviewed minimum set of actionable Personal Plan elements and at least one usable support route	Measures whether routine product use creates crisis readiness
+Crisis outcome	Successful SOS handoff rate	Closest observable proxy to “user reached a support channel” without claiming real-world clinical outcome
+Crisis reliability	P95 open-to-SOS latency; failed action rate; fallback recovery rate	Safety-critical operational quality
+Plan value	Plan-start → useful-plan completion; plan review/update rate; share/export rate	Measures preparedness workflow
+Resilience engagement	Gratitude additions, breathing completion, positive-trait use, Feel Good use, wellness content use	Diagnostic engagement, not primary success
+Self-reported immediate utility	Optional pre/post breathing or “was this useful?” measures	Supports feature evaluation without overclaiming efficacy
+Retention	7/30/90-day return by user intent/state	Understands continuing utility
+Notification quality	opt-in, delivery, open, disable rate, late/duplicate delivery rate	Ensures reminders help rather than annoy or expose
+Accessibility	screen-reader completion rate in tested journeys, text-scale defect rate, RTL defect rate	Product quality for intended contexts
+Privacy guardrail	telemetry incidents involving sensitive payloads; deletion SLA	Prevents learning systems from undermining trust
+Safety guardrail	invalid crisis-resource reports; resource freshness SLA; critical SOS defect escape rate	Makes domain risk visible
+
+The product should avoid a dangerous analytics pattern: sending free-text Personal Plan, journal or crisis-content values to analytics for segmentation. Most useful analytics can be captured through categorical events and technical success/failure state without transmitting content.
+
+Risks, unknowns, strategic opportunities and PM recommendations
+Risk register
+Priority	Risk	Evidence / rationale	Required action
+Critical	Clinical protocol drift or unclear authorization	Product explicitly names Stanley-Brown; user fields only partially reveal implementation; official materials impose adaptation/use conditions. citeturn460329view3turn925687view13	Create formal intervention mapping, clinical owner and permission record before making fidelity/evidence claims.
+Critical	Incorrect or stale emergency resources	SOS is central and country-specific improvements have already been shipped. citeturn692334view1	Establish authoritative source, resource owner, validation cadence, expiry dates and fallback behavior per locale/country.
+Critical	Privacy/store disclosure mismatch	Play says no collection/sharing while code contains analytics, error-reporting and Firebase integrations. citeturn692334view0turn460329view4	Perform production data-flow audit and reconcile disclosures immediately.
+High	Ambiguous local/cloud persistence and recovery	Local persistence is prominent while README references synchronization. citeturn460329view1turn460329view7	Publish field-level data-lifecycle/sync matrix and test migration/reinstall/device-change scenarios.
+High	Notification infrastructure/release readiness	Complex backend collections; deployment guide lists outstanding project/rules/TTL/index/config requirements. citeturn460329view5turn692334view2	Treat reminder backend as a production subsystem with SLOs and release gates.
+High	Sensitive export leakage	Personal Plan can be shared/PDF exported and likely contains crisis-related information. citeturn460329view1turn460329view4	Add clear preview, destination warning, selective redaction and deletion guidance.
+High	Telemetry exposure	Mixpanel/Sentry exist in a highly sensitive app. citeturn460329view4	Define explicit forbidden telemetry fields and automated redaction tests.
+High	Clinical/content CMS without visible governance	Large amount of user-facing content is remotely configurable. citeturn460329view8	Add role-based publishing workflow, clinical sign-off and version/rollback controls.
+Medium	Localization fragmentation	Product intends EN/HE/AR; store metadata and release history are inconsistent. citeturn692334view4turn692334view1	Establish locale parity dashboard covering strings, resources, videos, RTL, emergency actions and store metadata.
+Medium	Brand/system naming fragmentation	Living Positively, LP, Mazilon/Mezilon and multiple identifiers coexist. citeturn460329view1turn692334view0turn692334view2	Define canonical naming for brand, code, analytics, support and infrastructure.
+Medium	Feature expansion outpacing core quality	Broad wellness feature set plus active backlog can increase complexity for distressed users. Product principles explicitly warn against confusing flows. citeturn692334view4	Require every new feature to prove it does not impair crisis access or cognitive simplicity.
+Medium	Store/distribution maturity	Android public listing shows 100+ downloads; iOS release flow remains manual. citeturn692334view0turn692334view2	Separate product-market/distribution goals from feature delivery and instrument acquisition channels.
+Prioritized open questions
+
+P0 — answer before significant scale or clinical claims
+
+Who is the named clinical/safety owner for LivingPositively, and what is the formal review cadence for crisis-related features and copy?
+Does LivingPositively have the necessary permission/license to digitize and/or adapt the Stanley-Brown Safety Planning Intervention, and what exact implementation version is approved?
+What is the authoritative source for every emergency phone/text/chat service by country and age group, who owns it, and how quickly can an incorrect entry be removed?
+What data does the actual production build send to Firebase, Mixpanel, Sentry, Google/Apple authentication, YouTube and any other processors, and are store/privacy disclosures fully aligned?
+What personally sensitive content can ever enter logs, crash reports, analytics properties, notification payloads or URLs?
+What is the product's boundary in an acute crisis—self-help companion, emergency-navigation tool, clinical intervention, or some combination—and how is that boundary communicated?
+What safeguarding rules apply to minors, especially given the iOS 13+ rating and the 2026 addition of youth SOS support? citeturn692334view1
+Which parts of the app are guaranteed available offline during crisis use?
+What happens when a crisis number is unavailable, a call cannot launch, geolocation fails, there is no supported messaging app, or Firebase content is unreachable?
+
+P1 — answer to operate the product coherently
+
+Which user fields are device-only, backed up, synchronized cross-device, migrated after login, deleted on logout or retained in cloud storage?
+What is the precise value proposition for creating an account versus remaining a guest?
+Is Personal Plan completion defined? Which fields are essential, recommended or optional?
+What is the authoritative content schema and publishing workflow for Firestore-managed content?
+Is there a staging environment for emergency/content changes, and how are content rollbacks executed?
+How are translations sourced and reviewed, including clinical terminology and gendered language?
+What analytics events currently exist, which are considered canonical, and what KPI dashboard is actually used?
+What are current crash-free session, SOS handoff and reminder-delivery baselines?
+How does account deletion work across Firebase Auth, user records, device tokens, analytics identifiers and third-party processors?
+How are support incidents involving suicide risk escalated internally, and what can support staff legitimately do?
+What product/version matrix maps app binary, Firebase backend, content revision and crisis-resource revision?
+
+P2 — strategy and growth
+
+Is the intended long-term audience primarily people managing their own crises, general mental-wellness users, supporters/caregivers, clinicians, Clubhouse participants, or a deliberately broad mix?
+Should supporters/caregivers receive a distinct product mode similar to direct competitors, or should sharing remain the only cross-person workflow? citeturn925687view17
+What is the organizational funding/business model and therefore the correct definition of sustainable growth?
+Which geographies are strategically supported rather than merely translated?
+Is the Clubhouse model an important differentiated product mechanism or only provenance/brand context?
+Which features have measured evidence of use and utility, and which remain assumptions?
+What does success at 10× usage require in content operations, clinical review, incident response and infrastructure?
+Strategic opportunities
+
+Create a canonical “Preparedness” product model. LivingPositively has many components of a meaningful prevention/preparation system but lacks an externally visible unifying readiness measure. A clinically reviewed Preparedness model could turn a collection of features into a coherent product: warning signals identified, internal coping actions defined, supportive people identified, professional/emergency options available, environment-safety steps defined, meaningful future reasons/goals captured, and plan recently reviewed. This can become both a UX guide and the main non-clinical product outcome.
+
+Make crisis reliability a visible product feature. Most wellness products market content. LivingPositively can differentiate through transparent safety engineering: verified-resource timestamps, offline fallbacks, fast SOS access, rigorous accessibility, high successful-handoff rates and clear operational ownership. For this domain, reliability itself is user value.
+
+Connect daily features to the Personal Plan instead of letting them become silos. Gratitude items, qualities, Feel Good images, breathing strategies and successful coping practices can become optional inputs into the preparedness system. For example, a breathing practice a user repeatedly rates helpful could be suggested as an internal coping strategy; a meaningful image or gratitude item could optionally become part of a “what matters to me” section. This should always remain user-controlled.
+
+Develop a deliberate supporter model only if evidence supports it. The repository acknowledges caregiver contexts, while Stay Alive explicitly supports people helping another person. citeturn460329view2turn925687view17 LivingPositively could provide a privacy-preserving “supporter guide” or selective plan-share workflow without turning supporters into owners of the user's data. This deserves user research before building a full caregiver account architecture.
+
+Use localization as a strategic moat rather than a checkbox. Hebrew/Arabic/English support, RTL excellence, country-aware emergency routing and culturally reviewed crisis terminology can differentiate the product materially. The product should define “locale supported” to mean full functional parity, not merely translated UI strings.
+
+Formalize evidence claims by feature. Instead of broad store language such as “evidence-based tools,” maintain an internal evidence register with intervention, intended mechanism, source, product implementation, differences from source protocol, review date, reviewer and allowed marketing claim. Google Play currently uses evidence-oriented language, so claim governance matters. citeturn692334view0
+
+Actionable PM recommendations
+Order	Recommendation	Deliverable	Decision unlocked
+Now	Establish a Safety & Clinical Governance Register	One owner per crisis capability, intervention mapping, evidence/permission record, content-review SLA	Safe claims, Personal Plan evolution, release approval
+Now	Complete a production data-flow and privacy audit	Field/event/vendor/retention/deletion matrix; reconciled store declarations	Whether current telemetry/auth/reminder architecture can remain unchanged
+Now	Create an SOS Resource Source of Truth	Country/age/channel database with source, owner, validation timestamp, expiry and fallback	Safe international expansion
+Now	Define crisis reliability SLOs	SOS availability, handoff success, latency, stale-resource and critical-defect targets	Release gating and operational monitoring
+Next	Build a canonical domain/data dictionary	User fields, plan fields, content entities, notification entities, ownership, sensitivity, persistence	Reduces naming drift and enables analytics/data governance
+Next	Specify guest/account/sync semantics	User-facing behavior plus field-level lifecycle matrix	Clear onboarding, support and recovery behavior
+Next	Define Preparedness Coverage	Clinically approved plan-quality rubric and instrumentation	Gives PM a meaningful north-star candidate
+Next	Establish analytics taxonomy v1	Crisis-safe event naming, funnel definitions, forbidden payloads, retention policy	Reliable KPI dashboard without sensitive-content leakage
+Next	Add content-release governance	Draft/review/translate/stage/publish/rollback process	Safe use of Firestore as CMS
+Next	Create localization parity dashboard	EN/HE/AR completeness for copy, RTL, videos/transcripts, SOS resources, store metadata	Controlled multilingual expansion
+Next	Introduce safety-critical acceptance tests	Automated and manual matrix covering offline, permissions denied, small screens, screen readers, RTL and external-app failure	Prevents regressions in the most important workflows
+Later	Research supporter/caregiver workflows	Interviews + prototype tests; no assumption of account sharing	Determines whether supporter mode is worth building
+Later	Rationalize LivingPositively/Mazilon/Mezilon naming	Canonical brand/system glossary and migration plan	Cleaner support, analytics and engineering operations
+Later	Evaluate feature consolidation	Usage/outcome analysis for Mood Medicine, breathing, wellness media, gratitude, traits and Feel Good	Reduces cognitive load and maintenance if low-value features exist
+
+The single most useful PM artifact to create after this research is a LivingPositively Domain & Safety Registry maintained alongside the repository. It should bind each customer-facing capability to its domain owner, user need, safety level, data entities, persistence location, analytics events, clinical/evidence basis, localization coverage, dependencies, release tests and operational SLO. The current repository contains most of these pieces separately; product management's next job is to make them one controlled system.
+
+The resulting strategic principle should be simple: LivingPositively should optimize for a user being prepared before a difficult moment and able to reach appropriate help during one. Gratitude, breathing, mood, media, notifications and future features are valuable insofar as they improve that outcome without adding cognitive burden, privacy risk or crisis-path fragility. That framing is consistent with the product's own repository principles: crisis access should remain reachable, distressed users should have one clear next action, mistakes should be recoverable, and the experience should remain predictable across languages, accessibility needs and device constraints. citeturn692334view4
