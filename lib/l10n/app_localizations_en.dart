@@ -5122,6 +5122,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn’t verify this account. Check your connection and try again with the same account.';
 
   @override
+  String get deletionAppleRecovery =>
+      'This account is linked to Apple. To delete it, use an iPhone with Sign in with Apple or contact support. Support will verify ownership and ask you to confirm deletion. Never share passwords or codes.';
+
+  @override
   String get deletionUnavailable =>
       'We can’t verify this account here. Sign in again on a device that supports your sign-in method.';
 

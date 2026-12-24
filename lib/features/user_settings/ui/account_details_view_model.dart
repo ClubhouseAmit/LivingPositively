@@ -8,6 +8,7 @@ enum DeletionStep {
   details,
   verify,
   verificationFailed,
+  appleRecovery,
   confirm,
   rejected,
   unknown,
@@ -51,6 +52,9 @@ class AccountDetailsViewModel extends ChangeNotifier {
       : null;
   DeletionProvider? get provider =>
       identity == null ? null : _verification.provider;
+
+  bool get needsAppleRecovery =>
+      identity != null && _verification.needsAppleRecovery;
 
   bool get canLeave =>
       !_busy &&
@@ -101,11 +105,15 @@ class AccountDetailsViewModel extends ChangeNotifier {
     _update(DeletionStep.verify, busy: true);
     try {
       final verified = await _verification.verify(password);
-      _update(
-        verified && identity != null
-            ? DeletionStep.confirm
-            : DeletionStep.verificationFailed,
-      );
+      if (!verified || identity == null) {
+        _update(DeletionStep.verificationFailed);
+      } else {
+        _update(
+          needsAppleRecovery
+              ? DeletionStep.appleRecovery
+              : DeletionStep.confirm,
+        );
+      }
     } catch (_) {
       _update(DeletionStep.verificationFailed);
     }

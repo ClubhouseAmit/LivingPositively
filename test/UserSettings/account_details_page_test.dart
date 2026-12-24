@@ -328,6 +328,59 @@ void main() {
       },
     );
 
+    testWidgets('Apple-only accounts can reach support on Android', (
+      tester,
+    ) async {
+      when(user.providerData).thenReturn([_Provider('apple.com')]);
+      final strings = await open(tester);
+      expect(find.text(strings.deletionAppleRecovery), findsOneWidget);
+      expect(find.text(strings.deletionContactSupport), findsOneWidget);
+      expect(repo.submissions, 0);
+    });
+
+    testWidgets('Apple recovery stays available after failed verification', (
+      tester,
+    ) async {
+      when(user.providerData)
+          .thenReturn([_Provider('apple.com'), _Provider('password')]);
+      final strings = await open(tester);
+      await _tap(tester, strings.deleteAccount);
+      expect(find.text(strings.deletionContactSupport), findsOneWidget);
+      await _tap(tester, strings.deletionVerify);
+      expect(model.step, DeletionStep.verificationFailed);
+      expect(find.text(strings.deletionContactSupport), findsOneWidget);
+      expect(repo.submissions, 0);
+    });
+
+    for (final method in ['password', 'google.com']) {
+      testWidgets('Android verifies $method for linked Apple recovery', (
+        tester,
+      ) async {
+        AuthService.debugGoogleSignInServerClientIdOverride = 'server';
+        AuthService.debugGoogleSignInStarterOverride = ({
+          required serverClientId,
+          clientId,
+        }) async => _GoogleAccount();
+        when(user.providerData)
+            .thenReturn([_Provider('apple.com'), _Provider(method)]);
+        final strings = await open(tester);
+        await _tap(tester, strings.deleteAccount);
+        if (method == 'password') {
+          await tester.enterText(find.byType(EditableText), 'password');
+          await _tap(tester, strings.deletionVerify);
+        } else {
+          await _tap(tester, strings.authGoogleButton);
+        }
+        verify(user.reauthenticateWithCredential(any)).called(1);
+        expect(model.step, DeletionStep.appleRecovery);
+        expect(find.text(strings.deletionContactSupport), findsOneWidget);
+        expect(find.text(strings.deletionConfirmAction), findsNothing);
+        await model.confirm();
+        expect(repo.submissions, 0);
+        expect(cleaned, isEmpty);
+      });
+    }
+
     test(
       'a rejected Apple deletion requires fresh proof and preserves data',
       () async {

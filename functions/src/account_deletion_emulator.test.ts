@@ -77,6 +77,25 @@ it("authenticates against Firebase and fences privileged reminder writes until t
   assert.equal((await db.collection("scheduled_notifications").where("uid", "==", localId).get()).empty, true);
 });
 
+it("limits the signed-token fallback to removed users with an existing job", async (t) => {
+  const uid = "removed-retry";
+  let code = "auth/user-not-found";
+  // Model production behavior because the emulator always checks revocation.
+  t.mock.method(getAuth(), "verifyIdToken", async (_jwt: string, check?: boolean) => {
+    if (check) throw Object.assign(new Error(), { code });
+    return { uid, firebase: { sign_in_provider: "password" } };
+  });
+  const retry = () => post(requestAccountDeletion, { confirm: true }, "test-token");
+  assert.equal((await retry()).statusCode, 401);
+  assert.equal((await deletionRef(db, uid).get()).exists, false);
+  await acceptAccountDeletion(db, uid);
+  assert.deepEqual(await retry(), { statusCode: 200, data: { status: "pending" } });
+  for (code of ["auth/id-token-revoked", "auth/user-disabled", "auth/id-token-expired"]) {
+    assert.deepEqual(await retry(), { statusCode: 401, data: undefined });
+  }
+  await deletionRef(db, uid).delete();
+});
+
 function identityFor(uid: string) {
   let disabled = false;
   let removed = false;

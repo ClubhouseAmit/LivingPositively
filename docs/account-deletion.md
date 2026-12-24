@@ -4,8 +4,8 @@ The app route is **Settings → Account details → Delete account**. A register
 user sees what will be lost, can leave to save copies, verifies the linked
 identity and confirms separately. The irreversible step is the server transaction
 that creates `account_deletions/{uid}`. A timeout leaves acceptance uncertain.
-If someone cannot sign in, support handles deletion manually outside the
-app and its backend.
+If sign-in or Apple authorization is unavailable, support handles deletion
+manually outside the app and its backend.
 
 ## Release checks
 
@@ -68,7 +68,13 @@ using a synthetic worker error. Verify the matching log and alert, including
 the five-minute notification limit. Separately monitor scheduler failures
 and stale jobs. A policy file alone does not enable notifications.
 
-## Manual deletion when sign-in is unavailable
+## Manual deletion when sign-in or Apple authorization is unavailable
+
+On Android, an Apple-linked account can verify with a linked password or
+Google account and open **Contact support**. Apple-only accounts can open
+support directly. The support link sends no proof of identity. Follow the
+same independent checks below even if the person verified in the app.
+They can also complete automatic deletion on an iPhone with Apple sign-in.
 
 Support handles the entire request outside this project, including requests
 after uninstall. The app's confirmation endpoint requires a recent sign-in.

@@ -3454,6 +3454,12 @@ abstract class AppLocalizations {
   /// **'We couldn’t verify this account. Check your connection and try again with the same account.'**
   String get deletionVerifyFailed;
 
+  /// No description provided for @deletionAppleRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is linked to Apple. To delete it, use an iPhone with Sign in with Apple or contact support. Support will verify ownership and ask you to confirm deletion. Never share passwords or codes.'**
+  String get deletionAppleRecovery;
+
   /// No description provided for @deletionUnavailable.
   ///
   /// In en, this message translates to:

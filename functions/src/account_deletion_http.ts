@@ -48,21 +48,25 @@ async function authenticate(req: Request) {
   if (!header?.startsWith("Bearer ")) throw new DeletionRejected(401);
   const jwt = header.slice(7);
   const auth = getAuth();
-  // A signed, unexpired token can retrieve the owner's existing outcome after
-  // Auth removal. Creating a job also checks revocation.
-  const token = await auth.verifyIdToken(jwt);
+  let token: DecodedIdToken;
+  let removed = false;
+  try {
+    token = await auth.verifyIdToken(jwt, true);
+  } catch (error) {
+    if (!isRemovedUser(error)) throw error;
+    // After Auth deletion a signed, unexpired token can only read an existing job.
+    token = await auth.verifyIdToken(jwt);
+    removed = true;
+  }
   if (isAnonymousSignIn(token) || !isValidNotificationUid(token.uid)) {
     throw new DeletionRejected(403);
   }
-  const ref = deletionRef(getFirestore(), token.uid);
-  if ((await ref.get()).exists) return { token, existing: true };
-  try {
-    await auth.verifyIdToken(jwt, true);
-  } catch (error) {
-    if ((await ref.get()).exists) return { token, existing: true };
-    throw error;
-  }
-  return { token, existing: false };
+  const existing = removed || (await deletionRef(getFirestore(), token.uid).get()).exists;
+  return { token, existing };
+}
+
+function isRemovedUser(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === "auth/user-not-found";
 }
 
 async function confirm(req: Request): Promise<DeletionStatus> {
@@ -71,12 +75,12 @@ async function confirm(req: Request): Promise<DeletionStatus> {
   const db = getFirestore();
   const uid = token.uid;
   if (existing) return acceptAccountDeletion(db, uid, undefined, true);
-  const user = await getAuth().getUser(uid).catch(async (error: unknown) => {
-    if ((await deletionRef(db, uid).get()).exists) return null;
+  const user = await getAuth().getUser(uid).catch((error: unknown) => {
+    if (isRemovedUser(error)) return null;
     throw error;
   });
   if (!user) return acceptAccountDeletion(db, uid, undefined, true);
-  if (user.disabled) throw new DeletionRejected(403);
+  if (user.disabled) throw new DeletionRejected(401);
   const appleUid = verifyDeletionProvider(token, user.providerData, req.body.appleRevoked === true);
   return acceptAccountDeletion(db, uid, appleUid);
 }

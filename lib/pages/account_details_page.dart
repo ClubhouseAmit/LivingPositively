@@ -90,6 +90,14 @@ class _AccountDetailsPageState extends State<AccountDetailsPage> {
   List<Widget> _account(AppLocalizations strings) {
     final account = _model.identity;
     final provider = _model.provider;
+    if (_model.step == DeletionStep.appleRecovery ||
+        (provider == null && _model.needsAppleRecovery)) {
+      return [
+        Text(strings.deletionAppleRecovery),
+        _support(strings),
+        _back(strings),
+      ];
+    }
     if (account == null || provider == null) {
       return [Text(strings.deletionUnavailable), _back(strings)];
     }
@@ -117,10 +125,16 @@ class _AccountDetailsPageState extends State<AccountDetailsPage> {
         ),
       ] else ...[
         _heading(strings.deletionSave),
-        Text(strings.deletionWarning),
-        Text(strings.deletionCopies),
-        Text(strings.deletionTiming),
+        if (!_model.needsAppleRecovery) ...[
+          Text(strings.deletionWarning),
+          Text(strings.deletionCopies),
+          Text(strings.deletionTiming),
+        ],
         ..._verification(strings, provider),
+        if (_model.needsAppleRecovery ||
+            (_model.step == DeletionStep.verificationFailed &&
+                provider == DeletionProvider.apple))
+          _support(strings),
         _back(strings),
       ],
     ];
@@ -136,7 +150,10 @@ class _AccountDetailsPageState extends State<AccountDetailsPage> {
       _ => null,
     };
     return [
-      Text(strings.deletionVerifyHint, style: AppTextStyle.titleSmall),
+      if (_model.needsAppleRecovery)
+        Text(strings.deletionAppleRecovery)
+      else
+        Text(strings.deletionVerifyHint, style: AppTextStyle.titleSmall),
       if (error != null)
         Semantics(
           liveRegion: true,
@@ -173,19 +190,7 @@ class _AccountDetailsPageState extends State<AccountDetailsPage> {
         Button(label: strings.asyncRetryButton, onPressed: _model.retryCleanup),
       if (_model.step == DeletionStep.unknown) ...[
         Button(label: strings.deletionCheckStatus, onPressed: _model.check),
-        Button(
-          label: strings.deletionContactSupport,
-          variant: ButtonVariant.secondary,
-          onPressed: () => unawaited(
-            launchUrl(
-              Uri.parse(
-                Localizations.localeOf(context).languageCode == 'he'
-                    ? 'https://hebsite.livepositively.club/Support'
-                    : 'https://engsite.livepositively.club/support',
-              ),
-            ),
-          ),
-        ),
+        _support(strings),
       ],
       if (_model.step == DeletionStep.pending ||
           _model.step == DeletionStep.complete)
@@ -196,6 +201,20 @@ class _AccountDetailsPageState extends State<AccountDetailsPage> {
         ),
     ];
   }
+
+  Widget _support(AppLocalizations strings) => Button(
+    label: strings.deletionContactSupport,
+    variant: ButtonVariant.secondary,
+    onPressed: () => unawaited(
+      launchUrl(
+        Uri.parse(
+          Localizations.localeOf(context).languageCode == 'he'
+              ? 'https://hebsite.livepositively.club/Support'
+              : 'https://engsite.livepositively.club/support',
+        ),
+      ),
+    ),
+  );
 
   Widget _heading(String title) => Semantics(
     header: true,

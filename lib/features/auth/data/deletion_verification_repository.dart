@@ -29,13 +29,17 @@ class DeletionVerificationRepository {
     return email == null || email.isEmpty ? user.uid : email;
   }
 
+  bool get needsAppleRecovery =>
+      !AuthService.isAppleSignInAvailable &&
+      (_active?.providerData.any((info) => info.providerId == 'apple.com') ??
+          false);
+
   DeletionProvider? get provider {
     final user = _active;
     if (user == null) return null;
     final linked = user.providerData.map((info) => info.providerId);
-    // Apple authorization is required even if a second method is linked.
-    if (linked.contains('apple.com')) {
-      return AuthService.isAppleSignInAvailable ? DeletionProvider.apple : null;
+    if (linked.contains('apple.com') && AuthService.isAppleSignInAvailable) {
+      return DeletionProvider.apple;
     }
     if (linked.contains('password') && (user.email?.isNotEmpty ?? false)) {
       return DeletionProvider.password;
@@ -81,6 +85,8 @@ class DeletionVerificationRepository {
       if (code == null || code.isEmpty) return false;
       _appleCode = code;
     }
+    // A second linked method verifies ownership for recovery only.
+    if (needsAppleRecovery) return true;
     _verifiedWith = method;
     _verified = Stopwatch()..start();
     return true;
@@ -91,7 +97,8 @@ class DeletionVerificationRepository {
     final proof = _verified;
     final method = _verifiedWith;
     final code = _appleCode;
-    if (proof == null ||
+    if (needsAppleRecovery ||
+        proof == null ||
         proof.elapsed >= const Duration(minutes: 5) ||
         method == null ||
         provider != method) {
@@ -111,7 +118,8 @@ class DeletionVerificationRepository {
 
   Future<DeletionStatus?> retry(AccountDeletionRepository repository) async {
     final method = _verifiedWith;
-    if (_verified == null ||
+    if (needsAppleRecovery ||
+        _verified == null ||
         _verified!.elapsed >= const Duration(minutes: 5) ||
         method == null ||
         provider != method ||

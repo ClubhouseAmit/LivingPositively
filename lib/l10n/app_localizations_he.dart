@@ -5117,6 +5117,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא הצלחנו לאמת את החשבון. כדאי לבדוק את החיבור לרשת ולנסות שוב עם אותו חשבון.';
 
   @override
+  String get deletionAppleRecovery =>
+      'החשבון מקושר ל-Apple. למחיקתו אפשר להשתמש ב-iPhone עם כניסה דרך Apple או לפנות לתמיכה. צוות התמיכה יאמת את הבעלות על החשבון ויבקש אישור למחיקה. אין לשתף סיסמאות או קודים.';
+
+  @override
   String get deletionUnavailable =>
       'אי אפשר לאמת את החשבון כאן. יש להתחבר שוב במכשיר שתומך בשיטת הכניסה שלך.';
 
