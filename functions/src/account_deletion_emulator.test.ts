@@ -24,7 +24,8 @@ after(async () => {
   await deleteApp(app);
 });
 
-async function post(handler: typeof requestAccountDeletion, body: object, token?: string) {
+async function post(handler: typeof requestAccountDeletion, body: object, token?: string,
+  onResponse?: (data: unknown) => void) {
   const request = {
     method: "POST", headers: token ? { authorization: "Bearer " + token } : {},
     body, rawBody: Buffer.from(JSON.stringify(body)), is: () => "application/json",
@@ -33,7 +34,8 @@ async function post(handler: typeof requestAccountDeletion, body: object, token?
   let data: unknown;
   const response = {
     status(code: number) { statusCode = code; return this; },
-    end() {}, set() {}, send(value: unknown) { data = value; }, json(value: unknown) { data = value; },
+    end() {}, set() {}, send(value: unknown) { data = value; },
+    json(value: unknown) { data = value; onResponse?.(value); },
   };
   await handler(
     request as unknown as Parameters<typeof handler>[0],
@@ -42,13 +44,17 @@ async function post(handler: typeof requestAccountDeletion, body: object, token?
   return { statusCode, data };
 }
 
-it("authenticates against Firebase and fences privileged reminder writes until the identity is gone", async () => {
+async function signupUser(email: string) {
   const signup = await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=test`, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "test@example.org", password: "emulator-only", returnSecureToken: true }),
+    body: JSON.stringify({ email, password: "emulator-only", returnSecureToken: true }),
   });
   assert.equal(signup.status, 200);
-  const { idToken, localId } = await signup.json() as { idToken: string; localId: string };
+  return await signup.json() as { idToken: string; localId: string };
+}
+
+it("returns acceptance before completing the first authenticated deletion", async () => {
+  const { idToken, localId } = await signupUser("test@example.org");
   const confirm = { confirm: true };
   assert.equal((await post(requestAccountDeletion, confirm)).statusCode, 401);
   assert.equal((await post(requestAccountDeletion, { ...confirm, uid: "other" }, idToken)).statusCode, 400);
@@ -64,6 +70,88 @@ it("authenticates against Firebase and fences privileged reminder writes until t
     post(requestAccountDeletion, confirm, idToken),
   ]);
   assert.deepEqual(results[1], { statusCode: 200, data: { status: "pending" } });
+  assert.equal((await deletionRef(db, localId).get()).get("status"), "complete");
+  await assert.rejects(getAuth().getUser(localId), { code: "auth/user-not-found" });
+  assert.equal((await db.collection("scheduled_notifications").where("uid", "==", localId).get()).empty, true);
+});
+
+it("sends durable acceptance while the inline worker is still blocked", async (t) => {
+  const { idToken, localId } = await signupUser("slow-worker@example.org");
+  const auth = getAuth();
+  const update = auth.updateUser.bind(auth);
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  let received!: (data: unknown) => void;
+  const response = new Promise<unknown>((resolve) => { received = resolve; });
+  t.mock.method(auth, "updateUser", async (...[uid, properties]: Parameters<typeof auth.updateUser>) => {
+    await blocked;
+    return update(uid, properties);
+  });
+  const request = post(requestAccountDeletion, { confirm: true }, idToken, received);
+  try {
+    assert.deepEqual(await response, { status: "pending" });
+    assert.equal((await deletionRef(db, localId).get()).get("status"), "pending");
+  } finally {
+    release();
+    await request;
+  }
+  assert.equal((await deletionRef(db, localId).get()).get("status"), "complete");
+});
+
+it("returns pending during dispatch and lets the scheduler finish without another request", async () => {
+  const { idToken, localId } = await signupUser("dispatch@example.org");
+  const permit = db.doc(`notification_mutation_state/${localId}/types/default`);
+  await permit.set({ deliveryPermitKey: "claimed", deliveryPermitExpiresAtMillis: Date.now() + 60_000 });
+  const result = await post(requestAccountDeletion, { confirm: true }, idToken);
+  assert.deepEqual(result, { statusCode: 200, data: { status: "pending" } });
+  const job = deletionRef(db, localId);
+  assert.equal((await job.get()).get("failureKind"), "active_delivery_permit");
+  await permit.delete();
+  await job.update({ nextAttemptAt: Timestamp.now() });
+  await reconcileDueDeletions(db, getAuth());
+  assert.equal((await job.get()).get("status"), "complete");
+  await assert.rejects(getAuth().getUser(localId), { code: "auth/user-not-found" });
+});
+
+it("reads an accepted job when another confirmation disables the user", async (t) => {
+  const uid = "concurrent-disabled";
+  const auth = getAuth();
+  t.mock.method(auth, "verifyIdToken", async () => ({
+    uid, firebase: { sign_in_provider: "password" },
+  }));
+  t.mock.method(auth, "getUser", async () => {
+    await acceptAccountDeletion(db, uid);
+    return { uid, disabled: true } as UserRecord;
+  });
+  assert.deepEqual(await post(requestAccountDeletion, { confirm: true }, "test-token"), {
+    statusCode: 200, data: { status: "pending" },
+  });
+  assert.equal((await deletionRef(db, uid).get()).get("attempts"), 0);
+  await deletionRef(db, uid).delete();
+});
+
+it("returns pending when the worker cannot claim an accepted job", async (t) => {
+  const { idToken, localId } = await signupUser("claim-failure@example.org");
+  const transact = db.runTransaction.bind(db);
+  let calls = 0;
+  t.mock.method(db, "runTransaction", ((...args: Parameters<typeof db.runTransaction>) => {
+    if (++calls === 2) throw new Error("claim unavailable");
+    return transact(...args);
+  }) as typeof db.runTransaction);
+  assert.deepEqual(await post(requestAccountDeletion, { confirm: true }, idToken), {
+    statusCode: 200, data: { status: "pending" },
+  });
+  assert.equal((await deletionRef(db, localId).get()).get("status"), "pending");
+  await deletionRef(db, localId).delete();
+});
+
+it("keeps retries read-only and fences writes before a worker claims the job", async () => {
+  const { idToken, localId } = await signupUser("retry@example.org");
+  const confirm = { confirm: true };
+  const reminder = {
+    typeId: "quick_water", hour: 10, minute: 0, locale: "en", staticTitle: "Water", staticBody: "Drink",
+  };
+  await acceptAccountDeletion(db, localId);
   assert.deepEqual(await post(requestAccountDeletion, confirm, idToken), {
     statusCode: 200, data: { status: "pending" },
   });

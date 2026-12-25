@@ -3,6 +3,7 @@ import { getAuth, type DecodedIdToken, type UserInfo } from "firebase-admin/auth
 import { getFirestore } from "firebase-admin/firestore";
 import { onRequest, type Request } from "firebase-functions/https";
 import * as logger from "firebase-functions/logger";
+import { resumeDeletion } from "./account_deletion_worker.js";
 import { failureKind } from "./deletion_diagnostics.js";
 import {
   acceptAccountDeletion,
@@ -69,25 +70,39 @@ function isRemovedUser(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === "auth/user-not-found";
 }
 
-async function confirm(req: Request): Promise<DeletionStatus> {
+async function confirm(req: Request, respond: (status: DeletionStatus) => void, requestId: string): Promise<void> {
   validateConfirmation(req.body);
   const { token, existing } = await authenticate(req);
   const db = getFirestore();
   const uid = token.uid;
-  if (existing) return acceptAccountDeletion(db, uid, undefined, true);
+  if (existing) {
+    respond(await acceptAccountDeletion(db, uid, undefined, true, requestId));
+    return;
+  }
   const user = await getAuth().getUser(uid).catch((error: unknown) => {
     if (isRemovedUser(error)) return null;
     throw error;
   });
-  if (!user) return acceptAccountDeletion(db, uid, undefined, true);
-  if (user.disabled) throw new DeletionRejected(401);
+  if (!user || user.disabled) {
+    respond(await acceptAccountDeletion(db, uid, undefined, true, requestId));
+    return;
+  }
   const appleUid = verifyDeletionProvider(token, user.providerData, req.body.appleRevoked === true);
-  return acceptAccountDeletion(db, uid, appleUid);
+  const accepted = await acceptAccountDeletion(db, uid, appleUid, false, requestId);
+  respond(accepted);
+  if (accepted === "complete") return;
+  try {
+    logger.info("Account deletion inline attempt starting", { requestId });
+    await resumeDeletion(db, getAuth(), uid);
+  } catch (error) {
+    logger.error("Account deletion deferred to reconciliation", { requestId, failureKind: failureKind(error) });
+  }
 }
 
-function endpoint(action: (req: Request) => Promise<DeletionStatus>) {
-  return onRequest({ maxInstances: 10 }, async (req, res) => {
+function endpoint(action: typeof confirm) {
+  return onRequest({ maxInstances: 10, timeoutSeconds: 300 }, async (req, res) => {
     const requestId = randomUUID();
+    const started = Date.now();
     const operation = "confirm";
     const fail = (status: number, reason: string) => {
       const log = status >= 500 ? logger.error : logger.warn;
@@ -106,7 +121,10 @@ function endpoint(action: (req: Request) => Promise<DeletionStatus>) {
       return;
     }
     try {
-      res.json({ status: await action(req) });
+      await action(req, (status) => {
+        logger.info("Account deletion accepted", { requestId, status, durationMs: Date.now() - started });
+        res.json({ status });
+      }, requestId);
     } catch (error) {
       const code = (error as { code?: string } | null)?.code ?? "";
       const denied = ["auth/id-token-expired", "auth/id-token-revoked",
