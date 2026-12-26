@@ -4,7 +4,6 @@ import {
   FieldValue, getFirestore, GrpcStatus, Timestamp, type Firestore,
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
-import { onDocumentCreated } from "firebase-functions/firestore";
 import * as logger from "firebase-functions/logger";
 import { onSchedule } from "firebase-functions/scheduler";
 import { deletionRef, digest, retentionMillis } from "./account_deletion.js";
@@ -265,19 +264,6 @@ export async function reconcileDueDeletions(db: Firestore, auth: Identity) {
     }
   }));
 }
-
-export const startAccountDeletion = onDocumentCreated(
-  { document: "account_deletions/{uid}", timeoutSeconds: 300 },
-  async (event) => {
-    try {
-      await resumeDeletion(getFirestore(), getAuth(), event.params.uid);
-    } catch (error) {
-      logger.error("Deletion trigger failed", {
-        jobId: event.data?.get("jobId"), failureKind: failureKind(error),
-      });
-    }
-  },
-);
 
 export const reconcileAccountDeletions = onSchedule(
   { schedule: "every 1 minutes", timeoutSeconds: 300 },

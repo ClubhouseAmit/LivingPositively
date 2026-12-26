@@ -43,7 +43,7 @@ setGlobalOptions({ maxInstances: 10 });
 
 export { requestAccountDeletion } from "./account_deletion_http.js";
 export {
-  startAccountDeletion, reconcileAccountDeletions, expireAccountDeletionRecords,
+  reconcileAccountDeletions, expireAccountDeletionRecords,
 } from "./account_deletion_worker.js";
 
 const STALE_TOKEN_DAYS = 180;
