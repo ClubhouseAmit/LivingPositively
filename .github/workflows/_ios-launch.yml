@@ -59,7 +59,6 @@ jobs:
             [.devices | to_entries[] | select(.key | contains(".iOS-27-"))
              | .value[] | select(.name | startswith("iPhone"))][0].udid')
           echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$device" -b
 
       - name: Configure Flutter, Swift packages and CocoaPods
         id: configure
@@ -79,11 +78,14 @@ jobs:
         id: native
         timeout-minutes: 30
         run: |
-          xcodebuild test -quiet -workspace ios/Runner.xcworkspace -scheme Runner \
-            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -parallel-testing-enabled NO \
-            -only-testing:RunnerTests/RunnerTests \
-            -resultBundlePath LaunchTests.xcresult
+          # Keep the simulator off during dependency resolution and compilation.
+          args=(-quiet -workspace ios/Runner.xcworkspace -scheme Runner
+                -destination "platform=iOS Simulator,id=$DEVICE_ID"
+                -parallel-testing-enabled NO -only-testing:RunnerTests/RunnerTests)
+          xcodebuild build-for-testing "${args[@]}"
+          trap 'xcrun simctl shutdown "$DEVICE_ID"' EXIT
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcodebuild test-without-building "${args[@]}" -resultBundlePath LaunchTests.xcresult
           xcrun xcresulttool get test-results summary --path LaunchTests.xcresult |
             jq -e '.passedTests >= 2 and .failedTests == 0'
 
@@ -94,7 +96,7 @@ jobs:
           CONFIGURE: ${{ steps.configure.outcome }}
           NATIVE: ${{ steps.native.outcome }}
         run: |
-          printf '### iOS 27 advisory check\n\nSimulator %s · Dependencies %s · Native tests %s\n' \
+          printf '### iOS 27 advisory check\n\nSimulator selection %s · Dependencies %s · Native tests %s\n' \
             "$SIMULATOR" "$CONFIGURE" "$NATIVE" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$NATIVE" != success ]]; then
             echo "::warning::iOS 27 launch and SMS presentation were not verified ($NATIVE)."
