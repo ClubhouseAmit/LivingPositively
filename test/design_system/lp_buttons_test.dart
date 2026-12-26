@@ -6,6 +6,7 @@ import 'package:mazilon/design_system/tokens/button_sizes.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/widgets/lp_button.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 
 /// No `MaterialApp` or `Theme`: the LP buttons need only `Directionality`
 /// and the color tokens above them. [colors] picks the mode.
@@ -540,4 +541,49 @@ void main() {
     await tester.pumpWidget(button(null));
     expect(_iconColorIn(tester, LpButton), AppColors.accentMuted);
   });
+
+  for (final (String name, LpButton button) in [
+    ('LpButton', LpButton(label: 'Save', onPressed: () {})),
+    (
+      'LpButton.icon',
+      LpButton.icon(
+        icon: Icons.close,
+        semanticLabel: 'Save',
+        onPressed: () {},
+      ),
+    ),
+  ]) {
+    testWidgets('nearby text is not read as part of $name', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          _host(
+            Semantics(
+              container: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [const Text('Pick what helps'), button],
+              ),
+            ),
+          ),
+        );
+        expect(
+          find.semantics.byLabel('Save').evaluate().single,
+          matchesSemantics(
+            label: 'Save',
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          find.semantics.byLabel('Pick what helps').evaluate().single,
+          matchesSemantics(label: 'Pick what helps'),
+        );
+      } finally {
+        handle.dispose();
+      }
+    });
+  }
 }

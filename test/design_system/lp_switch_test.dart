@@ -1,8 +1,9 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/colors.dart';
 import 'package:mazilon/design_system/widgets/lp_switch.dart';
+import 'package:mazilon/design_system/widgets/text.dart';
 
 /// No `MaterialApp` or `Theme`: only `Directionality` and the color tokens.
 Widget _host(
@@ -185,5 +186,41 @@ void main() {
       ),
     );
     expect(tester.takeException(), isAssertionError);
+  });
+
+  testWidgets('nearby text is not read as part of the switch', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _host(
+          Semantics(
+            container: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Daily check-in'),
+                _switch(onChanged: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.semantics.byLabel('Reminders').evaluate().single,
+        matchesSemantics(
+          label: 'Reminders',
+          hasToggledState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        find.semantics.byLabel('Daily check-in').evaluate().single,
+        matchesSemantics(label: 'Daily check-in'),
+      );
+    } finally {
+      handle.dispose();
+    }
   });
 }
