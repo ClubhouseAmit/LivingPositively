@@ -76,16 +76,19 @@ Future<ProcessResult> _runGate(List<String> records) async {
     '${coverageDirectory.path}${Platform.pathSeparator}integration.info',
   ).writeAsStringSync(records.join());
 
-  final scriptPath =
-      '${Directory.current.path}${Platform.pathSeparator}scripts'
-      '${Platform.pathSeparator}check_integration_coverage.dart';
+  // Keep both Dart sources in the fixture so the subprocess cannot pick up
+  // native asset metadata from other tests running in the Flutter project.
+  const scriptName = 'check_integration_coverage.dart';
+  for (final name in [scriptName, '_lcov_parser.dart']) {
+    await File('scripts/$name').copy('${tempDirectory.path}/$name');
+  }
   final flutterRoot = Platform.environment['FLUTTER_ROOT']!;
   final dartExecutable =
       '$flutterRoot${Platform.pathSeparator}bin${Platform.pathSeparator}cache'
       '${Platform.pathSeparator}dart-sdk${Platform.pathSeparator}bin'
       '${Platform.pathSeparator}dart${Platform.isWindows ? '.exe' : ''}';
   return Process.run(dartExecutable, [
-    scriptPath,
+    scriptName,
   ], workingDirectory: tempDirectory.path);
 }
 

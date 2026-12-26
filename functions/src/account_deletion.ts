@@ -37,10 +37,11 @@ export async function acceptAccountDeletion(
   uid: string,
   appleProviderUid?: string,
   existingOnly = false,
+  requestId?: string,
 ): Promise<"pending" | "complete"> {
   const job = deletionRef(db, uid);
   const jobId = randomUUID();
-  return db.runTransaction(async (tx) => {
+  const result = await db.runTransaction(async (tx) => {
     const current = await tx.get(job);
     if (!current.exists) {
       if (existingOnly) throw new DeletionRejected(401);
@@ -51,6 +52,11 @@ export async function acceptAccountDeletion(
         appleRevocationAttestation: appleProviderUid ? digest(appleProviderUid) : null,
       });
     }
-    return current.get("status") === "complete" ? "complete" : "pending";
+    return {
+      status: current.get("status") === "complete" ? "complete" as const : "pending" as const,
+      jobId: current.exists ? current.get("jobId") : jobId,
+    };
   });
+  if (requestId) logger.info("Account deletion job identified", { requestId, jobId: result.jobId });
+  return result.status;
 }

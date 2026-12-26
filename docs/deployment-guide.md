@@ -255,8 +255,8 @@ memory. **Treat deployment as making it live**: there is no repository rollout
 flag that keeps it disabled after deployment. The compatibility gate above is
 therefore a pre-deployment requirement, not a runtime kill switch.
 
-This deployment also enables the in-app account deletion endpoints,
-creation trigger and scheduled workers. Complete the
+This deployment also enables the in-app account deletion endpoint
+and scheduled workers. Complete the
 [account deletion release checks](account-deletion.md) before deployment.
 
 Content provisioning is deliberately part of this protected release job because

@@ -15,9 +15,9 @@ manually outside the app and its backend.
    Check `npm test` and `npm run test:rules` in `functions/` first. The latter
    runs both Auth and Firestore emulators in the backend quality workflow.
 2. Verify the production service identities can administer Auth, run the
-   Firestore creation trigger and scheduled jobs, and access the required
+   HTTP handler and scheduled jobs, and access the required
    Firestore records. Restrict operator access. Set monitoring for failed
-   triggers, repeated retries and old pending jobs.
+   requests, repeated retries and old pending jobs.
    Establish support coverage and a verified contact channel in both languages.
    Configure the alert below before enabling the endpoints.
 3. Reconcile the app and site notices with the actual data inventory, backup
@@ -119,7 +119,12 @@ after uninstall. The app's confirmation endpoint requires a recent sign-in.
   while authenticated with the original UID. If that is unavailable, support
   verifies identity and inspects the job. A missing job at one instant does not
   rule out a delayed request. Preserve local data until acceptance is known.
-- `startAccountDeletion` handles new jobs. `reconcileAccountDeletions`
+- [ADR-023](adr/ADR-023-inline-account-deletion-with-scheduled-recovery.md)
+  sends `pending` after durable acceptance, before attempting cleanup inline.
+  Inline execution after the reply is best effort; the scheduler recovers it.
+  A `pending` reply confirms acceptance. A lost reply can still leave the app
+  uncertain. An interrupted worker's lease lasts six minutes.
+  `reconcileAccountDeletions`
   retries due work every minute with up to four jobs at once. Query
   `account_deletions` by `attentionRequired == true` and match the alert's
   random `jobId`. Provider drift or permanent
