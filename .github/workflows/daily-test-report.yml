@@ -1,0 +1,137 @@
+name: Daily test report
+
+# Runs the unit and widget test suite every morning, has Claude summarize any
+# failures (scripts/daily_test_report/), and emails the report.
+#
+# Repository secrets:
+#   ANTHROPIC_API_KEY   Claude API key. Without it the email still goes out,
+#                       with a plain list of failures instead of an analysis.
+#   SMTP_USERNAME       mailbox the report is sent from
+#   SMTP_PASSWORD       its password (for Gmail, an app password)
+#   FIREBASE_OPTIONS    already used by the build workflows
+# Repository variables:
+#   DAILY_TEST_REPORT_TO  recipient address(es), comma-separated
+#   SMTP_HOST, SMTP_PORT  optional; default smtp.gmail.com:465
+#
+# The job fails when tests fail, so the run also shows red in Actions.
+on:
+  schedule:
+    # 04:00 UTC = 06:00 Israel (winter) / 07:00 (summer).
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-test-report
+  cancel-in-progress: false
+
+jobs:
+  test-and-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FIREBASE_OPTIONS_PATH: lib/util/Firebase/firebase_options.dart
+      RESULTS_FILE: build/daily-test-results.json
+      CONSOLE_LOG_FILE: build/daily-test-console.log
+      RECENT_COMMITS_FILE: build/daily-recent-commits.txt
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Enough history for the "commits since yesterday" section.
+          fetch-depth: 100
+
+      - name: Write firebase options file
+        env:
+          FIREBASE_OPTIONS: ${{ secrets.FIREBASE_OPTIONS }}
+        run: |
+          printf '%s' "$FIREBASE_OPTIONS" | base64 --decode > "$FIREBASE_OPTIONS_PATH"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.8"
+          cache: true
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/dart-config"
+          mkdir -p "$XDG_CONFIG_HOME"
+          echo "XDG_CONFIG_HOME=$XDG_CONFIG_HOME" >> "$GITHUB_ENV"
+          for attempt in 1 2 3; do
+            echo "Installing Dart dependencies (attempt ${attempt}/3)."
+            if flutter pub get; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              delay=$((attempt * 15))
+              echo "::warning::flutter pub get failed; retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+          exit 1
+
+      - name: Run tests
+        id: tests
+        shell: bash
+        # Failures are reported by the email, then fail the job at the end.
+        run: |
+          mkdir -p build
+          set +e
+          flutter test --reporter=expanded --file-reporter "json:$RESULTS_FILE" 2>&1 | tee "$CONSOLE_LOG_FILE"
+          exit_code=${PIPESTATUS[0]}
+          set -e
+          echo "exit-code=$exit_code" >> "$GITHUB_OUTPUT"
+
+      - name: Collect recent commits
+        if: always()
+        run: |
+          git log --since="26 hours ago" --format='%h %an: %s' > "$RECENT_COMMITS_FILE" || true
+
+      - name: Set up Node.js
+        if: always()
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: scripts/daily_test_report/package-lock.json
+
+      - name: Install report dependencies
+        if: always()
+        run: |
+          npm ci --prefix scripts/daily_test_report
+          npm test --prefix scripts/daily_test_report
+
+      - name: Summarize and email the report
+        if: always()
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          MAIL_TO: ${{ vars.DAILY_TEST_REPORT_TO }}
+          TEST_EXIT_CODE: ${{ steps.tests.outputs.exit-code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: node scripts/daily_test_report/report.mjs "$RESULTS_FILE"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-test-results
+          path: |
+            build/daily-test-results.json
+            build/daily-test-console.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Fail when tests failed
+        if: steps.tests.outputs.exit-code != '0'
+        run: |
+          echo "::error::flutter test exited with ${{ steps.tests.outputs.exit-code }}"
+          exit 1
