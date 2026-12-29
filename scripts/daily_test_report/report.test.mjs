@@ -154,6 +154,6 @@ test('fallback summary lists failures and the reason', () => {
 test('rendered HTML escapes raw tags instead of rendering them', () => {
   const html = renderHtml('Failed: parse List<String> <script>x</script>');
 
-  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<script\b/i);
   assert.match(html, /&lt;script&gt;/);
 });
