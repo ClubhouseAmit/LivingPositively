@@ -2,7 +2,7 @@ part of '../../../pages/auth_page.dart';
 
 /// Sign-up with email. Figma has none yet; it follows `01 - Email Sign In`.
 class _SignupForm extends StatefulWidget {
-  final Future<void> Function(User user) onSuccess;
+  final _AuthSuccess onSuccess;
   final VoidCallback onBack;
   final ValueChanged<bool> onBusy;
   final VoidCallback onLogin;
@@ -87,7 +87,7 @@ class _SignupFormState extends LPExtendedState<_SignupForm> {
       if (user == null) {
         throw StateError('Created Firebase account has no user.');
       }
-      await widget.onSuccess(user);
+      await widget.onSuccess(user, isNewUser: true);
     } catch (error, stackTrace) {
       await reportAuthenticationError(error, stackTrace);
       if (mounted) {

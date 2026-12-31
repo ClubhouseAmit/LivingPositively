@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import 'package:mazilon/features/intro_video/data/intro_video_models.dart';
+import 'package:mazilon/features/intro_video/ui/widgets/intro_video_replay.dart';
+import 'package:mazilon/features/intro_video/ui/widgets/intro_video_thumbnail.dart';
 import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:mazilon/features/shell/ui/directional_widgets.dart';
 import 'package:mazilon/features/shell/ui/styles.dart';
+import 'package:mazilon/design_system/tokens/color_tokens.dart';
 import 'package:mazilon/design_system/tokens/spacing.dart';
 
 // About page: project credits, partner logos. Copy is local today; CMS wiring
@@ -13,12 +18,54 @@ Interdisciplinary Center for Smart Computing,
 CS Faculty,
 Technion.''';
 
-class About extends StatelessWidget {
+class About extends StatefulWidget {
   final String version;
-  const About({super.key, required this.version});
+  final IntroVideoConfig introVideo;
+
+  /// Hides the bottom navigation while the intro video plays.
+  final ValueChanged<bool>? onFullScreenChanged;
+
+  const About({
+    super.key,
+    required this.version,
+    this.introVideo = const IntroVideoConfig(),
+    this.onFullScreenChanged,
+  });
+
+  @override
+  State<About> createState() => AboutState();
+}
+
+class AboutState extends State<About> {
+  bool _videoOpen = false;
+
+  void _setVideoOpen(bool open) {
+    setState(() => _videoOpen = open);
+    widget.onFullScreenChanged?.call(open);
+  }
+
+  /// Handles Android Back. Returns whether there was a video to close.
+  bool closeVideo() {
+    if (!_videoOpen) return false;
+    _setVideoOpen(false);
+    return true;
+  }
+
+  Widget _buildVideo(BuildContext context) => Scaffold(
+    backgroundColor: context.colors.surfaceCanvas,
+    body: SafeArea(
+      child: IntroVideoReplay(
+        videoId: widget.introVideo.videoIdFor(
+          Localizations.localeOf(context).languageCode,
+        ),
+        onClose: closeVideo,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
+    if (_videoOpen) return _buildVideo(context);
     final appLocale = AppLocalizations.of(context)!;
     final logoWidth = MediaQuery.of(context).size.width * 0.4 > 1000
         ? 500.0
@@ -30,6 +77,10 @@ class About extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
+                if (!kIsWeb) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  IntroVideoThumbnail(onPressed: () => _setVideoOpen(true)),
+                ],
                 LivingPositivelyLogo(width: logoWidth),
                 _AboutHeading(appLocale.aboutTitle1),
                 _AboutBody(
@@ -58,7 +109,9 @@ class About extends StatelessWidget {
                       ? TextAlign.right
                       : TextAlign.left,
                 ),
-                _AboutVersion(label: appLocale.aboutVersionLabel(version)),
+                _AboutVersion(
+                  label: appLocale.aboutVersionLabel(widget.version),
+                ),
                 const _AboutPartnerLogos(),
               ],
             ),

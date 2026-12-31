@@ -2,7 +2,7 @@ part of '../../../pages/auth_page.dart';
 
 /// Figma `01 - Email Sign In` and its `error` frame.
 class _LoginForm extends StatefulWidget {
-  final Future<void> Function(User user) onSuccess;
+  final _AuthSuccess onSuccess;
   final VoidCallback onBack;
   final ValueChanged<bool> onBusy;
   final VoidCallback onSignup;
@@ -64,7 +64,7 @@ class _LoginFormState extends LPExtendedState<_LoginForm> {
       if (user == null) {
         throw StateError('Signed-in Firebase account has no user.');
       }
-      await widget.onSuccess(user);
+      await widget.onSuccess(user, isNewUser: false);
     } catch (error, stackTrace) {
       await reportAuthenticationError(error, stackTrace);
       if (mounted) {

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_models.dart';
 
 //this it the app's information class, with it we store and display it across the app.
 //We update this information in firebase_functions.dart
@@ -62,6 +63,7 @@ class AppInformation with ChangeNotifier {
   Map<String, String> addFormPageTemplateStrings;
   Map<String, String> IntroductionRestart;
   Map<String, List<String>> wellnessVideos;
+  IntroVideoConfig introVideo = const IntroVideoConfig();
   //add me here
   AppInformation({
     //add me here as well

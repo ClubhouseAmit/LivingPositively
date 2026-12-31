@@ -79,6 +79,7 @@ class _MenuState extends LPExtendedState<Menu> {
   int _homeSessionGeneration = 0;
   BreathingViewModel? _breathingModel;
   VoidCallback? _breathingListener;
+  final _aboutKey = GlobalKey<AboutState>();
 
   bool get _breathingAvailable =>
       widget.breathingViewModelFactory != null ||
@@ -226,7 +227,7 @@ class _MenuState extends LPExtendedState<Menu> {
           sosLocationService: GetIt.instance<SosLocationService>(),
         );
       } else if (index == PagesCode.About) {
-        currentScreen = About(version: version);
+        _showAbout();
       } else if (index == PagesCode.NotificationPage) {
         currentScreen = NotificationPage();
       } else if (index == PagesCode.FeelGoodPage) {
@@ -234,13 +235,7 @@ class _MenuState extends LPExtendedState<Menu> {
       } else if (index == PagesCode.MoodMedicinePage) {
         mixPanelService.trackEvent("Viewed Mood Medicine Insights");
         currentScreen = MoodMedicinePage(viewModel: moodMedicineViewModel!);
-      } /*else if (index == 9) {
-        currentScreen = syncDevicesRealTime(
-            collections: widget.collections,
-
-            gender: userInformation.gender,
-            phonePageData: widget.phonePageData);
-      }*/
+      }
     });
   }
 
@@ -250,7 +245,7 @@ class _MenuState extends LPExtendedState<Menu> {
     setState(() {
       version = packageInfo.version;
       if (current == PagesCode.About) {
-        currentScreen = About(version: version);
+        _showAbout();
       }
     });
   }
@@ -269,10 +264,6 @@ class _MenuState extends LPExtendedState<Menu> {
     for (var i = 0; i < videos["videoLocale"]!.length; i++) {
       var video = videos["videoLocale"]![i];
       if (video == Localizations.localeOf(context).languageCode) {
-        /*    'videoId': [],
-    'videoHeadline': [],
-    'videoDescription': [],
-    'videoLocal': []*/
         localizedVideos['videoId']?.add(videos["videoId"]![i]);
         localizedVideos['videoHeadline']?.add(videos["videoHeadline"]![i]);
         localizedVideos['videoDescription']?.add(
@@ -289,6 +280,13 @@ class _MenuState extends LPExtendedState<Menu> {
 
     return localizedVideos;
   }
+
+  void _showAbout() => currentScreen = About(
+    key: _aboutKey,
+    version: version,
+    introVideo: context.read<AppInformation>().introVideo,
+    onFullScreenChanged: setFullScreen,
+  );
 
   Widget _buildHomeScreen() {
     _homeSessionGeneration++;
@@ -393,7 +391,7 @@ class _MenuState extends LPExtendedState<Menu> {
       onAboutPressed: () {
         _detachBreathing();
         setState(() {
-          currentScreen = About(version: version);
+          _showAbout();
           current = PagesCode.About;
         });
       },
@@ -479,6 +477,7 @@ class _MenuState extends LPExtendedState<Menu> {
               _breathingModel?.handleBack() == false) {
             return;
           }
+          if (_aboutKey.currentState?.closeVideo() ?? false) return;
           _detachBreathing();
           if (current == PagesCode.Home) {
             SystemChannels.platform.invokeMethod('SystemNavigator.pop');

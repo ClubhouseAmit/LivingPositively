@@ -2300,7 +2300,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get informationCollectionDisclaimer =>
-      'מידע שנאסף\n\nהאפליקציה אוספת נתונים אנונימיים בלבד, לצורכי ניתוח סטטיסטי ושיפור השירות. נתונים אלה אינם מאפשרים לזהות משתמש מסוים. בין היתר, אנו עשויים לאסוף:\n•נתוני שימוש כלליים באפליקציה (כגון דפים שנצפו, תדירות שימוש).\n• מידע טכני על סוג המכשיר והמערכת (Device type, OS version).\n• נתוני מיקום אנונימיים – נאספים אך ורק לצורכי ניתוח מגמות ושימושים, ללא שיוך למשתמש מזוהה.';
+      'מידע שנאסף\n\nהאפליקציה אוספת נתונים אנונימיים בלבד, לצורכי ניתוח סטטיסטי ושיפור השירות. נתונים אלה אינם מאפשרים לזהות משתמש מסוים. בין היתר, אנו עשויים לאסוף:\n•נתוני שימוש כלליים באפליקציה (כגון דפים שנצפו, תדירות שימוש).\n• מידע טכני על סוג המכשיר והמערכת (Device type, OS version).\n• נתוני מיקום אנונימיים – נאספים אך ורק לצורכי ניתוח מגמות ושימושים, ללא שיוך למשתמש מזוהה.\n\nהאפליקציה כוללת סרטונים מ-YouTube. בעת טעינה של סרטון או של תמונת התצוגה המקדימה שלו, YouTube (Google) עשויה לקבל מידע טכני, כגון כתובת IP, בהתאם למדיניות הפרטיות שלה.';
 
   @override
   String get addingContactDisclaimer =>
@@ -6007,4 +6007,35 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reminderQuickFriend => 'לדבר או לבלות עם חבר.ה';
+
+  @override
+  String get introVideoLabel => 'סרטון ההיכרות של Living Positively';
+
+  @override
+  String get introVideoSkip => 'דילוג';
+
+  @override
+  String get introVideoMute => 'השתקה';
+
+  @override
+  String get introVideoUnmute => 'הפעלת קול';
+
+  @override
+  String get introVideoPlay => 'ניגון';
+
+  @override
+  String get introVideoPause => 'השהיה';
+
+  @override
+  String get introVideoOpen => 'ניגון סרטון ההיכרות';
+
+  @override
+  String get introVideoClose => 'סגירה';
+
+  @override
+  String get introVideoRetry => 'ניסיון חוזר';
+
+  @override
+  String get introVideoFailed =>
+      'אי אפשר לנגן את הסרטון כרגע. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.';
 }

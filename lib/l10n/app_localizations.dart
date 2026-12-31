@@ -1513,7 +1513,7 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
-  /// **'Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n'**
+  /// **'Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n\nThe app includes videos from YouTube. When a video or its preview image loads, YouTube (Google) may receive technical data, such as your IP address, under its own privacy policy.'**
   String get informationCollectionDisclaimer;
 
   ///
@@ -5059,6 +5059,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect with a Friend'**
   String get reminderQuickFriend;
+
+  /// Screen-reader name of the intro video itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Living Positively introduction video'**
+  String get introVideoLabel;
+
+  /// Leaves the onboarding intro video. Wording fixed by issue 476.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introVideoSkip;
+
+  /// Screen-reader label of the sound button while sound is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get introVideoMute;
+
+  /// Screen-reader label of the sound button while the video is muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get introVideoUnmute;
+
+  /// Screen-reader label that resumes the intro video.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get introVideoPlay;
+
+  /// Screen-reader label that pauses the intro video.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get introVideoPause;
+
+  /// Screen-reader label of the intro video thumbnail in About.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the introduction video'**
+  String get introVideoOpen;
+
+  /// Closes the intro video in About.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get introVideoClose;
+
+  /// Tries to play the intro video again in About.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get introVideoRetry;
+
+  /// Shown in About when the intro video fails to play.
+  ///
+  /// In en, this message translates to:
+  /// **'The video can’t be played right now. Check your connection and try again.'**
+  String get introVideoFailed;
 }
 
 class _AppLocalizationsDelegate

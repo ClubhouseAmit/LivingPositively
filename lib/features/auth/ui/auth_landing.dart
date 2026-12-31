@@ -3,7 +3,7 @@ part of '../../../pages/auth_page.dart';
 /// Figma `01 - Login`: logo, intro, sign-in choices and the guest option.
 class _AuthLanding extends StatefulWidget {
   final bool fromNotifications;
-  final Future<void> Function(User user) onSuccess;
+  final _AuthSuccess onSuccess;
   final VoidCallback onSkip;
   final VoidCallback onEmail;
 
@@ -25,7 +25,7 @@ class _AuthLandingState extends LPExtendedState<_AuthLanding>
   String? _errorMessage;
 
   @override
-  Future<void> Function(User) get _socialSuccessCallback => widget.onSuccess;
+  _AuthSuccess get _socialSuccessCallback => widget.onSuccess;
   @override
   void _setSocialLoading(bool v) => setState(() => _isLoading = v);
   @override

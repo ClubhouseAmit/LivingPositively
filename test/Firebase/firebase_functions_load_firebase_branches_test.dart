@@ -152,6 +152,22 @@ void main() {
   tearDown(_uninstallPathProviderMock);
 
   group('loadAppFromFirebase – additional branch coverage', () {
+    test('intro video content is optional and loaded when present', () async {
+      final fake = await _buildFakeFirestore();
+      final appInfo = AppInformation();
+      await loadAppFromFirebase(appInfo, firestore: fake);
+      expect(appInfo.introVideo.onboardingEnabled, isTrue);
+      expect(appInfo.introVideo.hebrewVideoId, 'jAlcO3xol0c');
+
+      await fake.collection('IntroVideo').add({
+        'onboardingEnabled': false,
+        'videoIdHebrew': 'hebrewVideo',
+      });
+      await loadAppFromFirebase(appInfo, firestore: fake);
+      expect(appInfo.introVideo.onboardingEnabled, isFalse);
+      expect(appInfo.introVideo.hebrewVideoId, 'hebrewVideo');
+    });
+
     test('IntroductionFormSecondPage non-mainTitle suffix branch', () async {
       final fake = await _buildFakeFirestore();
       await _addDoc(fake, {

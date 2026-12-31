@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mazilon/features/auth/data/auth_repository.dart';
 import 'package:mazilon/features/feel_good/data/image_picker_repository.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/notifications/data/notification_models.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
 import 'package:mazilon/util/async/global_enums.dart';
@@ -99,6 +100,9 @@ class UserSettingsAccountActions {
       }
       invalidatePendingWrites();
       await userInfo.service.reset();
+      if (GetIt.instance.isRegistered<IntroVideoRepository>()) {
+        await GetIt.instance<IntroVideoRepository>().restoreMarkerAfterReset();
+      }
       await userInfo.reset(localeService.getLocale());
       notificationRepository.restoreJson(null);
     } catch (error, stackTrace) {

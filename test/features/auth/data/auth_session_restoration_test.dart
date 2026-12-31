@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/auth/data/auth_session_restoration.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 import 'package:mazilon/util/userInformation.dart';
@@ -88,6 +89,40 @@ void main() {
   tearDown(() async {
     userInfo.dispose();
     await GetIt.instance.reset();
+  });
+
+  group('restoreAuthenticatedSession and the intro video', () {
+    late IntroVideoRepository introVideo;
+
+    setUp(() {
+      introVideo = IntroVideoRepository(memory);
+      GetIt.instance.registerSingleton<IntroVideoRepository>(introVideo);
+    });
+
+    test('a restored session uses up the chance without the step', () async {
+      final user = _user();
+      when(auth.currentUser).thenReturn(user);
+      await restore(hadMadeGuestDecision: false);
+
+      introVideo.passLogin(showStep: true);
+      expect(introVideo.stepPending, isFalse);
+      await pumpEventQueue();
+      expect(memory.store[IntroVideoRepository.chanceUsedKey], isTrue);
+    });
+
+    test('a fresh install without a session keeps the chance', () async {
+      await restore(hadMadeGuestDecision: false);
+      introVideo.passLogin(showStep: true);
+      expect(introVideo.stepPending, isTrue);
+    });
+
+    test('an updated signed-in install is marked before its saved login state '
+        'is overwritten', () async {
+      memory.store['loggedIn'] = true;
+      await restore(hadMadeGuestDecision: false);
+      introVideo.passLogin(showStep: true);
+      expect(introVideo.stepPending, isFalse);
+    });
   });
 
   group('restoreAuthenticatedSession with a current user', () {

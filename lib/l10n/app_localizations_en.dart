@@ -2302,7 +2302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get informationCollectionDisclaimer =>
-      'Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n';
+      'Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n\nThe app includes videos from YouTube. When a video or its preview image loads, YouTube (Google) may receive technical data, such as your IP address, under its own privacy policy.';
 
   @override
   String get addingContactDisclaimer =>
@@ -6020,4 +6020,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderQuickFriend => 'Connect with a Friend';
+
+  @override
+  String get introVideoLabel => 'Living Positively introduction video';
+
+  @override
+  String get introVideoSkip => 'Skip';
+
+  @override
+  String get introVideoMute => 'Mute';
+
+  @override
+  String get introVideoUnmute => 'Unmute';
+
+  @override
+  String get introVideoPlay => 'Play';
+
+  @override
+  String get introVideoPause => 'Pause';
+
+  @override
+  String get introVideoOpen => 'Play the introduction video';
+
+  @override
+  String get introVideoClose => 'Close';
+
+  @override
+  String get introVideoRetry => 'Retry';
+
+  @override
+  String get introVideoFailed =>
+      'The video can’t be played right now. Check your connection and try again.';
 }
