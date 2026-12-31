@@ -109,10 +109,14 @@ void main() {
             associationsLabel: 'Associations',
             notesLabel: 'Notes',
             sourcesLabel: 'Mood',
-            noDataLabel: 'No data',
             withActivityLabel: 'With activity',
             withoutActivityLabel: 'Without activity',
             associationDisclaimer: 'Association does not mean causation.',
+            lowestMoodLabel: 'Very low',
+            highestMoodLabel: 'Very good',
+            minimumData: _minimumData,
+            omittedCheckIns: _omittedCheckIns,
+            encouragement: 'Keep going',
           ),
           days: <MoodMedicineReportDay>[
             MoodMedicineReportDay(dayLabel: '2026-08-29', moodAverage: 4),
@@ -551,10 +555,14 @@ const MoodMedicineReportLabels _reportLabels = MoodMedicineReportLabels(
   associationsLabel: 'Associations',
   notesLabel: 'Notes',
   sourcesLabel: 'Sources',
-  noDataLabel: 'No data',
   withActivityLabel: 'With activity',
   withoutActivityLabel: 'Without activity',
   associationDisclaimer: 'Association does not mean causation.',
+  lowestMoodLabel: 'Very low',
+  highestMoodLabel: 'Very good',
+  minimumData: _minimumData,
+  omittedCheckIns: _omittedCheckIns,
+  encouragement: 'Keep going',
 );
 
 MoodMedicineReportInput _reportInput({
@@ -601,3 +609,7 @@ MoodMedicineReportInput _reportInput({
         ),
   );
 }
+
+String _minimumData(int count) => '$count so far';
+
+String _omittedCheckIns(int count) => '$count not shown';

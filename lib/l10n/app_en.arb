@@ -2309,6 +2309,22 @@
   "moodMedicineNotesPrivacy": "Off by default. Notes can contain sensitive information and are included only when you turn this on.",
   "moodMedicineNotesExcluded": "Personal notes are not included.",
   "moodMedicineExportSources": "Educational sources",
+  "moodMedicineReportPeriod": "{start} to {end}",
+  "@moodMedicineReportPeriod": {
+    "description": "First and last day of an exported Mood Tracker report.",
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "moodMedicineReportMinimumData": "A few more check-ins and your mood trend will appear here. You have {count} so far.",
+  "@moodMedicineReportMinimumData": {
+    "description": "Shown in an exported report with fewer than three check-ins.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "moodMedicineReportEncouragement": "The more you check in, the more useful this report becomes for you.",
   "moodMedicineExportError": "The report could not be prepared. Please try again.",
   "moodMedicineRetry": "Retry",
   "moodMedicineSaveFailed": "Your check-in was not saved. Your draft is still here.",

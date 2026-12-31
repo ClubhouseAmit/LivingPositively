@@ -340,17 +340,14 @@ final class MoodMedicineReportPresentation {
   /// Creates localized report and activity-label presentation data.
   MoodMedicineReportPresentation({
     required this.title,
-    required Map<MoodMedicineInsightRange, String> rangeLabels,
+    required this.periodLabelFor,
     required this.labels,
     required Map<String, String> defaultActivityLabels,
     required List<MoodMedicineReportSource> sources,
     required this.textDirection,
     required this.dayLabelFor,
     this.fileNameStem = 'mood-medicine-report',
-  }) : rangeLabels = UnmodifiableMapView<MoodMedicineInsightRange, String>(
-         Map<MoodMedicineInsightRange, String>.from(rangeLabels),
-       ),
-       defaultActivityLabels = UnmodifiableMapView<String, String>(
+  }) : defaultActivityLabels = UnmodifiableMapView<String, String>(
          Map<String, String>.from(defaultActivityLabels),
        ),
        sources = List<MoodMedicineReportSource>.unmodifiable(sources);
@@ -358,8 +355,8 @@ final class MoodMedicineReportPresentation {
   /// Localized report title.
   final String title;
 
-  /// Localized names for each supported insight range.
-  final Map<MoodMedicineInsightRange, String> rangeLabels;
+  /// Writes the first and last day of the period, or the only day once.
+  final String Function(DateTime start, DateTime end) periodLabelFor;
 
   /// Localized report section labels.
   final MoodMedicineReportLabels labels;

@@ -102,9 +102,7 @@ abstract final class MoodMedicineInsights {
     required MoodMedicineInsightRange range,
     required DateTime anchor,
   }) {
-    final DateTime localAnchor = anchor.toLocal();
-    final DateTime start = _rangeStart(range, localAnchor);
-    final DateTime end = _startOfDay(localAnchor);
+    final (:DateTime start, :DateTime end) = periodFor(range, anchor);
     final int? limit = range == MoodMedicineInsightRange.year
         ? maxYearTrendPoints
         : null;
@@ -176,9 +174,7 @@ abstract final class MoodMedicineInsights {
     required MoodMedicineInsightRange range,
     required DateTime anchor,
   }) {
-    final DateTime localAnchor = anchor.toLocal();
-    final DateTime start = _rangeStart(range, localAnchor);
-    final DateTime end = _startOfDay(localAnchor);
+    final (:DateTime start, :DateTime end) = periodFor(range, anchor);
     return dailySummaries(entries)
         .where((MoodMedicineDailySummary summary) {
           return _isDayInRange(summary.dayKey, start: start, end: end);
@@ -242,6 +238,15 @@ abstract final class MoodMedicineInsights {
     });
     return List<MoodMedicineAssociation>.unmodifiable(result);
   }
+
+  /// The first and last day of [range], which ends on the day of [anchor].
+  static ({DateTime start, DateTime end}) periodFor(
+    MoodMedicineInsightRange range,
+    DateTime anchor,
+  ) => (
+    start: _rangeStart(range, anchor.toLocal()),
+    end: _startOfDay(anchor.toLocal()),
+  );
 
   static DateTime _rangeStart(MoodMedicineInsightRange range, DateTime anchor) {
     final DateTime day = _startOfDay(anchor);

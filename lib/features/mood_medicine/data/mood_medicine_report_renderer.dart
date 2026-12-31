@@ -1,23 +1,34 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart' show immutable, visibleForTesting;
 import 'package:flutter/services.dart';
+import 'package:mazilon/design_system/tokens/spacing.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw; // TODO: 0.11 move PDF widgets into ui/
 
 import 'mood_medicine_report_models.dart';
+import 'mood_medicine_report_pdf_graph.dart';
+import 'mood_medicine_report_text.dart';
+
+export 'mood_medicine_png_report_renderer.dart';
+
+const double _pdfMargin = 36;
 
 /// Builds an accessible, multi-page PDF from a renderer-agnostic report DTO.
 class MoodMedicinePdfReportRenderer {
   const MoodMedicinePdfReportRenderer({
     this.fontAsset = 'assets/fonts/CALIBRI.TTF',
+    this.emojiFontAsset = 'assets/fonts/NotoEmoji-Regular.ttf',
   });
 
   final String fontAsset;
 
+  /// Draws, in one color, the emoji that [fontAsset] doesn't have.
+  final String emojiFontAsset;
+
   Future<Uint8List> render(MoodMedicineReportInput input) async {
     final fontData = await rootBundle.load(fontAsset);
     final font = pw.Font.ttf(fontData.buffer.asByteData());
+    final emojiFont = pw.Font.ttf(await rootBundle.load(emojiFontAsset));
+    final logo = await rootBundle.load(moodMedicineReportLogoAsset);
     final textDirection = input.isRtl
         ? pw.TextDirection.rtl
         : pw.TextDirection.ltr;
@@ -31,35 +42,38 @@ class MoodMedicinePdfReportRenderer {
     document.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(36),
+        margin: const pw.EdgeInsets.all(_pdfMargin),
+        textDirection: textDirection,
+        theme: pw.ThemeData.withFont(
+          base: font,
+          fontFallback: <pw.Font>[emojiFont],
+        ),
         build: (_) => <pw.Widget>[
-          pw.Directionality(
-            textDirection: textDirection,
-            child: _buildPdfHeader(
-              input: input,
-              font: font,
-              alignment: alignment,
-              textAlign: textAlign,
-            ),
+          _buildPdfHeader(
+            input: input,
+            logo: pw.MemoryImage(logo.buffer.asUint8List()),
+            alignment: alignment,
+            textAlign: textAlign,
           ),
+          if (input.graph case final graph?) ...<pw.Widget>[
+            _buildPdfGraph(input, graph),
+            pw.SizedBox(height: AppSpacing.sm),
+            if (graph.activities.isNotEmpty) _buildPdfLegend(graph),
+          ],
+          _buildPdfMessages(input.messages, alignment, textAlign),
           for (final MoodMedicinePdfContentCard card in contentPlan.cards)
-            pw.Directionality(
-              textDirection: textDirection,
-              child: switch (card.kind) {
-                MoodMedicinePdfContentCardKind.section => _buildPdfSection(
-                  card: card,
-                  font: font,
-                  alignment: alignment,
-                  textAlign: textAlign,
-                ),
-                MoodMedicinePdfContentCardKind.source => _buildPdfSourceCard(
-                  card: card,
-                  font: font,
-                  alignment: alignment,
-                  textAlign: textAlign,
-                ),
-              },
-            ),
+            switch (card.kind) {
+              MoodMedicinePdfContentCardKind.section => _buildPdfSection(
+                card: card,
+                alignment: alignment,
+                textAlign: textAlign,
+              ),
+              MoodMedicinePdfContentCardKind.source => _buildPdfSourceCard(
+                card: card,
+                alignment: alignment,
+                textAlign: textAlign,
+              ),
+            },
         ],
       ),
     );
@@ -158,41 +172,170 @@ class MoodMedicinePdfReportRenderer {
     return MoodMedicinePdfContentPlan(cards: cards);
   }
 
+  /// The title and dates at the reading start, the logo at the other corner.
   pw.Widget _buildPdfHeader({
     required MoodMedicineReportInput input,
-    required pw.Font font,
+    required pw.ImageProvider logo,
     required pw.Alignment alignment,
     required pw.TextAlign textAlign,
   }) {
     return pw.Container(
-      margin: const pw.EdgeInsets.only(bottom: 20),
-      child: pw.Column(
-        mainAxisSize: pw.MainAxisSize.min,
-        crossAxisAlignment: input.isRtl
-            ? pw.CrossAxisAlignment.end
-            : pw.CrossAxisAlignment.start,
+      margin: const pw.EdgeInsets.only(bottom: AppSpacing.lg),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: <pw.Widget>[
-          pw.Align(
-            alignment: alignment,
-            child: pw.Text(
-              _softWrapReportText(input.title),
-              style: pw.TextStyle(font: font, fontSize: 24),
-              textAlign: textAlign,
+          pw.Expanded(
+            child: pw.Column(
+              mainAxisSize: pw.MainAxisSize.min,
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+              children: <pw.Widget>[
+                pw.Align(
+                  alignment: alignment,
+                  child: pw.Text(
+                    _pdfText(input.title),
+                    style: pw.TextStyle(fontSize: 24),
+                    textAlign: textAlign,
+                  ),
+                ),
+                pw.SizedBox(height: AppSpacing.sm),
+                pw.Align(
+                  alignment: alignment,
+                  child: pw.Text(
+                    _pdfText(input.dateRangeLabel),
+                    style: pw.TextStyle(fontSize: 12),
+                    textAlign: textAlign,
+                  ),
+                ),
+              ],
             ),
           ),
-          pw.SizedBox(height: 8),
-          pw.Align(
-            alignment: alignment,
-            child: pw.Text(
-              _softWrapReportText(input.dateRangeLabel),
-              style: pw.TextStyle(font: font, fontSize: 12),
-              textAlign: textAlign,
-            ),
-          ),
+          pw.SizedBox(width: AppSpacing.lg),
+          pw.Image(logo, height: 58),
         ],
       ),
     );
   }
+
+  pw.Widget _buildPdfGraph(
+    MoodMedicineReportInput input,
+    MoodMedicineReportGraph graph,
+  ) {
+    const labelHeight = 24.0;
+    final layout = MoodMedicineReportGraphLayout(
+      graph: graph,
+      width: PdfPageFormat.a4.width - _pdfMargin * 2,
+      scale: 1,
+      isRtl: input.isRtl,
+    );
+    return pw.SizedBox(
+      width: layout.width,
+      height: layout.height,
+      child: pw.Stack(
+        children: <pw.Widget>[
+          pw.CustomPaint(
+            size: PdfPoint(layout.width, layout.height),
+            painter: (canvas, _) => paintReportGraphPdf(canvas, layout),
+          ),
+          for (final (label, y) in [
+            (input.labels.highestMoodLabel, layout.gridLines.first),
+            (input.labels.lowestMoodLabel, layout.gridLines.last),
+          ])
+            pw.Positioned(
+              left: input.isRtl ? layout.width - layout.labelWidth : 0,
+              top: y - labelHeight / 2,
+              child: pw.Container(
+                width: layout.labelWidth,
+                height: labelHeight,
+                alignment: input.isRtl
+                    ? pw.Alignment.centerRight
+                    : pw.Alignment.centerLeft,
+                child: pw.Text(
+                  _pdfText(label),
+                  style: pw.TextStyle(fontSize: 10),
+                  textDirection: input.isRtl
+                      ? pw.TextDirection.rtl
+                      : pw.TextDirection.ltr,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Names every activity next to its color.
+  pw.Widget _buildPdfLegend(MoodMedicineReportGraph graph) {
+    const swatch = 10.0;
+    const gap = 5.0;
+    return pw.Wrap(
+      spacing: gap * 3,
+      runSpacing: gap,
+      children: <pw.Widget>[
+        for (final activity in graph.activities)
+          pw.Row(
+            mainAxisSize: pw.MainAxisSize.min,
+            children: <pw.Widget>[
+              pw.Container(
+                width: swatch,
+                height: swatch,
+                color: pdfColorOf(activity.color),
+              ),
+              pw.SizedBox(width: gap),
+              pw.ConstrainedBox(
+                constraints: pw.BoxConstraints(
+                  maxWidth:
+                      PdfPageFormat.a4.width - _pdfMargin * 2 - swatch - gap,
+                ),
+                child: pw.Text(
+                  _pdfText(activity.label),
+                  style: pw.TextStyle(fontSize: 10),
+                  // The full name is in the sections below. One that filled
+                  // more than a page here would stop the export.
+                  maxLines: 3,
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _buildPdfMessages(
+    List<String> messages,
+    pw.Alignment alignment,
+    pw.TextAlign textAlign,
+  ) {
+    return pw.Container(
+      margin: const pw.EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: <pw.Widget>[
+          for (final message in messages)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: AppSpacing.sm),
+              child: pw.Align(
+                alignment: alignment,
+                child: pw.Text(
+                  _pdfText(message),
+                  style: pw.TextStyle(fontSize: 11),
+                  textAlign: textAlign,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The PDF fonts have no glyphs for the invisible characters that style or
+  /// join emoji, and would print them and skin tones as separate boxes.
+  static final RegExp _emojiModifiers = RegExp(
+    r'[\u200D\uFE0E\uFE0F\u20E3\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]',
+    unicode: true,
+  );
+
+  String _pdfText(String text) =>
+      softWrapReportText(text).replaceAll(_emojiModifiers, '');
 
   /// Limits one unbroken report line to a card-friendly amount of text while
   /// preserving the visible content and preferring whitespace/soft-wrap marks.
@@ -235,7 +378,6 @@ class MoodMedicinePdfReportRenderer {
 
   pw.Widget _buildPdfSection({
     required MoodMedicinePdfContentCard card,
-    required pw.Font font,
     required pw.Alignment alignment,
     required pw.TextAlign textAlign,
   }) {
@@ -253,8 +395,8 @@ class MoodMedicinePdfReportRenderer {
           pw.Align(
             alignment: alignment,
             child: pw.Text(
-              _softWrapReportText(card.heading!),
-              style: pw.TextStyle(font: font, fontSize: 16),
+              _pdfText(card.heading!),
+              style: pw.TextStyle(fontSize: 16),
               textAlign: textAlign,
             ),
           ),
@@ -263,8 +405,8 @@ class MoodMedicinePdfReportRenderer {
             pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 4),
               child: pw.Text(
-                _softWrapReportText(fragment.text),
-                style: pw.TextStyle(font: font, fontSize: 11),
+                _pdfText(fragment.text),
+                style: pw.TextStyle(fontSize: 11),
                 textAlign: textAlign,
               ),
             ),
@@ -275,7 +417,6 @@ class MoodMedicinePdfReportRenderer {
 
   pw.Widget _buildPdfSourceCard({
     required MoodMedicinePdfContentCard card,
-    required pw.Font font,
     required pw.Alignment alignment,
     required pw.TextAlign textAlign,
   }) {
@@ -294,8 +435,8 @@ class MoodMedicinePdfReportRenderer {
             pw.Align(
               alignment: alignment,
               child: pw.Text(
-                _softWrapReportText(card.heading!),
-                style: pw.TextStyle(font: font, fontSize: 16),
+                _pdfText(card.heading!),
+                style: pw.TextStyle(fontSize: 16),
                 textAlign: textAlign,
               ),
             ),
@@ -307,18 +448,18 @@ class MoodMedicinePdfReportRenderer {
               child: switch (fragment.kind) {
                 MoodMedicinePdfContentFragmentKind.line ||
                 MoodMedicinePdfContentFragmentKind.title => pw.Text(
-                  _softWrapReportText(fragment.text),
-                  style: pw.TextStyle(font: font, fontSize: 11),
+                  _pdfText(fragment.text),
+                  style: pw.TextStyle(fontSize: 11),
                   textAlign: textAlign,
                 ),
                 MoodMedicinePdfContentFragmentKind.description => pw.Text(
-                  _softWrapReportText(fragment.text),
-                  style: pw.TextStyle(font: font, fontSize: 10),
+                  _pdfText(fragment.text),
+                  style: pw.TextStyle(fontSize: 10),
                   textAlign: textAlign,
                 ),
                 MoodMedicinePdfContentFragmentKind.url => pw.Directionality(
                   textDirection: pw.TextDirection.ltr,
-                  child: _buildSourceUrl(fragment, font),
+                  child: _buildSourceUrl(fragment),
                 ),
               },
             ),
@@ -327,13 +468,10 @@ class MoodMedicinePdfReportRenderer {
     );
   }
 
-  pw.Widget _buildSourceUrl(
-    MoodMedicinePdfContentFragment fragment,
-    pw.Font font,
-  ) {
+  pw.Widget _buildSourceUrl(MoodMedicinePdfContentFragment fragment) {
     final url = pw.Text(
-      _softWrapReportText(fragment.text),
-      style: pw.TextStyle(font: font, fontSize: 9, color: PdfColors.blue),
+      _pdfText(fragment.text),
+      style: pw.TextStyle(fontSize: 9, color: PdfColors.blue),
       textAlign: pw.TextAlign.left,
     );
     if (fragment.urlDestination == null) {
@@ -401,228 +539,4 @@ final class MoodMedicinePdfContentFragment {
 
   /// The full safe HTTPS destination, retained while visible URL text splits.
   final String? urlDestination;
-}
-
-/// Renders the same report content as a portable PNG without relying on a
-/// screenshot of the dashboard widget tree.
-class MoodMedicinePngReportRenderer {
-  const MoodMedicinePngReportRenderer({
-    this.width = 1200,
-    this.horizontalPadding = 60,
-    this.maxImageHeight = 16000,
-  }) : assert(width > 0),
-       assert(horizontalPadding >= 0),
-       assert(width > horizontalPadding * 2),
-       assert(maxImageHeight > 0);
-
-  final double width;
-  final double horizontalPadding;
-  final int maxImageHeight;
-
-  /// The height/width ratio of a portrait A4 page.
-  static const double a4PortraitAspectRatio = 297 / 210;
-
-  Future<Uint8List> render(MoodMedicineReportInput input) async {
-    // This small raster buffer keeps antialiased glyphs inside the configured
-    // safe margin when the logical canvas is encoded as a PNG.
-    final contentInset = horizontalPadding + 2;
-    final textWidth = width - (contentInset * 2);
-    final lines = _buildLines(input);
-    final paragraphs = <_PngParagraph>[
-      for (final line in lines)
-        _PngParagraph(
-          _paragraphFor(
-            line: line,
-            textWidth: textWidth,
-            textDirection: input.textDirection,
-          ),
-          line.bottomSpacing,
-        ),
-    ];
-    final contentHeight =
-        paragraphs.fold<double>(
-          contentInset,
-          (height, paragraph) =>
-              height + paragraph.paragraph.height + paragraph.bottomSpacing,
-        ) +
-        contentInset;
-    final minimumA4PortraitHeight = width * a4PortraitAspectRatio;
-    final logicalImageHeight = contentHeight < minimumA4PortraitHeight
-        ? minimumA4PortraitHeight
-        : contentHeight;
-    if (logicalImageHeight > maxImageHeight) {
-      throw MoodMedicinePngReportTooLargeException(maxImageHeight);
-    }
-    final imageHeight = logicalImageHeight.ceilToDouble();
-
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    canvas.drawRect(
-      ui.Rect.fromLTWH(0, 0, width, imageHeight),
-      ui.Paint()..color = const ui.Color(0xfffdfbf7),
-    );
-
-    canvas.save();
-    canvas.clipRect(
-      ui.Rect.fromLTRB(
-        contentInset,
-        contentInset,
-        width - contentInset,
-        imageHeight - contentInset,
-      ),
-    );
-    var y = contentInset;
-    for (final paragraph in paragraphs) {
-      canvas.drawParagraph(paragraph.paragraph, ui.Offset(contentInset, y));
-      y += paragraph.paragraph.height + paragraph.bottomSpacing;
-    }
-    canvas.restore();
-
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(width.ceil(), imageHeight.toInt());
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    picture.dispose();
-    if (byteData == null) {
-      throw StateError('Could not encode the mood medicine PNG report.');
-    }
-    return Uint8List.fromList(byteData.buffer.asUint8List());
-  }
-
-  List<_PngLine> _buildLines(MoodMedicineReportInput input) {
-    return <_PngLine>[
-      _PngLine(
-        input.title,
-        fontSize: 32,
-        color: const ui.Color(0xff352c22),
-        bottomSpacing: 8,
-        isHeading: true,
-      ),
-      _PngLine(
-        input.dateRangeLabel,
-        fontSize: 17,
-        color: const ui.Color(0xff625a50),
-        bottomSpacing: 28,
-      ),
-      for (final section in input.buildSections()) ...<_PngLine>[
-        _PngLine(
-          section.heading,
-          fontSize: 22,
-          color: const ui.Color(0xff5d4531),
-          bottomSpacing: 8,
-          isHeading: true,
-        ),
-        for (final line in section.lines)
-          _PngLine(
-            line,
-            fontSize: 16,
-            color: const ui.Color(0xff352c22),
-            bottomSpacing: 8,
-          ),
-        _PngLine('', fontSize: 1, bottomSpacing: 12),
-      ],
-    ];
-  }
-
-  ui.Paragraph _paragraphFor({
-    required _PngLine line,
-    required double textWidth,
-    required ui.TextDirection textDirection,
-  }) {
-    final textAlign = textDirection == ui.TextDirection.rtl
-        ? ui.TextAlign.right
-        : ui.TextAlign.left;
-    final builder =
-        ui.ParagraphBuilder(
-            ui.ParagraphStyle(
-              textAlign: textAlign,
-              textDirection: textDirection,
-            ),
-          )
-          ..pushStyle(
-            ui.TextStyle(
-              color: line.color,
-              fontSize: line.fontSize,
-              fontWeight: line.isHeading
-                  ? ui.FontWeight.w600
-                  : ui.FontWeight.w400,
-            ),
-          )
-          ..addText(_softWrapReportText(line.text));
-    return builder.build()..layout(ui.ParagraphConstraints(width: textWidth));
-  }
-}
-
-/// A single PNG cannot safely remain both legible and within common canvas
-/// limits for arbitrarily long notes. Callers can offer the PDF alternative.
-class MoodMedicinePngReportTooLargeException implements Exception {
-  const MoodMedicinePngReportTooLargeException(this.maxImageHeight);
-
-  final int maxImageHeight;
-}
-
-class _PngParagraph {
-  const _PngParagraph(this.paragraph, this.bottomSpacing);
-
-  final ui.Paragraph paragraph;
-  final double bottomSpacing;
-}
-
-class _PngLine {
-  const _PngLine(
-    this.text, {
-    required this.fontSize,
-    required this.bottomSpacing,
-    this.color = const ui.Color(0xff352c22),
-    this.isHeading = false,
-  });
-
-  final String text;
-  final double fontSize;
-  final double bottomSpacing;
-  final ui.Color color;
-  final bool isHeading;
-}
-
-const String _zeroWidthSpace = '\u200B';
-
-/// Adds invisible opportunities around URL punctuation and inside unusually
-/// long unbroken tokens. This preserves the visible report text while keeping
-/// PDF and PNG content inside their safe horizontal margins in both directions.
-String _softWrapReportText(String text) {
-  const int maximumUnbrokenRun = 28;
-  const Set<int> breakAfterRunes = <int>{
-    0x0023, // #
-    0x0025, // %
-    0x0026, // &
-    0x002d, // -
-    0x002e, // .
-    0x002f, // /
-    0x003a, // :
-    0x003d, // =
-    0x003f, // ?
-    0x005f, // _
-    0x007e, // ~
-  };
-  final StringBuffer buffer = StringBuffer();
-  var unbrokenRunLength = 0;
-
-  for (final int rune in text.runes) {
-    buffer.writeCharCode(rune);
-    if (rune == 0x000a || rune == 0x000d || rune == 0x0020 || rune == 0x0009) {
-      unbrokenRunLength = 0;
-      continue;
-    }
-    if (rune == 0x200b || breakAfterRunes.contains(rune)) {
-      buffer.write(_zeroWidthSpace);
-      unbrokenRunLength = 0;
-      continue;
-    }
-    unbrokenRunLength += 1;
-    if (unbrokenRunLength >= maximumUnbrokenRun) {
-      buffer.write(_zeroWidthSpace);
-      unbrokenRunLength = 0;
-    }
-  }
-  return buffer.toString();
 }

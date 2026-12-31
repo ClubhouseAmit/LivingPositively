@@ -80,7 +80,7 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
       return;
     }
     _viewModel.setReportPresentation(
-      _reportPresentation(AppLocalizations.of(context)!),
+      _reportPresentation(this, AppLocalizations.of(context)!),
     );
   }
 
@@ -247,40 +247,6 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
 
   List<MoodMedicineActivityContent> _activities(AppLocalizations l10n) =>
       MoodMedicineContent.activities(l10n);
-
-  MoodMedicineReportPresentation _reportPresentation(AppLocalizations l10n) {
-    final List<MoodMedicineActivityContent> activities = _activities(l10n);
-    final Map<String, MoodMedicineReportSource> sources =
-        <String, MoodMedicineReportSource>{
-          for (final MoodMedicineActivityContent activity in activities)
-            activity.sourceUri.toString(): MoodMedicineReportSource(
-              title: activity.sourceLabel,
-              url: activity.sourceUri,
-            ),
-        };
-    return MoodMedicineReportPresentation(
-      title: l10n.moodMedicineExportReportTitle,
-      rangeLabels: _rangeLabels(l10n),
-      labels: MoodMedicineReportLabels(
-        moodLabel: l10n.moodMedicineTrend,
-        activitiesLabel: l10n.moodMedicineActivities,
-        associationsLabel: l10n.moodMedicineAssociation,
-        notesLabel: l10n.moodMedicineIncludeNotes,
-        sourcesLabel: l10n.moodMedicineExportSources,
-        noDataLabel: l10n.moodMedicineNoEntries,
-        withActivityLabel: l10n.moodMedicineWithActivity,
-        withoutActivityLabel: l10n.moodMedicineWithoutActivity,
-        associationDisclaimer: l10n.moodMedicineAssociationNotCausation,
-      ),
-      defaultActivityLabels: <String, String>{
-        for (final MoodMedicineActivityContent activity in activities)
-          activity.id: activity.label,
-      },
-      sources: sources.values.toList(growable: false),
-      textDirection: Directionality.of(context),
-      dayLabelFor: (String key) => key,
-    );
-  }
 
   Map<String, String> _emotionLabels(AppLocalizations l10n) => <String, String>{
     'calm': l10n.moodMedicineEmotionCalm,
@@ -540,6 +506,7 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
       }
     });
   }
+
   Future<void> _openCheckInSheet({bool leavePageOnDismiss = false}) async {
     if (!mounted || _checkInSheetOpen) {
       return;
@@ -560,6 +527,7 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
       await Navigator.of(context).maybePop();
     }
   }
+
   void _popCheckInSheet() {
     if (!_checkInSheetOpen || !mounted) {
       return;
