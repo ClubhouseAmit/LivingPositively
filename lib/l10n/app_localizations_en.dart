@@ -5254,6 +5254,150 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moodMedicineEmotionEnergized => 'Energized';
 
   @override
+  String get moodMedicineManageEmotions => 'Manage emotions';
+
+  @override
+  String get moodMedicineEmotionsInList => 'In your list';
+
+  @override
+  String get moodMedicineMoreEmotions => 'More emotions';
+
+  @override
+  String get moodMedicineCustomEmotions => 'Your emotions';
+
+  @override
+  String get moodMedicineAdd => 'Add';
+
+  @override
+  String get moodMedicineAddCustomEmotion => 'Add personal emotion';
+
+  @override
+  String get moodMedicineEditCustomEmotion => 'Edit personal emotion';
+
+  @override
+  String get moodMedicineEmotionName => 'Emotion name';
+
+  @override
+  String get moodMedicineEmotionNameRequired => 'Enter an emotion name.';
+
+  @override
+  String get moodMedicineEmotionDuplicate =>
+      'This emotion already exists. If you don\'t see it in your list, look under \"More emotions\".';
+
+  @override
+  String get moodMedicineDeleteEmotionTitle => 'Delete this emotion?';
+
+  @override
+  String get moodMedicineDeleteEmotionBody =>
+      'It will no longer appear in future check-ins. Past check-ins keep its saved name.';
+
+  @override
+  String get moodMedicineDeleteEmotionConfirm => 'Delete emotion';
+
+  @override
+  String get moodMedicineEmotionsEmpty =>
+      'No emotions in your list. You can add some in \"Manage emotions\".';
+
+  @override
+  String get moodMedicineActivityIcon => 'Icon';
+
+  @override
+  String get moodMedicineActivityIconDefault => 'Heart (default)';
+
+  @override
+  String get moodMedicineActivityColor => 'Color';
+
+  @override
+  String get moodMedicineColorGrey => 'Grey';
+
+  @override
+  String get moodMedicineColorPurple => 'Purple';
+
+  @override
+  String get moodMedicineColorBlue => 'Blue';
+
+  @override
+  String get moodMedicineColorGreen => 'Green';
+
+  @override
+  String get moodMedicineColorOrange => 'Orange';
+
+  @override
+  String get moodMedicineColorRed => 'Red';
+
+  @override
+  String get moodMedicineEmotionJoyful => 'Joyful';
+
+  @override
+  String get moodMedicineEmotionContent => 'Content';
+
+  @override
+  String get moodMedicineEmotionProud => 'Proud';
+
+  @override
+  String get moodMedicineEmotionLoved => 'Loved';
+
+  @override
+  String get moodMedicineEmotionConnected => 'Connected';
+
+  @override
+  String get moodMedicineEmotionExcited => 'Excited';
+
+  @override
+  String get moodMedicineEmotionMotivated => 'Motivated';
+
+  @override
+  String get moodMedicineEmotionRelieved => 'Relieved';
+
+  @override
+  String get moodMedicineEmotionPeaceful => 'Peaceful';
+
+  @override
+  String get moodMedicineEmotionCurious => 'Curious';
+
+  @override
+  String get moodMedicineEmotionInspired => 'Inspired';
+
+  @override
+  String get moodMedicineEmotionConfident => 'Confident';
+
+  @override
+  String get moodMedicineEmotionAngry => 'Angry';
+
+  @override
+  String get moodMedicineEmotionFrustrated => 'Frustrated';
+
+  @override
+  String get moodMedicineEmotionStressed => 'Stressed';
+
+  @override
+  String get moodMedicineEmotionDisappointed => 'Disappointed';
+
+  @override
+  String get moodMedicineEmotionHurt => 'Hurt';
+
+  @override
+  String get moodMedicineEmotionInsecure => 'Insecure';
+
+  @override
+  String get moodMedicineEmotionConfused => 'Confused';
+
+  @override
+  String get moodMedicineEmotionFearful => 'Fearful';
+
+  @override
+  String get moodMedicineEmotionBored => 'Bored';
+
+  @override
+  String get moodMedicineEmotionEmpty => 'Empty';
+
+  @override
+  String get moodMedicineEmotionRestless => 'Restless';
+
+  @override
+  String get moodMedicineEmotionGuilt => 'Guilt';
+
+  @override
   String get moodMedicineOptionalNote => 'Optional note';
 
   @override

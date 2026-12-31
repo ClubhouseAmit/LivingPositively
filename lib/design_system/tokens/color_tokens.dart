@@ -33,6 +33,16 @@ enum AppColorTokens {
     notificationsSuccessContent: AppColors.notificationsSuccessContent,
     notificationsWarningBg: AppColors.notificationsWarningBg,
     notificationsWarningContent: AppColors.notificationsWarningContent,
+    planProfessional: AppColors.planProfessional,
+    planProfessionalContainer: AppColors.planProfessionalContainer,
+    planSupport: AppColors.planSupport,
+    planSupportContainer: AppColors.planSupportContainer,
+    planTrigger: AppColors.planTrigger,
+    planTriggerContainer: AppColors.planTriggerContainer,
+    planWarning: AppColors.planWarning,
+    planWarningContainer: AppColors.planWarningContainer,
+    planWellness: AppColors.planWellness,
+    planWellnessContainer: AppColors.planWellnessContainer,
     surfaceCanvas: AppColors.surfaceCanvas,
     surfaceDisabled: AppColors.surfaceDisabled,
     surfaceRaised: AppColors.surfaceRaised,
@@ -63,6 +73,16 @@ enum AppColorTokens {
     notificationsSuccessContent: AppColors.darkNotificationsSuccessContent,
     notificationsWarningBg: AppColors.darkNotificationsWarningBg,
     notificationsWarningContent: AppColors.darkNotificationsWarningContent,
+    planProfessional: AppColors.darkPlanProfessional,
+    planProfessionalContainer: AppColors.darkPlanProfessionalContainer,
+    planSupport: AppColors.darkPlanSupport,
+    planSupportContainer: AppColors.darkPlanSupportContainer,
+    planTrigger: AppColors.darkPlanTrigger,
+    planTriggerContainer: AppColors.darkPlanTriggerContainer,
+    planWarning: AppColors.darkPlanWarning,
+    planWarningContainer: AppColors.darkPlanWarningContainer,
+    planWellness: AppColors.darkPlanWellness,
+    planWellnessContainer: AppColors.darkPlanWellnessContainer,
     surfaceCanvas: AppColors.darkSurfaceCanvas,
     surfaceDisabled: AppColors.darkSurfaceDisabled,
     surfaceRaised: AppColors.darkSurfaceRaised,
@@ -94,6 +114,16 @@ enum AppColorTokens {
     required this.notificationsSuccessContent,
     required this.notificationsWarningBg,
     required this.notificationsWarningContent,
+    required this.planProfessional,
+    required this.planProfessionalContainer,
+    required this.planSupport,
+    required this.planSupportContainer,
+    required this.planTrigger,
+    required this.planTriggerContainer,
+    required this.planWarning,
+    required this.planWarningContainer,
+    required this.planWellness,
+    required this.planWellnessContainer,
     required this.surfaceCanvas,
     required this.surfaceDisabled,
     required this.surfaceRaised,
@@ -124,6 +154,16 @@ enum AppColorTokens {
   final Color notificationsSuccessContent;
   final Color notificationsWarningBg;
   final Color notificationsWarningContent;
+  final Color planProfessional;
+  final Color planProfessionalContainer;
+  final Color planSupport;
+  final Color planSupportContainer;
+  final Color planTrigger;
+  final Color planTriggerContainer;
+  final Color planWarning;
+  final Color planWarningContainer;
+  final Color planWellness;
+  final Color planWellnessContainer;
   final Color surfaceCanvas;
   final Color surfaceDisabled;
   final Color surfaceRaised;

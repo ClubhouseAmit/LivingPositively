@@ -9,12 +9,19 @@ import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_models.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_delivery_types.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_models.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_activity_look.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_content.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_emotions.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_insights.dart';
 import 'package:mazilon/pages/mood_medicine_report_preview_page.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_trend_chart.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_model.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_state.dart';
+import 'package:mazilon/features/mood_medicine/ui/widgets/activity_icon.dart';
+import 'package:mazilon/features/mood_medicine/ui/widgets/activity_manager.dart';
+import 'package:mazilon/features/mood_medicine/ui/widgets/compact_button.dart';
+import 'package:mazilon/features/mood_medicine/ui/widgets/emotion_manager.dart';
+import 'package:mazilon/features/mood_medicine/ui/widgets/manager_sheet.dart';
 import 'package:mazilon/features/shell/ui/persistence_retry_snack_bar.dart';
 import 'package:mazilon/features/shell/ui/styles.dart';
 import 'package:mazilon/util/async/app_theme.dart';
@@ -216,9 +223,15 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
   }
 
   Future<void> _retryFailedWriteAsync() async {
+    // A list change retried from a manager must not close the open check-in.
+    final bool isCheckIn =
+        _viewModel.readyState?.persistence.pendingCheckInDraft != null;
     final bool saved = await _viewModel.retryLastWrite();
     if (saved) {
-      _popCheckInSheet();
+      if (isCheckIn) {
+        _popCheckInSheet();
+      }
+      _removeFailureOverlay();
       return;
     }
     if (mounted && _viewModel.readyState?.persistence.hasPendingWrite == true) {
@@ -281,19 +294,6 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
       dayLabelFor: (String key) => key,
     );
   }
-
-  Map<String, String> _emotionLabels(AppLocalizations l10n) => <String, String>{
-    'calm': l10n.moodMedicineEmotionCalm,
-    'sad': l10n.moodMedicineEmotionSad,
-    'anxious': l10n.moodMedicineEmotionAnxious,
-    'irritated': l10n.moodMedicineEmotionIrritated,
-    'tired': l10n.moodMedicineEmotionTired,
-    'grateful': l10n.moodMedicineEmotionGrateful,
-    'hopeful': l10n.moodMedicineEmotionHopeful,
-    'overwhelmed': l10n.moodMedicineEmotionOverwhelmed,
-    'lonely': l10n.moodMedicineEmotionLonely,
-    'energized': l10n.moodMedicineEmotionEnergized,
-  };
 
   List<_MoodOption> _moodOptions(AppLocalizations l10n) => <_MoodOption>[
     _MoodOption(
@@ -362,48 +362,17 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
     ).format(DateTime(year, month, day));
   }
 
-  Future<void> _openActivityManager() => buildMoodMedicineActivityManager(this);
+  Future<void> _openActivityManager() => showManagerSheet(
+    context: context,
+    viewModel: _viewModel,
+    child: const ActivityManager(),
+  );
 
-  Future<void> _showActivityEditor({MoodMedicineCustomActivity? activity}) {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogContext) => _ActivityEditorDialog(
-        activity: activity,
-        l10n: AppLocalizations.of(context)!,
-        viewModel: _viewModel,
-      ),
-    );
-  }
-
-  Future<void> _confirmDeleteActivity(
-    MoodMedicineCustomActivity activity,
-  ) async {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(l10n.moodMedicineDeleteActivityTitle),
-        content: Text(l10n.moodMedicineDeleteActivityBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.moodMedicineCancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialogContext).colorScheme.error,
-              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.moodMedicineDeleteActivityConfirm),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
-      await _viewModel.deleteCustomActivity(activity.id);
-    }
-  }
+  Future<void> _openEmotionManager() => showManagerSheet(
+    context: context,
+    viewModel: _viewModel,
+    child: const EmotionManager(),
+  );
 
   Future<void> _openActivityEducation(
     MoodMedicineActivityContent activity,
@@ -647,141 +616,27 @@ class _MoodOption {
   final String label;
 }
 
-class _ActivityEditorDialog extends StatefulWidget {
-  const _ActivityEditorDialog({
-    required this.activity,
-    required this.l10n,
-    required this.viewModel,
-  });
-
-  final MoodMedicineCustomActivity? activity;
-  final AppLocalizations l10n;
-  final MoodMedicineViewModel viewModel;
-
-  @override
-  State<_ActivityEditorDialog> createState() => _ActivityEditorDialogState();
-}
-
-class _ActivityEditorDialogState extends State<_ActivityEditorDialog> {
-  late final TextEditingController _nameController = TextEditingController(
-    text: widget.activity?.label,
-  );
-  bool _submitting = false;
-  String? _validationError;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_submitting) {
-      return;
-    }
-    final String label = _nameController.text.trim();
-    if (label.isEmpty) {
-      setState(
-        () => _validationError = widget.l10n.moodMedicineActivityNameRequired,
-      );
-      return;
-    }
-    setState(() => _submitting = true);
-    final bool saved;
-    try {
-      saved = widget.activity == null
-          ? await widget.viewModel.addCustomActivity(label) != null
-          : await widget.viewModel.editCustomActivity(
-              widget.activity!.id,
-              label,
-            );
-    } on ArgumentError {
-      if (mounted) {
-        setState(() {
-          _submitting = false;
-          _validationError = widget.l10n.moodMedicineActivityNameRequired;
-        });
-      }
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-    if (saved) {
-      Navigator.of(context).pop();
-      return;
-    }
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = widget.l10n;
-    return AlertDialog(
-      title: Text(
-        widget.activity == null
-            ? l10n.moodMedicineAddCustomActivity
-            : l10n.moodMedicineEditCustomActivity,
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            l10n.moodMedicineActivityName,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: formFieldWidth(context)),
-            child: TextField(
-              key: const Key('moodMedicineActivityEditorField'),
-              controller: _nameController,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                hintText: l10n.moodMedicineActivityNameHint,
-              ),
-              onSubmitted: (_) => _save(),
-            ),
-          ),
-          if (_validationError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                _validationError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-        ],
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.moodMedicineCancel),
-        ),
-        FilledButton(
-          onPressed: _submitting ? null : _save,
-          child: Text(l10n.moodMedicineSaveActivity),
-        ),
-      ],
-    );
-  }
-}
-
 class _ActivityChip {
   const _ActivityChip({
     required this.id,
     required this.label,
     required this.icon,
+    this.emoji,
     this.color,
     this.source,
+    this.look = MoodMedicineActivityColor.grey,
   });
 
   final String id;
   final String label;
   final IconData icon;
+
+  /// Replaces [icon] on a personal activity.
+  final String? emoji;
   final Color? color;
+
+  /// Color choice of a personal activity.
+  final MoodMedicineActivityColor look;
   final MoodMedicineActivityContent? source;
 }
 
@@ -903,30 +758,6 @@ class _PageHeading extends StatelessWidget {
         ),
         if (trailing case final Widget trailing) trailing,
       ],
-    );
-  }
-}
-
-class _ManagerSection extends StatelessWidget {
-  const _ManagerSection({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return _MoodSurface(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            ...children,
-          ],
-        ),
-      ),
     );
   }
 }

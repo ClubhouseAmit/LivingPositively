@@ -1,6 +1,9 @@
 import 'dart:collection';
 import 'dart:convert';
 
+part 'mood_medicine_personal_models.dart';
+part 'mood_medicine_snapshot_parsing.dart';
+
 /// The only persisted schema supported by the Mood Medicine feature.
 const int moodMedicineSnapshotVersion = 1;
 
@@ -56,53 +59,6 @@ String moodMedicineLocalDayKey(DateTime value) {
       '${local.day.toString().padLeft(2, '0')}';
 }
 
-/// A user-created activity that can be selected in future check-ins.
-final class MoodMedicineCustomActivity {
-  /// Creates a custom activity with a stable identifier and visible label.
-  MoodMedicineCustomActivity({required String id, required String label})
-    : id = id.trim(),
-      label = label.trim() {
-    if (this.id.isEmpty || this.label.isEmpty) {
-      throw ArgumentError('Custom activities need an id and a label.');
-    }
-    if (moodMedicineDefaultActivityIds.contains(this.id)) {
-      throw ArgumentError('Custom activity ids cannot replace default ids.');
-    }
-  }
-
-  /// Stable, nonlocalized identifier.
-  final String id;
-
-  /// The current editable label.
-  final String label;
-
-  /// Encodes this user-created activity for the feature-local snapshot.
-  Map<String, Object> toJson() => <String, Object>{'id': id, 'label': label};
-
-  /// Best-effort legacy parser retained for callers that do not decode storage.
-  ///
-  /// Snapshot storage uses [MoodMedicineSnapshot.decode], which is strict.
-  static MoodMedicineCustomActivity? fromJson(Object? value) {
-    if (value is! Map) {
-      return null;
-    }
-    final String id = _trimmedString(value['id']);
-    final String label = _trimmedString(value['label']);
-    if (id.isEmpty || label.isEmpty) {
-      return null;
-    }
-    try {
-      return MoodMedicineCustomActivity(id: id, label: label);
-    } on ArgumentError {
-      return null;
-    }
-  }
-
-  /// Returns this activity with an updated visible [label].
-  MoodMedicineCustomActivity copyWith({String? label}) =>
-      MoodMedicineCustomActivity(id: id, label: label ?? this.label);
-}
-
 /// An immutable check-in draft retained after a persistence failure.
 final class MoodMedicineCheckInDraft {
   /// Creates a normalized, immutable check-in draft.
@@ -140,6 +96,7 @@ final class MoodMedicineEntry {
     Iterable<String> activityIds = const <String>[],
     String? note,
     Map<String, String> customActivityLabelSnapshots = const <String, String>{},
+    Map<String, String> customEmotionLabelSnapshots = const <String, String>{},
   }) : id = id.trim(),
        occurredAtUtc = occurredAtUtc.toUtc(),
        localDayKey = localDayKey.trim(),
@@ -148,6 +105,9 @@ final class MoodMedicineEntry {
        note = _optionalTrimmedString(note),
        customActivityLabelSnapshots = UnmodifiableMapView<String, String>(
          _normalizeLabelSnapshots(customActivityLabelSnapshots),
+       ),
+       customEmotionLabelSnapshots = UnmodifiableMapView<String, String>(
+         _normalizeLabelSnapshots(customEmotionLabelSnapshots),
        ) {
     if (this.id.isEmpty ||
         !isMoodMedicineLocalDayKey(this.localDayKey) ||
@@ -183,6 +143,12 @@ final class MoodMedicineEntry {
   /// They deliberately remain unchanged when an activity is edited or deleted.
   final Map<String, String> customActivityLabelSnapshots;
 
+  /// Names the personal emotions had when this entry was saved.
+  ///
+  /// No screen shows them yet. They are kept so one can, after a rename or
+  /// delete.
+  final Map<String, String> customEmotionLabelSnapshots;
+
   /// Encodes this entry for the feature-local snapshot.
   Map<String, Object?> toJson() => <String, Object?>{
     'id': id,
@@ -194,6 +160,8 @@ final class MoodMedicineEntry {
     if (note != null) 'note': note,
     if (customActivityLabelSnapshots.isNotEmpty)
       'customActivityLabelSnapshots': customActivityLabelSnapshots,
+    if (customEmotionLabelSnapshots.isNotEmpty)
+      'customEmotionLabelSnapshots': customEmotionLabelSnapshots,
   };
 
   /// Best-effort legacy parser retained for non-storage callers.
@@ -228,6 +196,9 @@ final class MoodMedicineEntry {
         customActivityLabelSnapshots: _stringMap(
           value['customActivityLabelSnapshots'],
         ),
+        customEmotionLabelSnapshots: _stringMap(
+          value['customEmotionLabelSnapshots'],
+        ),
       );
     } on ArgumentError {
       return null;
@@ -244,6 +215,10 @@ final class MoodMedicineSnapshot {
     Iterable<MoodMedicineCustomActivity> customActivities =
         const <MoodMedicineCustomActivity>[],
     Iterable<MoodMedicineEntry> entries = const <MoodMedicineEntry>[],
+    Iterable<String> hiddenEmotionIds = const <String>[],
+    Iterable<String> addedEmotionIds = const <String>[],
+    Iterable<MoodMedicineCustomEmotion> customEmotions =
+        const <MoodMedicineCustomEmotion>[],
   }) : hiddenDefaultActivityIds = Set<String>.unmodifiable(
          _normalizeIds(
            hiddenDefaultActivityIds.where(
@@ -254,7 +229,16 @@ final class MoodMedicineSnapshot {
        customActivities = List<MoodMedicineCustomActivity>.unmodifiable(
          customActivities,
        ),
-       entries = List<MoodMedicineEntry>.unmodifiable(entries) {
+       entries = List<MoodMedicineEntry>.unmodifiable(entries),
+       hiddenEmotionIds = Set<String>.unmodifiable(
+         hiddenEmotionIds.where(moodMedicineDefaultEmotionIds.contains),
+       ),
+       addedEmotionIds = Set<String>.unmodifiable(
+         addedEmotionIds.where(moodMedicineAdditionalEmotionIds.contains),
+       ),
+       customEmotions = List<MoodMedicineCustomEmotion>.unmodifiable(
+         customEmotions,
+       ) {
     if (version != moodMedicineSnapshotVersion) {
       throw ArgumentError.value(
         version,
@@ -270,7 +254,10 @@ final class MoodMedicineSnapshot {
     : version = moodMedicineSnapshotVersion,
       hiddenDefaultActivityIds = const <String>{},
       customActivities = const <MoodMedicineCustomActivity>[],
-      entries = const <MoodMedicineEntry>[];
+      entries = const <MoodMedicineEntry>[],
+      hiddenEmotionIds = const <String>{},
+      addedEmotionIds = const <String>{},
+      customEmotions = const <MoodMedicineCustomEmotion>[];
 
   /// Persisted schema version.
   final int version;
@@ -278,13 +265,42 @@ final class MoodMedicineSnapshot {
   /// Built-in activity ids intentionally hidden from future check-ins.
   final Set<String> hiddenDefaultActivityIds;
 
-  /// Active user-created activities.
+  /// User-created activities, including hidden ones.
   final List<MoodMedicineCustomActivity> customActivities;
 
   /// Immutable history of saved check-ins.
   final List<MoodMedicineEntry> entries;
 
-  /// Returns the active custom activity with [id], if it exists.
+  /// Default emotions the person removed from their list.
+  final Set<String> hiddenEmotionIds;
+
+  /// Additional emotions the person added to their list.
+  final Set<String> addedEmotionIds;
+
+  /// User-created emotions, oldest first, including hidden ones.
+  final List<MoodMedicineCustomEmotion> customEmotions;
+
+  /// Emotion ids offered in a check-in, in display order.
+  List<String> get listedEmotionIds => <String>[
+    ...moodMedicineDefaultEmotionIds.where(
+      (String id) => !hiddenEmotionIds.contains(id),
+    ),
+    ...moodMedicineAdditionalEmotionIds.where(addedEmotionIds.contains),
+    for (final MoodMedicineCustomEmotion emotion in customEmotions)
+      if (!emotion.isHidden) emotion.id,
+  ];
+
+  /// Returns the personal emotion with [id], if it exists.
+  MoodMedicineCustomEmotion? customEmotionForId(String id) {
+    for (final MoodMedicineCustomEmotion emotion in customEmotions) {
+      if (emotion.id == id) {
+        return emotion;
+      }
+    }
+    return null;
+  }
+
+  /// Returns the custom activity with [id], hidden or not, if it exists.
   MoodMedicineCustomActivity? customActivityForId(String id) {
     for (final MoodMedicineCustomActivity activity in customActivities) {
       if (activity.id == id) {
@@ -299,12 +315,18 @@ final class MoodMedicineSnapshot {
     Iterable<String>? hiddenDefaultActivityIds,
     Iterable<MoodMedicineCustomActivity>? customActivities,
     Iterable<MoodMedicineEntry>? entries,
+    Iterable<String>? hiddenEmotionIds,
+    Iterable<String>? addedEmotionIds,
+    Iterable<MoodMedicineCustomEmotion>? customEmotions,
   }) => MoodMedicineSnapshot(
     version: version,
     hiddenDefaultActivityIds:
         hiddenDefaultActivityIds ?? this.hiddenDefaultActivityIds,
     customActivities: customActivities ?? this.customActivities,
     entries: entries ?? this.entries,
+    hiddenEmotionIds: hiddenEmotionIds ?? this.hiddenEmotionIds,
+    addedEmotionIds: addedEmotionIds ?? this.addedEmotionIds,
+    customEmotions: customEmotions ?? this.customEmotions,
   );
 
   /// Encodes the v1 snapshot envelope without changing its version.
@@ -319,6 +341,15 @@ final class MoodMedicineSnapshot {
     'entries': entries
         .map((MoodMedicineEntry entry) => entry.toJson())
         .toList(growable: false),
+    // Optional v1 fields: left out when unused, read as empty when missing.
+    if (hiddenEmotionIds.isNotEmpty)
+      'hiddenEmotionIds': hiddenEmotionIds.toList(growable: false),
+    if (addedEmotionIds.isNotEmpty)
+      'addedEmotionIds': addedEmotionIds.toList(growable: false),
+    if (customEmotions.isNotEmpty)
+      'customEmotions': customEmotions
+          .map((MoodMedicineCustomEmotion emotion) => emotion.toJson())
+          .toList(growable: false),
   };
 
   /// Serializes this atomic snapshot for feature-local persistence.
@@ -389,6 +420,9 @@ final class MoodMedicineSnapshot {
         hiddenDefaultActivityIds: parsedHidden,
         customActivities: parsedCustomActivities,
         entries: parsedEntries,
+        hiddenEmotionIds: _optionalIdList(envelope['hiddenEmotionIds']),
+        addedEmotionIds: _optionalIdList(envelope['addedEmotionIds']),
+        customEmotions: _parseCustomEmotions(envelope['customEmotions']),
       );
     } on ArgumentError catch (error) {
       throw MoodMedicineSnapshotDecodeException(
@@ -405,6 +439,12 @@ final class MoodMedicineSnapshot {
         throw ArgumentError(
           'Mood Medicine custom activity ids must be unique.',
         );
+      }
+    }
+    final Set<String> emotionIds = <String>{};
+    for (final MoodMedicineCustomEmotion emotion in customEmotions) {
+      if (!emotionIds.add(emotion.id)) {
+        throw ArgumentError('Mood Medicine custom emotion ids must be unique.');
       }
     }
     final Set<String> entryIds = <String>{};
@@ -457,287 +497,3 @@ bool isMoodMedicineLocalDayKey(String value) {
       candidate.month == month &&
       candidate.day == day;
 }
-
-Map<String, Object?> _strictMap(
-  Object? value,
-  MoodMedicineSnapshotDecodeFailure failure,
-) {
-  if (value is! Map) {
-    throw MoodMedicineSnapshotDecodeException(failure);
-  }
-  final Map<String, Object?> result = <String, Object?>{};
-  value.forEach((Object? key, Object? nestedValue) {
-    if (key is! String) {
-      throw MoodMedicineSnapshotDecodeException(failure);
-    }
-    result[key] = nestedValue;
-  });
-  return result;
-}
-
-List<Object?> _strictList(
-  Object? value,
-  MoodMedicineSnapshotDecodeFailure failure,
-) {
-  if (value is! List) {
-    throw MoodMedicineSnapshotDecodeException(failure);
-  }
-  return List<Object?>.unmodifiable(value);
-}
-
-Set<String> _parseHiddenDefaultActivityIds(List<Object?> values) {
-  final Set<String> result = <String>{};
-  for (final Object? value in values) {
-    final String id = _strictNonEmptyString(
-      value,
-      MoodMedicineSnapshotDecodeFailure.malformedEnvelope,
-    );
-    if (!moodMedicineDefaultActivityIds.contains(id) || !result.add(id)) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedEnvelope,
-      );
-    }
-  }
-  return result;
-}
-
-List<MoodMedicineCustomActivity> _parseCustomActivities(List<Object?> values) {
-  final Set<String> ids = <String>{};
-  final List<MoodMedicineCustomActivity> result =
-      <MoodMedicineCustomActivity>[];
-  for (final Object? value in values) {
-    final Map<String, Object?> record = _strictMap(
-      value,
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final String id = _strictNonEmptyString(
-      record['id'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final String label = _strictNonEmptyString(
-      record['label'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    if (!ids.add(id)) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-      );
-    }
-    try {
-      result.add(MoodMedicineCustomActivity(id: id, label: label));
-    } on ArgumentError catch (error) {
-      throw MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-        error,
-      );
-    }
-  }
-  return List<MoodMedicineCustomActivity>.unmodifiable(result);
-}
-
-List<MoodMedicineEntry> _parseEntries(
-  List<Object?> values, {
-  required Set<String> activeCustomIds,
-}) {
-  final Set<String> ids = <String>{};
-  final List<MoodMedicineEntry> result = <MoodMedicineEntry>[];
-  for (final Object? value in values) {
-    final Map<String, Object?> record = _strictMap(
-      value,
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final String id = _strictNonEmptyString(
-      record['id'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final String occurredAtRaw = _strictNonEmptyString(
-      record['occurredAtUtc'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final DateTime? occurredAt = DateTime.tryParse(occurredAtRaw);
-    final String localDayKey = _strictNonEmptyString(
-      record['localDayKey'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final int? mood = _validMood(record['mood']);
-    if (!ids.add(id) ||
-        occurredAt == null ||
-        !occurredAt.isUtc ||
-        !isMoodMedicineLocalDayKey(localDayKey) ||
-        mood == null) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-      );
-    }
-    final List<String> emotionIds = _strictIdList(
-      record['emotionIds'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final List<String> activityIds = _strictIdList(
-      record['activityIds'],
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final Map<String, String> snapshots = _strictLabelSnapshots(
-      record['customActivityLabelSnapshots'],
-    );
-    final Object? noteValue = record['note'];
-    if (noteValue != null && noteValue is! String) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-      );
-    }
-    if (noteValue is String && noteValue.trim().isEmpty) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-      );
-    }
-
-    final Set<String> activitySet = activityIds.toSet();
-    if (snapshots.keys.any(
-      (String id) =>
-          moodMedicineDefaultActivityIds.contains(id) ||
-          !activitySet.contains(id),
-    )) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-      );
-    }
-    for (final String activityId in activityIds) {
-      if (moodMedicineDefaultActivityIds.contains(activityId) ||
-          activeCustomIds.contains(activityId)) {
-        continue;
-      }
-      if (!snapshots.containsKey(activityId)) {
-        throw const MoodMedicineSnapshotDecodeException(
-          MoodMedicineSnapshotDecodeFailure.malformedRecord,
-        );
-      }
-    }
-
-    try {
-      result.add(
-        MoodMedicineEntry(
-          id: id,
-          occurredAtUtc: occurredAt,
-          localDayKey: localDayKey,
-          mood: mood,
-          emotionIds: emotionIds,
-          activityIds: activityIds,
-          note: noteValue as String?,
-          customActivityLabelSnapshots: snapshots,
-        ),
-      );
-    } on ArgumentError catch (error) {
-      throw MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-        error,
-      );
-    }
-  }
-  return List<MoodMedicineEntry>.unmodifiable(result);
-}
-
-String _strictNonEmptyString(
-  Object? value,
-  MoodMedicineSnapshotDecodeFailure failure,
-) {
-  if (value is! String || value.trim().isEmpty) {
-    throw MoodMedicineSnapshotDecodeException(failure);
-  }
-  return value.trim();
-}
-
-List<String> _strictIdList(
-  Object? value,
-  MoodMedicineSnapshotDecodeFailure failure,
-) {
-  final List<Object?> values = _strictList(value, failure);
-  final Set<String> ids = <String>{};
-  for (final Object? nested in values) {
-    final String id = _strictNonEmptyString(nested, failure);
-    if (!ids.add(id)) {
-      throw MoodMedicineSnapshotDecodeException(failure);
-    }
-  }
-  return List<String>.unmodifiable(ids);
-}
-
-Map<String, String> _strictLabelSnapshots(Object? value) {
-  if (value == null) {
-    return const <String, String>{};
-  }
-  final Map<String, Object?> raw = _strictMap(
-    value,
-    MoodMedicineSnapshotDecodeFailure.malformedRecord,
-  );
-  final Map<String, String> result = <String, String>{};
-  for (final MapEntry<String, Object?> entry in raw.entries) {
-    final String id = _strictNonEmptyString(
-      entry.key,
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    final String label = _strictNonEmptyString(
-      entry.value,
-      MoodMedicineSnapshotDecodeFailure.malformedRecord,
-    );
-    if (result.containsKey(id)) {
-      throw const MoodMedicineSnapshotDecodeException(
-        MoodMedicineSnapshotDecodeFailure.malformedRecord,
-      );
-    }
-    result[id] = label;
-  }
-  return Map<String, String>.unmodifiable(result);
-}
-
-List<String> _normalizeIds(Iterable<String> values) {
-  final Set<String> unique = <String>{};
-  for (final String value in values) {
-    final String normalized = value.trim();
-    if (normalized.isNotEmpty) {
-      unique.add(normalized);
-    }
-  }
-  return unique.toList(growable: false);
-}
-
-String _trimmedString(Object? value) => value is String ? value.trim() : '';
-
-String? _optionalTrimmedString(String? value) {
-  final String normalized = value?.trim() ?? '';
-  return normalized.isEmpty ? null : normalized;
-}
-
-int? _validMood(Object? value) {
-  final int? parsed = switch (value) {
-    int number => number,
-    num number when number == number.roundToDouble() => number.toInt(),
-    _ => null,
-  };
-  return parsed != null && parsed >= 1 && parsed <= 5 ? parsed : null;
-}
-
-List<String> _stringList(Object? value) {
-  if (value is! Iterable) {
-    return const <String>[];
-  }
-  return _normalizeIds(value.whereType<String>());
-}
-
-Map<String, String> _stringMap(Object? value) {
-  if (value is! Map) {
-    return const <String, String>{};
-  }
-  final Map<String, String> result = <String, String>{};
-  value.forEach((Object? key, Object? label) {
-    final String normalizedKey = _trimmedString(key);
-    final String normalizedLabel = _trimmedString(label);
-    if (normalizedKey.isNotEmpty && normalizedLabel.isNotEmpty) {
-      result[normalizedKey] = normalizedLabel;
-    }
-  });
-  return result;
-}
-
-Map<String, String> _normalizeLabelSnapshots(Map<String, String> snapshots) =>
-    _stringMap(snapshots);

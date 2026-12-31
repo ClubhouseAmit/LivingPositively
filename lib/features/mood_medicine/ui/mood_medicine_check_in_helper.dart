@@ -8,7 +8,6 @@ Widget buildMoodMedicineCheckIn(
   final BuildContext context = state.context;
   final MoodMedicineViewModel viewModel = state._viewModel;
   final MoodMedicineCheckInForm form = ready.checkInForm;
-  final ThemeData theme = Theme.of(context);
   final List<_ActivityChip> activityChips = <_ActivityChip>[
     ...state
         ._activities(l10n)
@@ -25,14 +24,18 @@ Widget buildMoodMedicineCheckIn(
             source: activity,
           ),
         ),
-    ...ready.snapshot.customActivities.map(
-      (MoodMedicineCustomActivity activity) => _ActivityChip(
-        id: activity.id,
-        label: activity.label,
-        icon: Icons.favorite_outline,
-      ),
-    ),
+    for (final MoodMedicineCustomActivity activity
+        in ready.snapshot.customActivities)
+      if (!activity.isHidden)
+        _ActivityChip(
+          id: activity.id,
+          label: activity.label,
+          icon: Icons.favorite_outline,
+          emoji: activity.icon,
+          look: activity.color,
+        ),
   ];
+  final List<String> emotionIds = ready.snapshot.listedEmotionIds;
   return Column(
     key: const Key('moodMedicineCheckIn'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,31 +87,41 @@ Widget buildMoodMedicineCheckIn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                l10n.moodMedicineEmotions,
-                style: Theme.of(context).textTheme.titleMedium,
+              _ManagedHeader(
+                title: l10n.moodMedicineEmotions,
+                action: l10n.moodMedicineManageEmotions,
+                onPressed: ready.writesBlocked
+                    ? null
+                    : state._openEmotionManager,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.moodMedicineEmotionsHint),
               const SizedBox(height: AppSpacing.md),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: state
-                    ._emotionLabels(l10n)
-                    .entries
-                    .map(
-                      (MapEntry<String, String> item) => FilterChip(
-                        key: Key('moodMedicineEmotion${item.key}'),
-                        selected: form.emotionIds.contains(item.key),
-                        onSelected: ready.writesBlocked
-                            ? null
-                            : (_) => viewModel.toggleEmotion(item.key),
-                        label: Text(item.value),
-                      ),
-                    )
-                    .toList(growable: false),
-              ),
+              if (emotionIds.isEmpty)
+                Text(l10n.moodMedicineEmotionsEmpty)
+              else
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: emotionIds
+                      .map(
+                        (String id) => FilterChip(
+                          key: Key('moodMedicineEmotion$id'),
+                          selected: form.emotionIds.contains(id),
+                          onSelected: ready.writesBlocked
+                              ? null
+                              : (_) => viewModel.toggleEmotion(id),
+                          label: Text(
+                            MoodMedicineEmotions.labelFor(
+                              l10n,
+                              ready.snapshot,
+                              id,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
             ],
           ),
         ),
@@ -117,23 +130,12 @@ Widget buildMoodMedicineCheckIn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      l10n.moodMedicineActivities,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  Button(
-                    label: l10n.moodMedicineManageActivities,
-                    variant: ButtonVariant.secondary,
-                    fullWidth: false,
-                    onPressed: ready.writesBlocked
-                        ? null
-                        : state._openActivityManager,
-                  ),
-                ],
+              _ManagedHeader(
+                title: l10n.moodMedicineActivities,
+                action: l10n.moodMedicineManageActivities,
+                onPressed: ready.writesBlocked
+                    ? null
+                    : state._openActivityManager,
               ),
               Text(l10n.moodMedicineActivitiesHint),
               const SizedBox(height: AppSpacing.md),
@@ -145,34 +147,13 @@ Widget buildMoodMedicineCheckIn(
                   runSpacing: AppSpacing.sm,
                   children: activityChips
                       .map(
-                        (_ActivityChip item) => FilterChip(
-                          key: Key('moodMedicineActivity${item.id}'),
+                        (_ActivityChip item) => _ActivityFilterChip(
+                          item: item,
                           selected: form.activityIds.contains(item.id),
                           onSelected: ready.writesBlocked
                               ? null
                               : (_) => viewModel.toggleActivity(item.id),
-                          backgroundColor: item.color?.withValues(
-                            alpha: theme.brightness == Brightness.dark
-                                ? 0.24
-                                : 0.12,
-                          ),
-                          selectedColor: item.color?.withValues(
-                            alpha: theme.brightness == Brightness.dark
-                                ? 0.42
-                                : 0.24,
-                          ),
-                          avatar: Icon(
-                            item.icon,
-                            size: 18,
-                            color:
-                                item.color ??
-                                theme.colorScheme.onSurfaceVariant,
-                          ),
-                          label: Text(item.label),
-                          deleteIcon: item.source == null
-                              ? null
-                              : const Icon(Icons.info_outline, size: 18),
-                          onDeleted: item.source == null
+                          onInfo: item.source == null
                               ? null
                               : () =>
                                     state._openActivityEducation(item.source!),
@@ -257,4 +238,81 @@ Widget buildMoodMedicineCheckIn(
       ],
     ],
   );
+}
+
+/// Section title with its "Manage" button, which moves below at large text.
+class _ManagedHeader extends StatelessWidget {
+  const _ManagedHeader({
+    required this.title,
+    required this.action,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String action;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      children: <Widget>[
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        CompactButton(label: action, onPressed: onPressed),
+      ],
+    ),
+  );
+}
+
+class _ActivityFilterChip extends StatelessWidget {
+  const _ActivityFilterChip({
+    required this.item,
+    required this.selected,
+    required this.onSelected,
+    required this.onInfo,
+  });
+
+  final _ActivityChip item;
+  final bool selected;
+  final ValueChanged<bool>? onSelected;
+  final VoidCallback? onInfo;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+    final Color? personal = item.look.background(context);
+    return FilterChip(
+      key: Key('moodMedicineActivity${item.id}'),
+      selected: selected,
+      onSelected: onSelected,
+      backgroundColor:
+          personal ?? item.color?.withValues(alpha: isDark ? 0.24 : 0.12),
+      selectedColor:
+          personal ?? item.color?.withValues(alpha: isDark ? 0.42 : 0.24),
+      // A personal color stays the same when selected, so the outline changes.
+      side: personal != null && selected
+          ? BorderSide(color: item.look.marker(context)!, width: 2)
+          : null,
+      labelStyle: personal == null
+          ? null
+          : TextStyle(color: theme.colorScheme.onSurface),
+      avatar: item.emoji == null
+          ? Icon(
+              item.icon,
+              size: 18,
+              color: item.color ?? theme.colorScheme.onSurfaceVariant,
+            )
+          : ActivityIcon(emoji: item.emoji),
+      label: Text(item.label),
+      deleteIcon: onInfo == null
+          ? null
+          : const Icon(Icons.info_outline, size: 18),
+      onDeleted: onInfo,
+    );
+  }
 }

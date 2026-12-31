@@ -12,6 +12,9 @@ import 'package:mazilon/features/mood_medicine/ui/mood_medicine_insights.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_state.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 
+part 'mood_medicine_check_in_intent.dart';
+part 'mood_medicine_personal_items.dart';
+
 /// Feature-local MVVM state holder for Mood Tracker and Personal Medicine.
 ///
 /// It owns snapshot loading, recovery, drafts, dashboard aggregation, report
@@ -48,7 +51,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
   bool _isDisposed = false;
   MoodMedicineSnapshotMutation? _pendingMutation;
   _MoodMedicineCheckInIntent? _pendingCheckInIntent;
-  String? _pendingDeselectActivityId;
+  String? _pendingDeselectId;
   int _nextReportBuildGeneration = 0;
   int? _activeReportBuildGeneration;
   _MoodMedicineReportInvalidation _activeReportBuildInvalidation =
@@ -153,7 +156,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
       };
       _pendingMutation = null;
       _pendingCheckInIntent = null;
-      _pendingDeselectActivityId = null;
+      _pendingDeselectId = null;
       _setState(
         _readyState(
           snapshot: snapshot,
@@ -281,10 +284,13 @@ final class MoodMedicineViewModel extends ChangeNotifier {
   }
 
   /// Toggles [emotionId] in the current in-memory check-in form.
+  ///
+  /// Ids that are not in the person's list are ignored.
   void toggleEmotion(String emotionId) {
     final MoodMedicineReadyState? ready = _writableReadyState();
     final String normalizedId = emotionId.trim();
-    if (ready == null || normalizedId.isEmpty) {
+    if (ready == null ||
+        !ready.snapshot.listedEmotionIds.contains(normalizedId)) {
       return;
     }
     final Set<String> emotionIds = <String>{...ready.checkInForm.emotionIds};
@@ -402,100 +408,6 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     );
   }
 
-  /// Adds a new active custom activity and returns it after persistence succeeds.
-  ///
-  /// Throws [ArgumentError] for a blank [label]. Returns null when history is
-  /// not writable or persistence fails; in the latter case the pending
-  /// mutation remains available through [retryLastWrite].
-  Future<MoodMedicineCustomActivity?> addCustomActivity(String label) async {
-    final MoodMedicineReadyState? ready = _writableReadyState();
-    final String normalizedLabel = label.trim();
-    if (ready == null) {
-      return null;
-    }
-    if (normalizedLabel.isEmpty) {
-      throw ArgumentError.value(label, 'label', 'Cannot be empty.');
-    }
-    final MoodMedicineCustomActivity activity = MoodMedicineCustomActivity(
-      id: _newId(ready.snapshot),
-      label: normalizedLabel,
-    );
-    final bool didSave = await _persist(ready, (
-      MoodMedicineSnapshot currentSnapshot,
-    ) {
-      if (currentSnapshot.customActivityForId(activity.id) != null) {
-        return currentSnapshot;
-      }
-      return currentSnapshot.copyWith(
-        customActivities: <MoodMedicineCustomActivity>[
-          ...currentSnapshot.customActivities,
-          activity,
-        ],
-      );
-    });
-    return didSave ? activity : null;
-  }
-
-  /// Renames an active custom activity without changing historical snapshots.
-  ///
-  /// Throws [ArgumentError] for a blank [label]. Returns false when history is
-  /// not writable, [id] is not an active custom activity, or the awaited write
-  /// fails; failed writes retain a retryable mutation.
-  Future<bool> editCustomActivity(String id, String label) async {
-    final MoodMedicineReadyState? ready = _writableReadyState();
-    final String normalizedLabel = label.trim();
-    if (ready == null) {
-      return false;
-    }
-    if (normalizedLabel.isEmpty) {
-      throw ArgumentError.value(label, 'label', 'Cannot be empty.');
-    }
-    if (ready.snapshot.customActivityForId(id) == null) {
-      return false;
-    }
-    final bool didSave = await _persist(ready, (
-      MoodMedicineSnapshot currentSnapshot,
-    ) {
-      final List<MoodMedicineCustomActivity> updated = currentSnapshot
-          .customActivities
-          .map((MoodMedicineCustomActivity activity) {
-            if (activity.id != id) {
-              return activity;
-            }
-            return activity.copyWith(label: normalizedLabel);
-          })
-          .toList(growable: false);
-      return currentSnapshot.copyWith(customActivities: updated);
-    });
-    return didSave &&
-        readyState?.snapshot.customActivityForId(id)?.label == normalizedLabel;
-  }
-
-  /// Deletes an active custom activity while retaining labelled history.
-  ///
-  /// Returns false when history is not writable, [id] is unknown, or
-  /// persistence fails. Existing entry label snapshots remain unchanged, and a
-  /// failed deletion is retained for [retryLastWrite].
-  Future<bool> deleteCustomActivity(String id) async {
-    final MoodMedicineReadyState? ready = _writableReadyState();
-    if (ready == null) {
-      return false;
-    }
-    if (ready.snapshot.customActivityForId(id) == null) {
-      return false;
-    }
-    final bool didSave = await _persist(ready, (
-      MoodMedicineSnapshot currentSnapshot,
-    ) {
-      final List<MoodMedicineCustomActivity> updated = currentSnapshot
-          .customActivities
-          .where((MoodMedicineCustomActivity activity) => activity.id != id)
-          .toList(growable: false);
-      return currentSnapshot.copyWith(customActivities: updated);
-    }, deselectActivityId: id);
-    return didSave && readyState?.snapshot.customActivityForId(id) == null;
-  }
-
   /// Hides one stable default activity from future check-ins.
   ///
   /// Throws [ArgumentError] when [activityId] is not a stable default ID.
@@ -515,7 +427,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
           activityId,
         },
       ),
-      deselectActivityId: activityId,
+      deselectId: activityId,
     );
   }
 
@@ -560,7 +472,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
       mutation,
       pendingCheckInDraft: persistence.pendingCheckInDraft,
       checkInIntent: _pendingCheckInIntent,
-      deselectActivityId: _pendingDeselectActivityId,
+      deselectId: _pendingDeselectId,
       isRetry: true,
     );
   }
@@ -1191,7 +1103,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     MoodMedicineSnapshotMutation mutation, {
     MoodMedicineCheckInDraft? pendingCheckInDraft,
     _MoodMedicineCheckInIntent? checkInIntent,
-    String? deselectActivityId,
+    String? deselectId,
     bool isRetry = false,
   }) async {
     if (_isDisposed ||
@@ -1213,7 +1125,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
       if (result case MoodMedicineUnreadableSnapshot(:final failure)) {
         _pendingMutation = null;
         _pendingCheckInIntent = null;
-        _pendingDeselectActivityId = null;
+        _pendingDeselectId = null;
         _setState(
           MoodMedicineRecoveryRequiredState(
             failure: failure,
@@ -1239,12 +1151,12 @@ final class MoodMedicineViewModel extends ChangeNotifier {
       }
       _pendingMutation = null;
       _pendingCheckInIntent = null;
-      _pendingDeselectActivityId = null;
+      _pendingDeselectId = null;
     } on _MoodMedicineCheckInCollision catch (error) {
       final MoodMedicineReadyState current = readyState ?? before;
       _pendingMutation = null;
       _pendingCheckInIntent = null;
-      _pendingDeselectActivityId = null;
+      _pendingDeselectId = null;
       _setState(
         _copyReady(
           current,
@@ -1257,7 +1169,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
       final MoodMedicineReadyState current = readyState ?? before;
       _pendingMutation = mutation;
       _pendingCheckInIntent = checkInIntent;
-      _pendingDeselectActivityId = deselectActivityId;
+      _pendingDeselectId = deselectId;
       _setState(
         _copyReady(
           current,
@@ -1276,7 +1188,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     final bool savedCheckIn = pendingCheckInDraft != null;
     final MoodMedicineCheckInForm nextForm = savedCheckIn
         ? const MoodMedicineCheckInForm.empty()
-        : _withoutActivity(current.checkInForm, deselectActivityId);
+        : _withoutItem(current.checkInForm, deselectId);
     _setState(
       _readyState(
         snapshot: next,
@@ -1348,7 +1260,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
   bool _isSelectableActivity(MoodMedicineSnapshot snapshot, String id) {
     return (moodMedicineDefaultActivityIds.contains(id) &&
             !snapshot.hiddenDefaultActivityIds.contains(id)) ||
-        snapshot.customActivityForId(id) != null;
+        snapshot.customActivityForId(id)?.isHidden == false;
   }
 
   void _ensureDefaultActivityId(String activityId) {
@@ -1366,6 +1278,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     final bool collision =
         moodMedicineDefaultActivityIds.contains(id) ||
         snapshot.customActivityForId(id) != null ||
+        snapshot.customEmotionForId(id) != null ||
         snapshot.entries.any((MoodMedicineEntry entry) => entry.id == id);
     if (id.isEmpty || collision) {
       throw StateError('Mood Medicine id generation must return a new id.');
@@ -1373,22 +1286,16 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     return id;
   }
 
-  MoodMedicineCheckInForm _withoutActivity(
+  // Activity and emotion ids never overlap, so one id clears either selection.
+  MoodMedicineCheckInForm _withoutItem(
     MoodMedicineCheckInForm form,
-    String? activityId,
-  ) {
-    if (activityId == null || !form.activityIds.contains(activityId)) {
-      return form;
-    }
-    final Set<String> activityIds = <String>{...form.activityIds}
-      ..remove(activityId);
-    return MoodMedicineCheckInForm(
-      mood: form.mood,
-      emotionIds: form.emotionIds,
-      activityIds: activityIds,
-      journalNote: form.journalNote,
-    );
-  }
+    String? id,
+  ) => MoodMedicineCheckInForm(
+    mood: form.mood,
+    emotionIds: form.emotionIds.where((String item) => item != id),
+    activityIds: form.activityIds.where((String item) => item != id),
+    journalNote: form.journalNote,
+  );
 
   void _setState(MoodMedicineViewState value) {
     if (_isDisposed) {
@@ -1416,113 +1323,4 @@ final class _MoodMedicineSourceOpenFailureLog implements Exception {
   @override
   String toString() =>
       'MoodMedicineFailure(stage: sourceOpen, errorType: $errorType)';
-}
-
-/// A single immutable check-in save intent retained across an awaited retry.
-///
-/// The draft, identifier, UTC timestamp, and original local day are captured
-/// once. Its pure mutation is then rebased on the latest persisted snapshot so
-/// visibility and custom labels cannot become stale while a write is queued.
-@immutable
-final class _MoodMedicineCheckInIntent {
-  _MoodMedicineCheckInIntent({
-    required String id,
-    required DateTime occurredAt,
-    required MoodMedicineCheckInDraft draft,
-    required this.isSelectableActivity,
-  }) : id = id.trim(),
-       occurredAtUtc = occurredAt.toUtc(),
-       localDayKey = moodMedicineLocalDayKey(occurredAt),
-       draft = MoodMedicineCheckInDraft(
-         mood: draft.mood,
-         emotionIds: draft.emotionIds,
-         activityIds: draft.activityIds,
-         note: draft.note,
-       );
-
-  final String id;
-  final DateTime occurredAtUtc;
-  final String localDayKey;
-  final MoodMedicineCheckInDraft draft;
-  final bool Function(MoodMedicineSnapshot snapshot, String activityId)
-  isSelectableActivity;
-
-  /// Applies this intent to the latest snapshot without mutating captured data.
-  MoodMedicineSnapshot apply(MoodMedicineSnapshot currentSnapshot) {
-    final MoodMedicineEntry intendedEntry = _entryFor(currentSnapshot);
-    final MoodMedicineEntry? existingEntry = _entryWithId(currentSnapshot, id);
-    if (existingEntry != null) {
-      if (_entriesMatch(existingEntry, intendedEntry)) {
-        return currentSnapshot;
-      }
-      throw const _MoodMedicineCheckInCollision();
-    }
-    return currentSnapshot.copyWith(
-      entries: <MoodMedicineEntry>[...currentSnapshot.entries, intendedEntry],
-    );
-  }
-
-  /// Whether a repository result contains this exact rebased check-in entry.
-  bool isCommittedIn(MoodMedicineSnapshot snapshot) {
-    final MoodMedicineEntry intendedEntry = _entryFor(snapshot);
-    final MoodMedicineEntry? existingEntry = _entryWithId(snapshot, id);
-    return existingEntry != null && _entriesMatch(existingEntry, intendedEntry);
-  }
-
-  MoodMedicineEntry _entryFor(MoodMedicineSnapshot snapshot) {
-    final List<String> activityIds = draft.activityIds
-        .where(
-          (String activityId) => isSelectableActivity(snapshot, activityId),
-        )
-        .toList(growable: false);
-    final Map<String, String> customActivityLabelSnapshots = <String, String>{
-      for (final String activityId in activityIds)
-        if (snapshot.customActivityForId(activityId)
-            case final MoodMedicineCustomActivity activity)
-          activityId: activity.label,
-    };
-    return MoodMedicineEntry(
-      id: id,
-      occurredAtUtc: occurredAtUtc,
-      localDayKey: localDayKey,
-      mood: draft.mood,
-      emotionIds: draft.emotionIds,
-      activityIds: activityIds,
-      note: draft.note,
-      customActivityLabelSnapshots: customActivityLabelSnapshots,
-    );
-  }
-}
-
-MoodMedicineEntry? _entryWithId(MoodMedicineSnapshot snapshot, String id) {
-  for (final MoodMedicineEntry entry in snapshot.entries) {
-    if (entry.id == id) {
-      return entry;
-    }
-  }
-  return null;
-}
-
-bool _entriesMatch(MoodMedicineEntry first, MoodMedicineEntry second) {
-  return first.id == second.id &&
-      first.occurredAtUtc == second.occurredAtUtc &&
-      first.localDayKey == second.localDayKey &&
-      first.mood == second.mood &&
-      listEquals(first.emotionIds, second.emotionIds) &&
-      listEquals(first.activityIds, second.activityIds) &&
-      first.note == second.note &&
-      mapEquals(
-        first.customActivityLabelSnapshots,
-        second.customActivityLabelSnapshots,
-      );
-}
-
-/// A generated check-in id already belongs to different persisted content.
-final class _MoodMedicineCheckInCollision implements Exception {
-  const _MoodMedicineCheckInCollision();
-}
-
-/// A repository claimed success without returning the intended check-in entry.
-final class _MoodMedicineCheckInPostconditionFailure implements Exception {
-  const _MoodMedicineCheckInPostconditionFailure();
 }

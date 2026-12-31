@@ -10,6 +10,14 @@ Widget buildMoodMedicineInsights(
   final MoodMedicineDashboard dashboard = ready.dashboard;
   final ThemeData theme = Theme.of(context);
   final Color activityFallback = theme.colorScheme.tertiary;
+  // Personal activities add their current color, also for past check-ins. Grey
+  // and deleted ones use the fallback.
+  final Map<String, Color> activityColors = <String, Color>{
+    ...MoodMedicineContent.activityColors,
+    for (final MoodMedicineCustomActivity activity
+        in ready.snapshot.customActivities)
+      activity.id: ?activity.color.marker(context),
+  };
   final MoodMedicineTrendSeries trendSeries = dashboard.trendSeries;
   final List<MoodMedicineTrendCheckIn> checkIns = trendSeries.checkIns;
   final List<MoodMedicineTrendPoint> points = checkIns
@@ -79,7 +87,7 @@ Widget buildMoodMedicineInsights(
                 state._rangeLabel(l10n, ready.selectedRange),
                 state._trendSummary(l10n, trendSeries),
               ),
-              activityColors: MoodMedicineContent.activityColors,
+              activityColors: activityColors,
               fallbackActivityColor: activityFallback,
               highlightedActivityId: ready.highlightedActivityId,
             ),
@@ -114,7 +122,7 @@ Widget buildMoodMedicineInsights(
                       final Color activityColor =
                           MoodMedicineContent.resolveActivityColor(
                             activityId,
-                            palette: MoodMedicineContent.activityColors,
+                            palette: activityColors,
                             fallback: activityFallback,
                           );
                       return ChoiceChip(
