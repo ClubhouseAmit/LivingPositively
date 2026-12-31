@@ -6,6 +6,7 @@ import 'package:mazilon/features/auth/data/auth_repository.dart';
 import 'package:mazilon/features/feel_good/data/image_picker_repository.dart';
 import 'package:mazilon/features/notifications/data/notification_models.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
+import 'package:mazilon/util/async/analytics_service.dart';
 import 'package:mazilon/util/async/global_enums.dart';
 import 'package:mazilon/util/async/locale_service.dart';
 import 'package:mazilon/util/async/logger_service.dart';
@@ -111,6 +112,7 @@ class UserSettingsAccountActions {
       _reportFailure(error, stackTrace);
       rethrow;
     }
+    resetAnalyticsIdentity();
     runZonedGuarded<void>(resetPhoneData, _reportFailure);
     final user = AuthService.registeredUser;
     if (user != null && !user.isAnonymous) {

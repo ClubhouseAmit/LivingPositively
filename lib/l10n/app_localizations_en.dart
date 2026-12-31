@@ -2302,7 +2302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get informationCollectionDisclaimer =>
-      'Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n';
+      'Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n\nWe may share this anonymous usage data with academic research partners, such as the Technion, to study and improve the app. It does not include what you write, your mood check-ins, your contacts or your Personal Plan.\n';
 
   @override
   String get addingContactDisclaimer =>

@@ -14,6 +14,7 @@ import 'package:mazilon/features/shell/ui/async_state_view.dart';
 import 'package:mazilon/features/shell/ui/app_builder.dart';
 import 'package:mazilon/features/user_settings/ui/account_deletion_gate.dart';
 import 'package:mazilon/features/shell/ui/app_time_format.dart';
+import 'package:mazilon/features/usage_analytics/data/usage_tracker.dart';
 import 'package:mazilon/util/async/persistent_memory_service.dart';
 import 'package:mazilon/util/async/app_theme.dart';
 import 'package:provider/provider.dart';
@@ -176,7 +177,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   AppInformation appInfo = AppInformation();
 
   bool hasFilled = false;
-  DateTime? _startTime;
   Timer? _themeScheduleTimer;
   UserInformation? _themeUserInformation;
   DarkModePreference? _observedDarkModePreference;
@@ -191,34 +191,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _themeScheduleTimer?.cancel();
     _themeUserInformation?.removeListener(_handleThemeSettingsChanged);
     WidgetsBinding.instance.removeObserver(this);
-    _endSession(); // Ensure session ends when widget is disposed
+    usageTracker.endSession();
     super.dispose();
-  }
-
-  void _startSession() {
-    AnalyticsService mixPanelService = GetIt.instance<AnalyticsService>();
-    mixPanelService.trackEvent("Session started");
-    _startTime = DateTime.now(); // Store session start time
-  }
-
-  void _endSession() {
-    if (_startTime == null) return;
-
-    final endTime = DateTime.now();
-    final duration = endTime
-        .difference(_startTime!)
-        .inSeconds; // Calculate session length
-
-    AnalyticsService mixPanelService = GetIt.instance<AnalyticsService>();
-    mixPanelService.trackEvent("Session Ended", {"duration_seconds": duration});
-
-    _startTime = null; // Reset for next session
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _startSession(); // App is active
+      usageTracker.startSession();
       _refreshThemeSchedule(force: true);
       AccountDeletionGate.beforeSync(context, FcmService.onAppResumed);
       if (mounted) {
@@ -226,7 +206,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       }
     } else if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
-      _endSession(); // App is inactive or closed
+      usageTracker.endSession();
     }
   }
 
@@ -313,7 +293,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     getHasFilled();
     loadFirstTime();
     super.initState();
-    _startSession();
+    // Started in the background: the session starts when the app is resumed.
+    if (WidgetsBinding.instance.lifecycleState
+        case null || AppLifecycleState.resumed || AppLifecycleState.inactive) {
+      usageTracker.startSession();
+    }
     personalPlanPhonesPageData = {
       'phoneName': <String>[],
       'emergencyPhones': <String>[],
