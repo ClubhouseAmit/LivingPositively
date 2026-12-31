@@ -49,7 +49,8 @@ class ManagerRow extends StatelessWidget {
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.xs,
         children: <Widget>[
-          _name(),
+          // A node of its own, so a screen reader can stop at each name.
+          Semantics(container: true, child: _name()),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[

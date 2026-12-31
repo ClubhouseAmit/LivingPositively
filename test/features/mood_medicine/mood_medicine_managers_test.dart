@@ -29,6 +29,14 @@ Finder _row(String id) => find.byWidgetPredicate(
   (Widget w) => w is ManagerRow && w.key == ValueKey(id),
 );
 
+/// The name in the row with [id].
+Finder _nameNode(String id) => find.descendant(
+  of: _row(id),
+  matching: find.byWidgetPredicate(
+    (Widget w) => w is Semantics && w.container && w.properties.label == null,
+  ),
+);
+
 /// The Hide, Restore or Add button of the row with [id].
 Finder _action(WidgetTester tester, String id) => find.descendant(
   of: _row(id),
@@ -89,7 +97,7 @@ void main() {
   void testPage(String name, WidgetTesterCallback body) =>
       testWidgets(name, (WidgetTester tester) async {
         memory = ContractPersistentMemoryService();
-        viewModel = moodViewModel(memory);
+        viewModel = moodViewModel(memory: memory);
         await body(tester);
       }, timeout: const Timeout(Duration(seconds: 30)));
 
@@ -97,7 +105,7 @@ void main() {
     testPage('gives a personal activity an emoji and a color, and back', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage activities'));
       await _addActivity(
         tester,
@@ -140,7 +148,7 @@ void main() {
     testPage('changes nothing on Cancel and asks for a missing name', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage activities'));
       await _addActivity(tester, '  ');
       expect(find.text('Enter an activity name.'), findsOneWidget);
@@ -152,7 +160,7 @@ void main() {
     testPage('hides, restores and deletes a personal activity', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage activities'));
       await _addActivity(tester, 'Garden', icon: '🌿');
       await tapVisible(tester, _action(tester, 'id-1'));
@@ -181,7 +189,7 @@ void main() {
     testPage('hiding every activity leaves a check-in that can be saved', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage activities'));
       while (find.text('Hide').evaluate().isNotEmpty) {
         await tapVisible(tester, find.text('Hide').first);
@@ -198,7 +206,7 @@ void main() {
     testPage('shows the message and retry, and stays open after it', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage activities'));
       memory.onPersist = (_, _, _) => throw StateError('offline');
       await _addActivity(tester, 'Nature', icon: '🌳');
@@ -216,7 +224,7 @@ void main() {
     testPage('the graph and legend use the marker color until deleted', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage activities'));
       await _addActivity(
         tester,
@@ -246,6 +254,14 @@ void main() {
       await viewModel.setCustomActivityHidden('id-1', hidden: true);
       await tester.pumpAndSettle();
       expect(graph()['id-1'], green);
+      final List<List<String>> reported = <List<String>>[];
+      viewModel.addListener(() {
+        if (viewModel.readyState?.export.input case final input?) {
+          reported.add(input.days.single.activities);
+        }
+      });
+      await viewModel.buildReport();
+      expect(reported.first, <String>['Nature']);
 
       await viewModel.deleteCustomActivity('id-1');
       await tester.pumpAndSettle();
@@ -262,7 +278,7 @@ void main() {
     testPage('adds and hides built-in emotions', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(
         tester,
         find.byKey(const Key('moodMedicineEmotionlonely')),
@@ -281,7 +297,7 @@ void main() {
     testPage('hiding every emotion shows the empty text and still saves', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage emotions'));
       while (find.text('Hide').evaluate().isNotEmpty) {
         await tapVisible(tester, find.text('Hide').first);
@@ -304,7 +320,7 @@ void main() {
     testPage('adds, renames, hides and deletes a personal emotion', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage emotions'));
       await _addEmotion(tester, ' Homesick ');
       expect(_chip(tester, 'moodMedicineEmotionid-1').selected, isFalse);
@@ -333,7 +349,7 @@ void main() {
     testPage('explains blank and duplicate names and limits the length', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage emotions'));
       await _addEmotion(tester, '   ');
       expect(find.text('Enter an emotion name.'), findsOneWidget);
@@ -359,7 +375,7 @@ void main() {
     testPage('keeps the list and offers retry when a change fails', (
       WidgetTester tester,
     ) async {
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage emotions'));
       memory.onPersist = (_, _, _) => throw StateError('offline');
       await tapVisible(tester, _action(tester, 'lonely'));
@@ -375,13 +391,39 @@ void main() {
       expect(find.byKey(const Key('moodMedicineEmotionlonely')), findsNothing);
     });
 
+    testPage('adds a personal emotion on retry after a failed save', (
+      WidgetTester tester,
+    ) async {
+      await openCheckIn(tester: tester, viewModel: viewModel);
+      await tapVisible(tester, find.text('Manage emotions'));
+      memory.onPersist = (_, _, _) => throw StateError('offline');
+      await _addEmotion(tester, 'Homesick');
+      expect(viewModel.readyState!.snapshot.customEmotions, isEmpty);
+
+      memory.onPersist = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(
+        viewModel.readyState!.snapshot.customEmotions.single.label,
+        'Homesick',
+      );
+      expect(find.byKey(const Key('moodMedicineEmotionid-1')), findsOneWidget);
+    });
+
     testPage('follows the app language except for personal names', (
       WidgetTester tester,
     ) async {
       await viewModel.load(initialView: MoodMedicineInitialView.checkIn);
       await viewModel.addCustomEmotion('Homesick');
       await viewModel.setEmotionListed('curious', listed: true);
-      await openCheckIn(tester, viewModel, locale: const Locale('he'));
+      await openCheckIn(tester: tester, viewModel: viewModel);
+      expect(find.text('Curious'), findsOneWidget);
+      // Switches while the check-in is open.
+      await tester.pumpWidget(
+        moodPage(viewModel: viewModel, locale: const Locale('he')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Curious'), findsNothing);
       expect(find.text('סקרן.ית'), findsOneWidget);
       expect(find.text('Homesick'), findsOneWidget);
     });
@@ -392,15 +434,33 @@ void main() {
       WidgetTester tester,
     ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
-      await openCheckIn(tester, viewModel);
+      await openCheckIn(tester: tester, viewModel: viewModel);
       await tapVisible(tester, find.text('Manage emotions'));
       expect(
         tester.getSemantics(find.bySemanticsLabel('Hide Lonely')),
         isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
       );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('In your list')),
+        isSemantics(label: 'In your list', isHeader: true),
+      );
+      expect(
+        tester.getSemantics(_nameNode('lonely')),
+        isSemantics(label: 'Lonely', isHeader: false),
+      );
       await _closeManager(tester);
       await tapVisible(tester, find.text('Manage activities'));
+      expect(
+        tester.getSemantics(_nameNode('music')),
+        isSemantics(label: 'Music', isHeader: false),
+      );
       await tapVisible(tester, find.text('Add personal activity'));
+      final SemanticsNode field = tester.getSemantics(
+        find.byKey(_activityField),
+      );
+      expect(field, isSemantics(isTextField: true));
+      // The hint follows the name.
+      expect(field.label, startsWith('Activity name'));
       await tapVisible(tester, find.byKey(const Key('moodMedicineIcon🌳')));
       await tapVisible(tester, find.byKey(const Key('moodMedicineColorgreen')));
       for (final (String label, bool selected) in <(String, bool)>[
@@ -431,8 +491,8 @@ void main() {
         );
         await viewModel.addCustomEmotion('A twenty letter name');
         await openCheckIn(
-          tester,
-          viewModel,
+          tester: tester,
+          viewModel: viewModel,
           locale: locale,
           dark: true,
           textScale: 3,
@@ -498,7 +558,7 @@ void main() {
             in MoodMedicineActivityColor.values.skip(1)) {
           await viewModel.addCustomActivity(color.name, color: color);
         }
-        await openCheckIn(tester, viewModel, dark: dark);
+        await openCheckIn(tester: tester, viewModel: viewModel, dark: dark);
         await tapVisible(tester, find.text('Manage activities'));
         for (final MoodMedicineActivityColor color
             in MoodMedicineActivityColor.values.skip(1)) {

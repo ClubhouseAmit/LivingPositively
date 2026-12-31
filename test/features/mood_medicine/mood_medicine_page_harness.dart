@@ -22,8 +22,8 @@ final class _MockSourceLinkService extends Mock
     implements MoodMedicineSourceLinkService {}
 
 /// A real view model over a real store, with ids `id-1`, `id-2`, …
-MoodMedicineViewModel moodViewModel(
-  ContractPersistentMemoryService memory, {
+MoodMedicineViewModel moodViewModel({
+  required ContractPersistentMemoryService memory,
   String idPrefix = 'id',
 }) {
   var nextId = 0;
@@ -45,8 +45,8 @@ Future<MoodMedicineSnapshot> storedSnapshot(
 );
 
 /// The page inside the same app shell `main.dart` uses.
-Widget moodPage(
-  MoodMedicineViewModel viewModel, {
+Widget moodPage({
+  required MoodMedicineViewModel viewModel,
   MoodMedicineInitialView initialView = MoodMedicineInitialView.checkIn,
   Locale locale = const Locale('en'),
   bool dark = false,
@@ -68,9 +68,9 @@ Widget moodPage(
 );
 
 /// Opens the check-in with its emotions and activities visible.
-Future<void> openCheckIn(
-  WidgetTester tester,
-  MoodMedicineViewModel viewModel, {
+Future<void> openCheckIn({
+  required WidgetTester tester,
+  required MoodMedicineViewModel viewModel,
   Locale locale = const Locale('en'),
   bool dark = false,
   double textScale = 1,
@@ -81,7 +81,12 @@ Future<void> openCheckIn(
   addTearDown(tester.view.reset);
   await viewModel.load(initialView: MoodMedicineInitialView.checkIn);
   await tester.pumpWidget(
-    moodPage(viewModel, locale: locale, dark: dark, textScale: textScale),
+    moodPage(
+      viewModel: viewModel,
+      locale: locale,
+      dark: dark,
+      textScale: textScale,
+    ),
   );
   await tester.pumpAndSettle();
   await tapVisible(tester, find.byKey(const Key('moodMedicineMood3')));

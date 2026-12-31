@@ -28,6 +28,8 @@ class ManagerSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Semantics(
+              // Keeps the rows below out of the heading.
+              container: true,
               header: true,
               child: Text(title, style: AppTextStyle.titleSmall),
             ),

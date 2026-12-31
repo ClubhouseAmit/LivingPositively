@@ -33,7 +33,7 @@ Future<MoodMedicineViewModel> _loaded(
   String idPrefix = 'id',
 }) async {
   final MoodMedicineViewModel viewModel = moodViewModel(
-    memory,
+    memory: memory,
     idPrefix: idPrefix,
   );
   addTearDown(viewModel.dispose);

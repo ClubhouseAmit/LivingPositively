@@ -40,9 +40,17 @@ class ItemEditorDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(nameLabel, style: AppTextStyle.labelLarge),
-          const SizedBox(height: AppSpacing.xs),
-          field,
+          // Merged, so a screen reader names the field.
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(nameLabel, style: AppTextStyle.labelLarge),
+                const SizedBox(height: AppSpacing.xs),
+                field,
+              ],
+            ),
+          ),
           if (error case final String error)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
