@@ -140,15 +140,26 @@ void main() {
   testWidgets('the buttons on Home', (tester) async {
     await openMenu(tester);
     visits();
-    for (final (PagesCode code, UsagePage page) in [
-      (PagesCode.FullPlan, UsagePage.personalPlan),
-      (PagesCode.GratitudeJournal, UsagePage.gratitudeJournal),
-      (PagesCode.QualitiesList, UsagePage.qualitiesList),
-      (PagesCode.MoodMedicinePage, UsagePage.moodTracker),
-      (PagesCode.About, UsagePage.about),
-      (PagesCode.NotificationPage, UsagePage.reminders),
+    final sections = find.byKey(const Key('dashedListTitleTapTarget'));
+    final home = find.byType(Home);
+    for (final (Finder button, UsagePage page) in [
+      (
+        find.descendant(
+          of: home,
+          matching: find.text(strings.moodMedicineViewInsights),
+        ),
+        UsagePage.moodTracker,
+      ),
+      (
+        find.byKey(const Key('personalPlanHeaderTitle')),
+        UsagePage.personalPlan,
+      ),
+      (sections.first, UsagePage.gratitudeJournal),
+      (sections.last, UsagePage.qualitiesList),
     ]) {
-      await fromHome(tester, code);
+      await tester.ensureVisible(button);
+      await tester.pump();
+      await tap(tester, button);
       expect(visits(), ['-home', '+${page.id}']);
       await back(tester);
       expect(visits(), ['-${page.id}', '+home']);

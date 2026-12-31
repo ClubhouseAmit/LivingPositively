@@ -281,7 +281,7 @@ void main() {
       ('2026-12-31', '2026-12-01', 'before the start'),
       ('2026-02-30', '2026-12-01', 'not a date'),
       ('1/12/2026', '2026-12-01', 'not a date'),
-      ('2027-01-01', '2027-01-21', 'in the future'),
+      ('2027-01-01', '2027-01-20', 'must be over'),
     ]) {
       expect(await export(start, end), 1);
       expect('$err', contains(message));

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/util/async/install_identity.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 
@@ -30,6 +31,11 @@ void resetAnalyticsIdentity() {
 }
 
 class MixPanelService implements AnalyticsService, AnalyticsIdentity {
+  /// Without [identity], a restored or unfinished identity isn't noticed.
+  MixPanelService({this._identity});
+
+  final InstallIdentity? _identity;
+  Future<void> _identityExpired = Future<void>.value();
   @visibleForTesting
   static String? debugProjectTokenOverride;
   @visibleForTesting
@@ -90,6 +96,9 @@ class MixPanelService implements AnalyticsService, AnalyticsIdentity {
     }
     if (generation != _startupGeneration) return;
     _mixpanel = mixpanel;
+    // Before any event, so that none is sent under an ID from a backup.
+    if (_identity != null) await _renewExpiredIdentity(mixpanel);
+    if (generation != _startupGeneration) return;
     // Keep new events in the same FIFO until every older startup event settles.
     while (generation == _startupGeneration && _pendingEvents.isNotEmpty) {
       final event = _pendingEvents.removeAt(0);
@@ -97,7 +106,7 @@ class MixPanelService implements AnalyticsService, AnalyticsIdentity {
         if (event.name case final name?) {
           await mixpanel.track(name, properties: event.properties);
         } else {
-          await mixpanel.reset();
+          await _renewIdentity(mixpanel);
         }
       } catch (_) {
         // A rejected event must not discard the rest or invalidate a ready SDK.
@@ -111,6 +120,20 @@ class MixPanelService implements AnalyticsService, AnalyticsIdentity {
       _lastFailure = null;
       _startupTimedOut = false;
     }
+  }
+
+  Future<void> _renewExpiredIdentity(Mixpanel mixpanel) async {
+    try {
+      if (await _identity!.isExpired()) await _renewIdentity(mixpanel);
+    } catch (_) {
+      _reportDeliveryFailure('Mixpanel identity check failed');
+    }
+  }
+
+  Future<void> _renewIdentity(Mixpanel mixpanel) async {
+    await mixpanel.reset();
+    await _identityExpired;
+    await _identity?.renewed();
   }
 
   void _reportDeliveryFailure(String message) {
@@ -176,9 +199,13 @@ class MixPanelService implements AnalyticsService, AnalyticsIdentity {
   @override
   Future<void> resetIdentity() async {
     if ((debugProjectTokenOverride ?? _mixpanelProjectToken).isEmpty) return;
+    // Saved too, so that closing the app now can't bring the old ID back.
+    _identityExpired = Future<void>.sync(
+      () => _identity?.expire(),
+    ).catchError((Object _) {});
     if (_isInitialized) {
       try {
-        await _mixpanel.reset();
+        await _renewIdentity(_mixpanel);
       } catch (_) {
         _reportDeliveryFailure('Mixpanel identity reset failed');
       }

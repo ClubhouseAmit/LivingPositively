@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mazilon/util/async/analytics_service.dart';
+import 'package:mazilon/util/async/install_identity.dart';
 import 'package:mazilon/util/async/locale_service.dart';
 import 'package:mazilon/features/feel_good/data/image_picker_repository.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_exporter.dart';
@@ -45,7 +46,9 @@ void setupLocator() {
 
   getIt.registerLazySingleton<FileService>(() => FileServiceImpl());
   getIt.registerLazySingleton<LocaleService>(() => LocaleServiceImpl());
-  getIt.registerLazySingleton<AnalyticsService>(() => MixPanelService());
+  getIt.registerLazySingleton<AnalyticsService>(
+    () => MixPanelService(identity: const InstallIdentity()),
+  );
   getIt.registerLazySingleton<PersistentMemoryService>(
     () => SharedPreferencesService(),
   );

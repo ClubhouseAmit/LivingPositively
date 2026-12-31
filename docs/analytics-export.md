@@ -1,7 +1,7 @@
 # Monthly usage data export
 
 This guide exports the app's anonymous usage data from Mixpanel to files that
-open in Excel. Run it at the end of every month.
+open in Excel. Run it for every month, a few days after the month ends.
 
 **Before you share a file outside the team,** the project leads must confirm
 that sharing it fits what users were told in the app's notice.
@@ -48,7 +48,7 @@ You need this repository and the Flutter version from the
 There is one file per calendar month, such as
 `usage_2026-12-01_2026-12-31.csv`. Running the same dates again replaces it.
 
-Export a month after it has ended. Phones that were offline send their events
+The last day must be over, in UTC. Phones that were offline send their events
 later, so waiting a few days gives a more complete file.
 
 ## If it fails
@@ -62,7 +62,8 @@ The command says what went wrong and leaves no file that looks complete.
 | "Mixpanel limits how often data can be exported" | Wait an hour. Mixpanel allows 60 exports an hour |
 | "the connection to Mixpanel failed or was cut off" | Check the network and run it again |
 | "the data may be incomplete" | Run it again |
-| "could not write ..." | Close the file in Excel and run the whole export again |
+| "the end date must be over" | Export up to yesterday, or wait |
+| "could not write ..." | Check the free space, close the file in Excel and run the whole export again |
 
 ## Columns
 
@@ -132,6 +133,8 @@ you see a name you don't recognize, ask the developers before sharing the file.
   duration, and didn't send page events. Use `app_version` to separate them.
 - **iPhone data can be missing** for versions released before the Mixpanel token
   was added to the iPhone release.
+- **Events can arrive late.** A phone that was offline sends its events when it is
+  online again, so a later export of the same month can have a few more.
 - **Large files.** Excel shows 1,048,576 rows. The command warns when a month has
   more.
 

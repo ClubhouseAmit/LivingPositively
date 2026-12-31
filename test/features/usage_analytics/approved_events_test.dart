@@ -10,10 +10,11 @@ const Set<String> _senders = <String>{
   '_trackUsage',
 };
 
-/// Calls inside those functions, which pass on what the callers above gave.
-const Set<String> _forwarded = <String>{
-  'eventName, properties',
-  'event, properties',
+/// The one call in each of those functions that passes on what it was given.
+/// Any other call has to name its event, so a new wrapper can't hide one.
+const Map<String, String> _forwarded = <String, String>{
+  'image_picker_repository.dart': 'eventName, properties',
+  'usage_tracker.dart': 'event, properties',
 };
 
 /// Property maps built elsewhere, with the names they can add.
@@ -60,8 +61,17 @@ Iterable<(String, String)> _calls() sync* {
 void main() {
   test('every event and property the app sends is on the approved list', () {
     final Set<String> sent = <String>{};
+    final Set<String> forwarding = <String>{};
     for (final (String file, String arguments) in _calls()) {
-      if (_forwarded.contains(arguments)) continue;
+      final String fileName = file.split(RegExp(r'[/\\]')).last;
+      if (_forwarded[fileName] == arguments) {
+        expect(
+          forwarding.add(fileName),
+          isTrue,
+          reason: '$file forwards twice',
+        );
+        continue;
+      }
       final String reason = '$file: trackEvent($arguments)';
       final RegExpMatch? name = _text.matchAsPrefix(arguments) as RegExpMatch?;
       expect(name, isNotNull, reason: '$reason needs a literal event name');

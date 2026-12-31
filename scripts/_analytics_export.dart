@@ -54,7 +54,8 @@ Future<int> runAnalyticsExport({
   } on FileSystemException catch (error) {
     err.writeln(
       'Export failed: could not write "${error.path}". '
-      'Close it if it is open in Excel, then run the whole export again.',
+      'Check the free space, close the file if it is open in Excel, and run '
+      'the whole export again.',
     );
     return 1;
   } on IOException {
@@ -85,8 +86,11 @@ class _Request {
     if (end.isBefore(start)) {
       throw const _ExportFailure('the end date is before the start date.');
     }
-    if (end.isAfter(today)) {
-      throw const _ExportFailure('the end date is in the future.');
+    if (!end.isBefore(today)) {
+      throw const _ExportFailure(
+        'the end date must be over (in UTC), or its events would be missing. '
+        'Yesterday is the last day you can export.',
+      );
     }
 
     String required(String name) {
@@ -107,7 +111,6 @@ class _Request {
     }
     // One extra day on each side, because older Mixpanel projects read these
     // dates in the project's timezone. The exact range is applied afterwards.
-    final dayAfter = _addDays(end, 1);
     return _Request._(
       start,
       end,
@@ -117,7 +120,7 @@ class _Request {
         queryParameters: <String, String>{
           'project_id': projectId,
           'from_date': _formatDay(_addDays(start, -1)),
-          'to_date': _formatDay(dayAfter.isAfter(today) ? today : dayAfter),
+          'to_date': _formatDay(_addDays(end, 1)),
         },
       ),
       'Basic ${base64Encode(utf8.encode('$username:$secret'))}',
@@ -299,9 +302,11 @@ class _MonthlyFile {
 
   void open() {
     _partial.writeAsStringSync('');
-    _sink = _partial.openWrite()
-      // Tells Excel the file is UTF-8, so Hebrew and Arabic are readable.
-      ..write('\uFEFF');
+    final sink = _sink = _partial.openWrite();
+    // A write that fails, as on a full disk, is reported by [close].
+    sink.done.ignore();
+    // Tells Excel the file is UTF-8, so Hebrew and Arabic are readable.
+    sink.write('\uFEFF');
     _write(<Object?>[
       'time_utc',
       'event',
