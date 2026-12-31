@@ -28,10 +28,10 @@
       "uuid": "^11.1.1"
     },
     "rimraf": {
-      "glob": "^14.0.7"
+      "glob": "^15.0.14"
     },
     "@firebase/firestore": {
-      "@grpc/grpc-js": "^1.14.5"
+      "@grpc/grpc-js": "^1.14.6"
     }
   },
   "devDependencies": {
