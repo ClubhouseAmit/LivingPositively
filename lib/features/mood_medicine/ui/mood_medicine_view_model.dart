@@ -9,6 +9,7 @@ import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_rendere
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_repository.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_source_link_service.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_insights.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_report_input_builder.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_state.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 
@@ -985,6 +986,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
             snapshot: snapshot,
             range: selectedRange,
             presentation: presentation,
+            anchor: _clock(),
           ),
       checkInForm: checkInForm,
       isCheckInDetailsExpanded: isCheckInDetailsExpanded,
@@ -1041,8 +1043,8 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     required MoodMedicineSnapshot snapshot,
     required MoodMedicineInsightRange range,
     required MoodMedicineReportPresentation? presentation,
+    required DateTime anchor,
   }) {
-    final DateTime anchor = _clock();
     final MoodMedicineTrendSeries trendSeries =
         MoodMedicineInsights.checkInsForRange(
           snapshot,
@@ -1123,66 +1125,25 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     return presentation?.defaultActivityLabels[activityId] ?? activityId;
   }
 
+  /// Reads the data and its dates at one moment, the export's, because the
+  /// dashboard on screen can be from an earlier day.
   MoodMedicineReportInput? _buildReportInput(MoodMedicineReadyState ready) {
     final MoodMedicineReportPresentation? presentation = ready.presentation;
     if (presentation == null) {
       return null;
     }
-    final Map<String, List<MoodMedicineEntry>> entriesByDay =
-        <String, List<MoodMedicineEntry>>{};
-    for (final MoodMedicineEntry entry in ready.snapshot.entries) {
-      (entriesByDay[entry.localDayKey] ??= <MoodMedicineEntry>[]).add(entry);
-    }
-    final List<MoodMedicineReportDay> days = ready.dashboard.summaries
-        .map((MoodMedicineDailySummary summary) {
-          final List<MoodMedicineEntry> entries =
-              List<MoodMedicineEntry>.from(
-                entriesByDay[summary.dayKey] ?? const <MoodMedicineEntry>[],
-              )..sort(
-                (MoodMedicineEntry a, MoodMedicineEntry b) =>
-                    a.occurredAtUtc.compareTo(b.occurredAtUtc),
-              );
-          final List<String> activityIds = summary.activityIds.toList()..sort();
-          return MoodMedicineReportDay(
-            dayLabel: presentation.dayLabelFor(summary.dayKey),
-            moodAverage: summary.averageMood,
-            activities: activityIds
-                .map(
-                  (String id) =>
-                      ready.dashboard.activityLabelForDay(summary.dayKey, id),
-                )
-                .toList(growable: false),
-            note: entries
-                .where((MoodMedicineEntry entry) => entry.note != null)
-                .map((MoodMedicineEntry entry) => entry.note!)
-                .join('\n'),
-          );
-        })
-        .toList(growable: false);
-    return MoodMedicineReportInput(
-      title: presentation.title,
-      dateRangeLabel:
-          presentation.rangeLabels[ready.selectedRange] ??
-          ready.selectedRange.name,
-      labels: presentation.labels,
-      days: days,
-      associations: ready.dashboard.associations
-          .map(
-            (MoodMedicineAssociation association) =>
-                MoodMedicineReportAssociation(
-                  activityLabel: ready.dashboard.activityLabelForRange(
-                    association.activityId,
-                  ),
-                  withActivityMoodAverage: association.withActivityAverageMood,
-                  withoutActivityMoodAverage:
-                      association.withoutActivityAverageMood,
-                ),
-          )
-          .toList(growable: false),
-      sources: presentation.sources,
-      textDirection: presentation.textDirection,
+    final DateTime anchor = _clock();
+    return buildMoodMedicineReportInput(
+      presentation: presentation,
+      snapshot: ready.snapshot,
+      dashboard: _dashboard(
+        snapshot: ready.snapshot,
+        range: ready.selectedRange,
+        presentation: presentation,
+        anchor: anchor,
+      ),
+      period: MoodMedicineInsights.periodFor(ready.selectedRange, anchor),
       includeNotes: ready.export.includeNotes,
-      fileNameStem: presentation.fileNameStem,
     );
   }
 

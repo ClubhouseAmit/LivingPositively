@@ -969,6 +969,22 @@
   "moodMedicineNotesPrivacy": "כבוי כברירת מחדל. הערות עשויות לכלול מידע רגיש ונכללות רק לאחר הפעלה מפורשת.",
   "moodMedicineNotesExcluded": "הערות אישיות אינן נכללות.",
   "moodMedicineExportSources": "מקורות חינוכיים",
+  "moodMedicineReportPeriod": "{start} עד {end}",
+  "@moodMedicineReportPeriod": {
+    "description": "First and last day of an exported Mood Tracker report.",
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "moodMedicineReportMinimumData": "עוד כמה בדיקות ומגמת מצב הרוח תופיע כאן. עד עכשיו יש {count}.",
+  "@moodMedicineReportMinimumData": {
+    "description": "Shown in an exported report with fewer than three check-ins.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "moodMedicineReportEncouragement": "ככל שנוספות בדיקות, הדוח הזה נעשה שימושי יותר עבורך.",
   "moodMedicineExportError": "לא ניתן היה להכין את הדוח. אפשר לנסות שוב.",
   "moodMedicineRetry": "ניסיון חוזר",
   "moodMedicineSaveFailed": "הבדיקה לא נשמרה. הטיוטה עדיין כאן.",

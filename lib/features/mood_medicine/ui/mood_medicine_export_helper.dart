@@ -1,5 +1,49 @@
 part of 'package:mazilon/pages/mood_medicine_page.dart';
 
+MoodMedicineReportPresentation _reportPresentation(
+  _MoodMedicinePageState state,
+  AppLocalizations l10n,
+) {
+  final activities = state._activities(l10n);
+  final date = intl.DateFormat.yMMMMd(l10n.localeName);
+  return MoodMedicineReportPresentation(
+    title: l10n.moodMedicineExportReportTitle,
+    periodLabelFor: (start, end) => start == end
+        ? date.format(end)
+        : l10n.moodMedicineReportPeriod(date.format(start), date.format(end)),
+    labels: MoodMedicineReportLabels(
+      moodLabel: l10n.moodMedicineTrend,
+      activitiesLabel: l10n.moodMedicineActivities,
+      associationsLabel: l10n.moodMedicineAssociation,
+      notesLabel: l10n.moodMedicineIncludeNotes,
+      sourcesLabel: l10n.moodMedicineExportSources,
+      withActivityLabel: l10n.moodMedicineWithActivity,
+      withoutActivityLabel: l10n.moodMedicineWithoutActivity,
+      associationDisclaimer: l10n.moodMedicineAssociationNotCausation,
+      lowestMoodLabel: l10n.moodMedicineMoodVeryLow,
+      highestMoodLabel: l10n.moodMedicineMoodVeryGood,
+      minimumData: l10n.moodMedicineReportMinimumData,
+      omittedCheckIns: (omittedCount) => l10n.moodMedicineTrendOmitted(
+        MoodMedicineInsights.maxYearTrendPoints,
+        omittedCount,
+      ),
+      encouragement: l10n.moodMedicineReportEncouragement,
+    ),
+    defaultActivityLabels: <String, String>{
+      for (final activity in activities) activity.id: activity.label,
+    },
+    sources: <String, MoodMedicineReportSource>{
+      for (final activity in activities)
+        activity.sourceUri.toString(): MoodMedicineReportSource(
+          title: activity.sourceLabel,
+          url: activity.sourceUri,
+        ),
+    }.values.toList(growable: false),
+    textDirection: Directionality.of(state.context),
+    dayLabelFor: (key) => state._formatTrendDay(l10n, key),
+  );
+}
+
 Future<MoodMedicineReportBuildOutcome> _buildForCurrentPresentation(
   BuildContext sheetContext,
   MoodMedicineViewModel viewModel,

@@ -209,19 +209,19 @@ MoodMedicineReportPresentation _presentation() {
     associationsLabel: 'Associations',
     notesLabel: 'Notes',
     sourcesLabel: 'Sources',
-    noDataLabel: 'No data',
     withActivityLabel: 'With activity',
     withoutActivityLabel: 'Without activity',
     associationDisclaimer: 'Association, not causation.',
+    lowestMoodLabel: 'Very low',
+    highestMoodLabel: 'Very good',
+    minimumData: _minimumData,
+    omittedCheckIns: _omittedCheckIns,
+    encouragement: 'Keep going',
   );
   return MoodMedicineReportPresentation(
     title: 'Mood report',
-    rangeLabels: const <MoodMedicineInsightRange, String>{
-      MoodMedicineInsightRange.day: 'Today',
-      MoodMedicineInsightRange.week: 'Week',
-      MoodMedicineInsightRange.month: 'Month',
-      MoodMedicineInsightRange.year: 'Year',
-    },
+    periodLabelFor: (DateTime start, DateTime end) =>
+        '${_day(start)}..${_day(end)}',
     labels: labels,
     defaultActivityLabels: const <String, String>{
       'music': 'Music',
@@ -1101,7 +1101,10 @@ void main() {
         viewModel.selectRange(MoodMedicineInsightRange.week);
 
         await viewModel.buildReport();
-        expect(exporter.latestInput!.dateRangeLabel, 'Week');
+        expect(
+          exporter.latestInput!.dateRangeLabel,
+          '2026-08-24..2026-08-29',
+        );
         expect(
           exporter.latestInput!.buildTextContent(),
           isNot(contains('Private journal detail')),
@@ -1142,7 +1145,10 @@ void main() {
           MoodMedicineExportPhase.idle,
         );
         await viewModel.buildReport();
-        expect(exporter.latestInput!.dateRangeLabel, 'Today');
+        expect(
+          exporter.latestInput!.dateRangeLabel,
+          '2026-08-29..2026-08-29',
+        );
 
         viewModel.setReportPresentation(_presentation());
         expect(viewModel.readyState!.export.report, isNull);
@@ -1741,3 +1747,9 @@ String Function() _idSequence(List<String> ids) {
     return ids.removeAt(0);
   };
 }
+
+String _minimumData(int count) => '$count so far';
+
+String _omittedCheckIns(int count) => '$count not shown';
+
+String _day(DateTime date) => date.toIso8601String().substring(0, 10);

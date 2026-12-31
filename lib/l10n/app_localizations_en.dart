@@ -5635,6 +5635,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moodMedicineExportSources => 'Educational sources';
 
   @override
+  String moodMedicineReportPeriod(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String moodMedicineReportMinimumData(int count) {
+    return 'A few more check-ins and your mood trend will appear here. You have $count so far.';
+  }
+
+  @override
+  String get moodMedicineReportEncouragement =>
+      'The more you check in, the more useful this report becomes for you.';
+
+  @override
   String get moodMedicineExportError =>
       'The report could not be prepared. Please try again.';
 

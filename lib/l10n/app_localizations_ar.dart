@@ -5634,6 +5634,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moodMedicineExportSources => 'المصادر التعليمية';
 
   @override
+  String moodMedicineReportPeriod(String start, String end) {
+    return '$start إلى $end';
+  }
+
+  @override
+  String moodMedicineReportMinimumData(int count) {
+    return 'بضعة تسجيلات أخرى وسيظهر اتجاه مزاجك هنا. لديك $count حتى الآن.';
+  }
+
+  @override
+  String get moodMedicineReportEncouragement =>
+      'كلما أضفت تسجيلات أكثر، أصبح هذا التقرير أكثر فائدة لك.';
+
+  @override
   String get moodMedicineExportError =>
       'تعذر إعداد التقرير. يرجى المحاولة مرة أخرى.';
 

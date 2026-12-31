@@ -4364,6 +4364,24 @@ abstract class AppLocalizations {
   /// **'Educational sources'**
   String get moodMedicineExportSources;
 
+  /// First and last day of an exported Mood Tracker report.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String moodMedicineReportPeriod(String start, String end);
+
+  /// Shown in an exported report with fewer than three check-ins.
+  ///
+  /// In en, this message translates to:
+  /// **'A few more check-ins and your mood trend will appear here. You have {count} so far.'**
+  String moodMedicineReportMinimumData(int count);
+
+  /// No description provided for @moodMedicineReportEncouragement.
+  ///
+  /// In en, this message translates to:
+  /// **'The more you check in, the more useful this report becomes for you.'**
+  String get moodMedicineReportEncouragement;
+
   /// No description provided for @moodMedicineExportError.
   ///
   /// In en, this message translates to:

@@ -14,10 +14,14 @@ void main() {
     associationsLabel: 'Associations',
     notesLabel: 'Notes',
     sourcesLabel: 'Sources',
-    noDataLabel: 'No data',
     withActivityLabel: 'With activity',
     withoutActivityLabel: 'Without activity',
     associationDisclaimer: 'This is an association, not causation.',
+    lowestMoodLabel: 'Very low',
+    highestMoodLabel: 'Very good',
+    minimumData: _minimumData,
+    omittedCheckIns: _omittedCheckIns,
+    encouragement: 'Keep going',
   );
 
   MoodMedicineReportInput input({bool includeNotes = false}) {
@@ -126,12 +130,14 @@ void main() {
           pngRenderer: const MoodMedicinePngReportRenderer(maxImageHeight: 1),
         );
 
-        final delivery = await exporter.export(
-          input(includeNotes: true),
-          MoodMedicineReportFormat.png,
+        final delivery = await tester.runAsync(
+          () => exporter.export(
+            input(includeNotes: true),
+            MoodMedicineReportFormat.png,
+          ),
         );
 
-        expect(delivery.status, MoodMedicineReportDeliveryStatus.tooLarge);
+        expect(delivery!.status, MoodMedicineReportDeliveryStatus.tooLarge);
       },
     );
 
@@ -312,3 +318,7 @@ final class _ThrowingLogger implements IncidentLoggerService {
   @override
   Future<void> initializeSentry(Widget myApp) async {}
 }
+
+String _minimumData(int count) => '$count so far';
+
+String _omittedCheckIns(int count) => '$count not shown';

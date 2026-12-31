@@ -881,6 +881,22 @@
   "moodMedicineNotesPrivacy": "يكون هذا الخيار متوقفًا افتراضيًا. قد تحتوي الملاحظات على معلومات حساسة ولا تُدرج إلا عند تشغيله صراحةً.",
   "moodMedicineNotesExcluded": "لا تُدرج الملاحظات الشخصية.",
   "moodMedicineExportSources": "المصادر التعليمية",
+  "moodMedicineReportPeriod": "{start} إلى {end}",
+  "@moodMedicineReportPeriod": {
+    "description": "First and last day of an exported Mood Tracker report.",
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "moodMedicineReportMinimumData": "بضعة تسجيلات أخرى وسيظهر اتجاه مزاجك هنا. لديك {count} حتى الآن.",
+  "@moodMedicineReportMinimumData": {
+    "description": "Shown in an exported report with fewer than three check-ins.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "moodMedicineReportEncouragement": "كلما أضفت تسجيلات أكثر، أصبح هذا التقرير أكثر فائدة لك.",
   "moodMedicineExportError": "تعذر إعداد التقرير. يرجى المحاولة مرة أخرى.",
   "moodMedicineRetry": "إعادة المحاولة",
   "moodMedicineSaveFailed": "لم يتم حفظ التسجيل. ما زالت مسودتك هنا.",
