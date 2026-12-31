@@ -26,7 +26,7 @@ Three scoped security overrides remain:
   UUID-consuming parents support a patched release without substitution.
   The graph also passes Node 22 with npm 10.9.8, which first exposed the bug.
 - The Firebase 12.19.0 development SDK requires `@grpc/grpc-js ~1.9.0` through
-  `@firebase/firestore` 4.17.2. Override only that parent to patched 1.14.5,
+  `@firebase/firestore` 4.17.2. Override only that parent to patched 1.14.7,
   addressing [certificate authorization](https://github.com/advisories/GHSA-m9gg-hp2v-232j)
   and [error disclosure](https://github.com/advisories/GHSA-f596-whhp-79r4).
   This stays within gRPC's major version and is exercised by the Firestore
@@ -37,9 +37,12 @@ Three scoped security overrides remain:
   release fixes the [glob traversal](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
   and [minimatch DoS](https://github.com/advisories/GHSA-g3hv-75wg-m249)
   advisories (reported 2026-10). The `rimraf` parent override supplies glob
-  14.0.3, which brings patched minimatch 11. Neither Gax nor Gaxios loads
+  15.0.20, which brings patched minimatch 11. No glob 14 release fixes the
+  [ignore-pattern](https://github.com/advisories/GHSA-ph72-6qx5-m2gq) and
+  [childrenIgnored](https://github.com/advisories/GHSA-w4g8-mp59-hhc3)
+  advisories; 15.0.14 is the first that does. Neither Gax nor Gaxios loads
   rimraf at runtime (it is a stray dependency), and rimraf 5 still loads with
-  glob 14 under Node 22. Re-evaluate when Admin Firestore accepts a newer
+  glob 15 under Node 22. Re-evaluate when Admin Firestore accepts a newer
   `firestore-api`, whose Gax 6 has no rimraf dependency; then remove it.
 
 The Functions lockfile supplies the rules SDK explicitly as a development
