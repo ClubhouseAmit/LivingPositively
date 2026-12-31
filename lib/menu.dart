@@ -227,7 +227,7 @@ class _MenuState extends LPExtendedState<Menu> {
           sosLocationService: GetIt.instance<SosLocationService>(),
         );
       } else if (index == PagesCode.About) {
-        currentScreen = _buildAbout();
+        _showAbout();
       } else if (index == PagesCode.NotificationPage) {
         currentScreen = NotificationPage();
       } else if (index == PagesCode.FeelGoodPage) {
@@ -245,7 +245,7 @@ class _MenuState extends LPExtendedState<Menu> {
     setState(() {
       version = packageInfo.version;
       if (current == PagesCode.About) {
-        currentScreen = _buildAbout();
+        _showAbout();
       }
     });
   }
@@ -281,7 +281,7 @@ class _MenuState extends LPExtendedState<Menu> {
     return localizedVideos;
   }
 
-  About _buildAbout() => About(
+  void _showAbout() => currentScreen = About(
     key: _aboutKey,
     version: version,
     introVideo: context.read<AppInformation>().introVideo,
@@ -391,7 +391,7 @@ class _MenuState extends LPExtendedState<Menu> {
       onAboutPressed: () {
         _detachBreathing();
         setState(() {
-          currentScreen = _buildAbout();
+          _showAbout();
           current = PagesCode.About;
         });
       },
