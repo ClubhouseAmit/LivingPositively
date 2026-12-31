@@ -3,6 +3,7 @@ import 'package:mazilon/features/auth/data/account_deletion_repository.dart';
 import 'package:mazilon/features/auth/data/auth_repository.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
 import 'package:mazilon/features/user_settings/data/deleted_account_repository.dart';
+import 'package:mazilon/util/async/analytics_service.dart';
 import 'package:mazilon/util/userInformation.dart';
 
 /// Never reactivate reminders as compensation after the server accepts.
@@ -25,6 +26,7 @@ Future<void> finishAccountDeletion(UserInformation userInfo, String uid) async {
   await userInfo.reset(userInfo.localeName);
   await deletion.requireAcceptance(uid);
   await const DeletedAccountRepository().erase(memory, uid);
+  resetAnalyticsIdentity();
   PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();

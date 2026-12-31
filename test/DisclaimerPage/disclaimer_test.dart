@@ -11,6 +11,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/l10n/app_localizations.dart';
+import 'package:mazilon/pages/about_page.dart';
 import 'package:mazilon/pages/disclaimer_page.dart';
 import 'package:mazilon/util/async/global_enums.dart';
 import 'package:mazilon/features/shell/ui/disclaimerLanguageSelect.dart';
@@ -51,6 +53,42 @@ void main() {
       expect(find.byType(SingleChildScrollView), findsOneWidget);
       expect(find.byType(LanguageDropDown), findsOneWidget);
     });
+
+    for (final (String locale, String sentence) in <(String, String)>[
+      ('en', 'We may share this anonymous usage data with academic research'),
+      ('he', 'ייתכן שנשתף נתוני שימוש אנונימיים אלה עם שותפי מחקר אקדמיים'),
+      ('ar', 'قد نشارك بيانات الاستخدام المجهولة هذه مع شركاء في البحث'),
+    ]) {
+      for (final bool about in <bool>[false, true]) {
+        testWidgets('tells about research in $locale, About: $about', (
+          tester,
+        ) async {
+          final SemanticsHandle handle = tester.ensureSemantics();
+          await pumpWithProviders(
+            tester,
+            about
+                ? const About(version: '1.0.0')
+                : DisclaimerPage(changeLocale: (_) {}),
+            userInformation: userInformation,
+            locale: Locale(locale),
+          );
+          // One text and one semantics node with the rest of the notice.
+          final String notice = lookupAppLocalizations(
+            Locale(locale),
+          ).informationCollectionDisclaimer;
+          expect(notice, contains(sentence));
+          expect(find.text(notice, skipOffstage: false), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(
+              RegExp(RegExp.escape(sentence)),
+              skipOffstage: false,
+            ),
+            findsOneWidget,
+          );
+          handle.dispose();
+        });
+      }
+    }
 
     testWidgets('renders section headings in supported locales', (
       tester,

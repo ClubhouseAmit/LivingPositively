@@ -308,8 +308,15 @@ step; it validates this one environment-owned identity and generates the
 ignored native `ios/Flutter/GoogleSignIn.xcconfig` file. An Apple-only build
 sets none of the Google variables; the step removes any stale generated file.
 
-Set `APPLE_SIGN_IN_ENABLED` and, when Google is enabled, all three Google
-variables in the release environment, then run from the repository root:
+Set these variables in the release environment, on a Mac or in Codemagic:
+
+| Variable | Needed | Value |
+| --- | --- | --- |
+| `APPLE_SIGN_IN_ENABLED` | Always | `true` or `false` |
+| `MIXPANEL_PROJECT_TOKEN` | Always | The Mixpanel project token, the same one Android uses |
+| `GOOGLE_SIGN_IN_SERVER_CLIENT_ID`, `GOOGLE_SIGN_IN_IOS_CLIENT_ID`, `GOOGLE_SIGN_IN_IOS_REVERSED_CLIENT_ID` | With Google Sign-In, all three | See above |
+
+Then run from the repository root:
 
 ```bash
 ./scripts/build_ios_release.sh
@@ -317,10 +324,15 @@ variables in the release environment, then run from the repository root:
 
 The [script](../scripts/build_ios_release.sh) runs the iOS Google Sign-In
 pre-build step, requires one complete Google identity when enabled, generates
-the native config, and passes the same environment values to Dart. In
-Codemagic, pass `GOOGLE_SIGN_IN_SERVER_CLIENT_ID` and
+the native config, and passes the same environment values to Dart. It stops
+before building when `MIXPANEL_PROJECT_TOKEN` is missing or blank, because the
+app would then send no usage data, and it never prints the token.
+
+If Codemagic builds with its own command instead of this script, pass
+`MIXPANEL_PROJECT_TOKEN`, `GOOGLE_SIGN_IN_SERVER_CLIENT_ID` and
 `GOOGLE_SIGN_IN_IOS_CLIENT_ID` as Dart defines from those exact environment
-variables; do not duplicate literal client IDs in the build command.
+variables. Don't put literal values in the build command. Nothing checks for a
+missing Mixpanel token in that case, so confirm it before you release.
 `APPLE_SIGN_IN_ENABLED` must be explicit
 `true` or `false`; there is no default and no true-only enforcement. Choose the
 value through the release owner's provider decision, not as a workaround for
@@ -336,8 +348,8 @@ clean archive and verify the built app before uploading.
 
 Before archiving, assign a new release build number in the approved release
 configuration/pubspec. Unlike Android CI, this script does not supply a build
-number or forward extra command-line arguments. It also does not pass telemetry
-Dart defines; do not assume Android's telemetry settings reach the IPA.
+number or forward extra command-line arguments. It passes the Mixpanel token but
+not `SENTRY_DSN`; do not assume all of Android's telemetry settings reach the IPA.
 Verify the archive's version, signing, capabilities, and intended telemetry
 configuration. Upload the resulting IPA through the team's approved
 TestFlight/App Store procedure. Simulator CI does not prove physical-device

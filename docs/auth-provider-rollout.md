@@ -38,6 +38,7 @@ Before enabling it:
 
    ```shell
    APPLE_SIGN_IN_ENABLED=true \
+   MIXPANEL_PROJECT_TOKEN=YOUR_MIXPANEL_PROJECT_TOKEN \
    GOOGLE_SIGN_IN_SERVER_CLIENT_ID=YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com \
    GOOGLE_SIGN_IN_IOS_CLIENT_ID=YOUR_IOS_CLIENT_ID.apps.googleusercontent.com \
    GOOGLE_SIGN_IN_IOS_REVERSED_CLIENT_ID=com.googleusercontent.apps.YOUR_IOS_CLIENT_ID \

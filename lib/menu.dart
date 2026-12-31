@@ -21,6 +21,8 @@ import 'package:mazilon/features/personal_plan/ui/retrieveInformation.dart';
 import 'package:mazilon/util/gender.dart';
 import 'package:flutter/services.dart';
 import 'package:mazilon/features/shell/ui/LP_extended_state.dart';
+import 'package:mazilon/features/usage_analytics/data/usage_page.dart';
+import 'package:mazilon/features/usage_analytics/data/usage_tracker.dart';
 import 'package:mazilon/util/async/persistent_memory_service.dart';
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
 import 'package:mazilon/pages/home_page.dart';
@@ -72,7 +74,15 @@ class _MenuState extends LPExtendedState<Menu> {
 
   final AutoSizeGroup _bottomNavigationLabelGroup = AutoSizeGroup();
 
-  PagesCode current = PagesCode.Home;
+  PagesCode _current = PagesCode.Home;
+  PagesCode get current => _current;
+
+  /// Every way to change the page goes through here, so each visit is counted.
+  set current(PagesCode page) {
+    _current = page;
+    usageTracker.showPage(UsagePage.of(page));
+  }
+
   String version = "1.0.0";
   bool isFullScreen = false;
   late Widget currentScreen;
@@ -234,13 +244,7 @@ class _MenuState extends LPExtendedState<Menu> {
       } else if (index == PagesCode.MoodMedicinePage) {
         mixPanelService.trackEvent("Viewed Mood Medicine Insights");
         currentScreen = MoodMedicinePage(viewModel: moodMedicineViewModel!);
-      } /*else if (index == 9) {
-        currentScreen = syncDevicesRealTime(
-            collections: widget.collections,
-
-            gender: userInformation.gender,
-            phonePageData: widget.phonePageData);
-      }*/
+      }
     });
   }
 
@@ -269,10 +273,6 @@ class _MenuState extends LPExtendedState<Menu> {
     for (var i = 0; i < videos["videoLocale"]!.length; i++) {
       var video = videos["videoLocale"]![i];
       if (video == Localizations.localeOf(context).languageCode) {
-        /*    'videoId': [],
-    'videoHeadline': [],
-    'videoDescription': [],
-    'videoLocal': []*/
         localizedVideos['videoId']?.add(videos["videoId"]![i]);
         localizedVideos['videoHeadline']?.add(videos["videoHeadline"]![i]);
         localizedVideos['videoDescription']?.add(
@@ -452,6 +452,7 @@ class _MenuState extends LPExtendedState<Menu> {
     super.initState();
     unawaited(markFirstLaunchCompleted());
     unawaited(getVersion());
+    usageTracker.startAt(UsagePage.home);
     currentScreen = _buildHomeScreen();
     final int initialHomeSessionGeneration = _homeSessionGeneration;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -610,9 +611,7 @@ class _MenuState extends LPExtendedState<Menu> {
                         iconBuilder: _bottomNavigationSvgIcon(
                           'assets/images/yin_yang_icon.svg',
                         ),
-                        label: AppLocalizations.of(
-                          context,
-                        )!.homePageFeelGood(gender),
+                        label: appLocale.homePageFeelGood(gender),
                       ),
                     ),
 

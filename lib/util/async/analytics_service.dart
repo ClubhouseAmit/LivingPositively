@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/util/async/install_identity.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 
@@ -12,7 +13,29 @@ abstract class AnalyticsService {
   Future<void> trackEvent(String eventName, [Map<String, dynamic>? properties]);
 }
 
-class MixPanelService implements AnalyticsService {
+/// Analytics that knows an install by a random ID.
+abstract interface class AnalyticsIdentity {
+  /// Gives the install a new random ID for every later event.
+  Future<void> resetIdentity();
+}
+
+/// Separates later usage data from what this install sent so far. Used when
+/// people reset their data or delete their account, which it never blocks.
+void resetAnalyticsIdentity() {
+  final services = GetIt.instance;
+  if (!services.isRegistered<AnalyticsService>()) return;
+  final analytics = services<AnalyticsService>();
+  if (analytics is AnalyticsIdentity) {
+    unawaited((analytics as AnalyticsIdentity).resetIdentity());
+  }
+}
+
+class MixPanelService implements AnalyticsService, AnalyticsIdentity {
+  /// Without [identity], a restored or unfinished identity isn't noticed.
+  MixPanelService({this._identity});
+
+  final InstallIdentity? _identity;
+  Future<void> _identityExpired = Future<void>.value();
   @visibleForTesting
   static String? debugProjectTokenOverride;
   @visibleForTesting
@@ -23,7 +46,8 @@ class MixPanelService implements AnalyticsService {
   Future<void>? _initialization;
   int _startupGeneration = 0;
   bool _startupTimedOut = false;
-  final _pendingEvents = <({String name, Map<String, dynamic>? properties})>[];
+  // A null name is a request for a new identity, kept in order with the events.
+  final _pendingEvents = <({String? name, Map<String, dynamic>? properties})>[];
   DateTime? _lastFailure;
   final _reportedStartupConditions = <String>{};
   bool _deliveryFailureReported = false;
@@ -65,23 +89,29 @@ class MixPanelService implements AnalyticsService {
       if (generation != _startupGeneration) return;
       _startupTimedOut = false;
       _lastFailure = debugClock();
-      _pendingEvents.clear();
+      _pendingEvents.removeWhere((event) => event.name != null);
       _initialization = null;
       _reportStartupCondition('Mixpanel initialization failed');
       return;
     }
     if (generation != _startupGeneration) return;
     _mixpanel = mixpanel;
+    // Before any event, so that none is sent under an ID from a backup.
+    if (_identity != null) await _renewExpiredIdentity(mixpanel);
+    if (generation != _startupGeneration) return;
     // Keep new events in the same FIFO until every older startup event settles.
     while (generation == _startupGeneration && _pendingEvents.isNotEmpty) {
       final event = _pendingEvents.removeAt(0);
       try {
-        await mixpanel.track(event.name, properties: event.properties);
+        if (event.name case final name?) {
+          await mixpanel.track(name, properties: event.properties);
+        } else {
+          await _renewIdentity(mixpanel);
+        }
       } catch (_) {
         // A rejected event must not discard the rest or invalidate a ready SDK.
-        if (generation == _startupGeneration && !_deliveryFailureReported) {
-          _deliveryFailureReported = true;
-          _reportDiagnostic('Mixpanel startup event delivery failed');
+        if (generation == _startupGeneration) {
+          _reportDeliveryFailure('Mixpanel startup event delivery failed');
         }
       }
     }
@@ -90,6 +120,26 @@ class MixPanelService implements AnalyticsService {
       _lastFailure = null;
       _startupTimedOut = false;
     }
+  }
+
+  Future<void> _renewExpiredIdentity(Mixpanel mixpanel) async {
+    try {
+      if (await _identity!.isExpired()) await _renewIdentity(mixpanel);
+    } catch (_) {
+      _reportDeliveryFailure('Mixpanel identity check failed');
+    }
+  }
+
+  Future<void> _renewIdentity(Mixpanel mixpanel) async {
+    await mixpanel.reset();
+    await _identityExpired;
+    await _identity?.renewed();
+  }
+
+  void _reportDeliveryFailure(String message) {
+    if (_deliveryFailureReported) return;
+    _deliveryFailureReported = true;
+    _reportDiagnostic(message);
   }
 
   void _reportStartupCondition(String message) {
@@ -118,7 +168,12 @@ class MixPanelService implements AnalyticsService {
   ]) async {
     if ((debugProjectTokenOverride ?? _mixpanelProjectToken).isEmpty) return;
     if (_isInitialized) {
-      await _mixpanel.track(eventName, properties: properties);
+      // Callers don't wait for analytics, so nobody else handles a failure.
+      try {
+        await _mixpanel.track(eventName, properties: properties);
+      } catch (_) {
+        _reportDeliveryFailure('Mixpanel event delivery failed');
+      }
       return;
     }
     if (_lastFailure case final failed?) {
@@ -127,8 +182,10 @@ class MixPanelService implements AnalyticsService {
         return;
       }
     }
-    if (_pendingEvents.length == 64) {
-      _pendingEvents.removeAt(0);
+    if (_pendingEvents.where((event) => event.name != null).length == 64) {
+      _pendingEvents.removeAt(
+        _pendingEvents.indexWhere((event) => event.name != null),
+      );
       _reportStartupCondition('Mixpanel startup event buffer exceeded');
     }
     final capturedProperties = <String, dynamic>{
@@ -136,6 +193,26 @@ class MixPanelService implements AnalyticsService {
       ...?properties,
     };
     _pendingEvents.add((name: eventName, properties: capturedProperties));
+    await init();
+  }
+
+  @override
+  Future<void> resetIdentity() async {
+    if ((debugProjectTokenOverride ?? _mixpanelProjectToken).isEmpty) return;
+    // Saved too, so that closing the app now can't bring the old ID back.
+    _identityExpired = Future<void>.sync(
+      () => _identity?.expire(),
+    ).catchError((Object _) {});
+    if (_isInitialized) {
+      try {
+        await _renewIdentity(_mixpanel);
+      } catch (_) {
+        _reportDeliveryFailure('Mixpanel identity reset failed');
+      }
+      return;
+    }
+    // Kept until startup succeeds, even when events are dropped.
+    _pendingEvents.add((name: null, properties: null));
     await init();
   }
 

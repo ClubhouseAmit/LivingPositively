@@ -50,6 +50,9 @@ jobs:
       - name: Test iOS Google Sign-In pre-build configuration
         run: bash ../scripts/tests/prepare_ios_google_sign_in_config_test.sh
 
+      - name: Test iOS release build configuration
+        run: bash ../scripts/tests/build_ios_release_test.sh
+
       - name: Verify Firestore collection policy coverage
         run: node ../scripts/check_firestore_collection_policy.mjs
 

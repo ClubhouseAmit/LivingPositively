@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:mazilon/pages/user_settings_page.dart';
 import 'package:mazilon/features/personal_plan/data/phone_models.dart';
+import 'package:mazilon/features/usage_analytics/data/usage_page.dart';
+import 'package:mazilon/features/usage_analytics/data/usage_tracker.dart';
 import 'package:mazilon/util/userInformation.dart';
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
 import 'package:share_plus/share_plus.dart';
@@ -38,8 +42,25 @@ Future<void> _openContactUs(AppLocalizations appLocale) async {
   }
 }
 
+/// Opens Settings and counts the visit until the person is back on the page
+/// under it. Signing out and resetting remove that page, and then the next
+/// main page ends the visit.
+Future<void> _openSettings(
+  BuildContext context,
+  ModalRoute<Object?>? pageBelow,
+  WidgetBuilder builder,
+) async {
+  final closed = Navigator.push(context, MaterialPageRoute(builder: builder));
+  usageTracker.openOnTop(UsagePage.settings);
+  await closed;
+  if (pageBelow?.isActive ?? true) usageTracker.closeOnTop();
+}
+
+/// [pageContext] is the page the menu was opened from, when [context] is in a
+/// dialog above it.
 List<Widget> buildMainMenuItems({
   required BuildContext context,
+  BuildContext? pageContext,
   required AppLocalizations appLocale,
   required UserInformation userInformation,
   required PhonePageData phonePageData,
@@ -95,11 +116,13 @@ List<Widget> buildMainMenuItems({
     MenuItemButton(
       leadingIcon: const Icon(Icons.settings),
       onPressed: () {
+        final pageBelow = ModalRoute.of(pageContext ?? context);
         onAnyPressed?.call();
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => UserSettings(
+        unawaited(
+          _openSettings(
+            context,
+            pageBelow,
+            (context) => UserSettings(
               phonePageData: phonePageData,
               username: userInformation.name,
               age: age,
@@ -259,6 +282,7 @@ void showMainMenuDialog({
               ),
               ...buildMainMenuItems(
                 context: dialogContext,
+                pageContext: context,
                 appLocale: appLocale,
                 userInformation: userInformation,
                 phonePageData: phonePageData,

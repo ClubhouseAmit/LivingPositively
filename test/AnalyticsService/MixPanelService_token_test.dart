@@ -170,6 +170,62 @@ void main() {
       }
     }
 
+    test('should give later events a new identity after a reset', () async {
+      final svc = MixPanelService();
+      GetIt.instance.registerSingleton<AnalyticsService>(svc);
+      await svc.trackEvent('before');
+      resetAnalyticsIdentity();
+      await svc.trackEvent('after');
+      expect(calls.map((call) => call.method), [
+        'initialize',
+        'track',
+        'reset',
+        'track',
+      ]);
+    });
+
+    test('should reset the identity once a failed startup recovers', () async {
+      GetIt.instance.registerSingleton<IncidentLoggerService>(
+        _RecordingIncidentLogger(),
+      );
+      var failing = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            if (failing) throw PlatformException(code: 'unavailable');
+            return null;
+          });
+      var now = DateTime(2026);
+      MixPanelService.debugClock = () => now;
+      final svc = MixPanelService();
+      await svc.resetIdentity();
+      failing = false;
+      now = now.add(const Duration(minutes: 1));
+      await svc.trackEvent('later');
+      expect(calls.map((call) => call.method), [
+        'initialize',
+        'initialize',
+        'reset',
+        'track',
+      ]);
+    });
+
+    test('should absorb and report a failed delivery once', () async {
+      final logger = _RecordingIncidentLogger();
+      GetIt.instance.registerSingleton<IncidentLoggerService>(logger);
+      final svc = MixPanelService();
+      await svc.init();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            channel,
+            (_) async => throw PlatformException(code: 'offline'),
+          );
+      await svc.trackEvent('first');
+      await svc.trackEvent('second');
+      await svc.resetIdentity();
+      expect(logger.messages.single, contains('delivery failed'));
+    });
+
     testWidgets('should deliver MyApp cold-start Session started', (
       tester,
     ) async {
