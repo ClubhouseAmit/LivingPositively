@@ -34,6 +34,18 @@ Widget buildMoodMedicineInsights(
       AppSpacing.xxxl,
     ),
     children: <Widget>[
+      if (viewModel.nudge case final MoodMedicineNudge nudge) ...<Widget>[
+        _FeatureCard(
+          key: ValueKey<MoodMedicineNudge>(nudge),
+          child: MoodMedicineNudgeCard(
+            nudge: nudge,
+            onOpenPlan: state.widget.onOpenPlan,
+            onFindSupport: state.widget.onOpenSos,
+            onDismiss: viewModel.dismissNudge,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
       _PageHeading(
         title: l10n.moodMedicineInsights,
         subtitle: l10n.moodMedicineSubtitle,
@@ -77,7 +89,7 @@ Widget buildMoodMedicineInsights(
               emptyLabel: l10n.moodMedicineNoEntries,
               semanticSummary: l10n.moodMedicineTrendSummary(
                 state._rangeLabel(l10n, ready.selectedRange),
-                state._trendSummary(l10n, trendSeries),
+                _trendSummary(l10n, trendSeries),
               ),
               activityColors: MoodMedicineContent.activityColors,
               fallbackActivityColor: activityFallback,
@@ -150,52 +162,15 @@ Widget buildMoodMedicineInsights(
       ),
       const SizedBox(height: AppSpacing.md),
       _FeatureCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              l10n.moodMedicineAssociation,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.moodMedicineAssociationExplanation),
-            const SizedBox(height: AppSpacing.md),
-            if (dashboard.associations.isEmpty)
-              Text(l10n.moodMedicineAssociationUnavailable)
-            else
-              ...dashboard.associations.map(
-                (MoodMedicineAssociation association) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: Semantics(
-                    label: l10n.moodMedicineAssociationSummary(
-                      dashboard.activityLabelForRange(association.activityId),
-                      association.withActivityAverageMood.toStringAsFixed(1),
-                      association.withoutActivityAverageMood.toStringAsFixed(
-                        1,
-                      ),
-                    ),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        l10n.moodMedicineAssociationSummary(
-                          dashboard.activityLabelForRange(
-                            association.activityId,
-                          ),
-                          association.withActivityAverageMood.toStringAsFixed(
-                            1,
-                          ),
-                          association.withoutActivityAverageMood
-                              .toStringAsFixed(1),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Text(
-              l10n.moodMedicineAssociationNotCausation,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+        child: MoodMedicinePersonalInsightsCard(snapshot: ready.snapshot),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      _FeatureCard(
+        child: MoodMedicineIdeasCard(
+          snapshot: ready.snapshot,
+          today: viewModel.today,
+          onOpenActivity: state._openActivityEducation,
+          onOpenWellnessTools: state.widget.onOpenWellnessTools,
         ),
       ),
       const SizedBox(height: AppSpacing.md),
@@ -222,4 +197,35 @@ Widget buildMoodMedicineInsights(
       ),
     ],
   );
+}
+
+String _trendSummary(
+  AppLocalizations l10n,
+  MoodMedicineTrendSeries trendSeries,
+) {
+  return trendSeries.checkIns
+      .map(
+        (MoodMedicineTrendCheckIn checkIn) =>
+            '${_formatTrendDay(l10n, checkIn.localDayKey)}: ${checkIn.mood}',
+      )
+      .join(', ');
+}
+
+/// UI-only accessibility formatting; the ViewModel keeps [dayKey] as the
+/// persisted local-day key for filtering and analytics. Parsing is local
+/// calendar arithmetic, never a UTC conversion.
+String _formatTrendDay(AppLocalizations l10n, String dayKey) {
+  final List<String> parts = dayKey.split('-');
+  if (parts.length != 3) {
+    return dayKey;
+  }
+  final int? year = int.tryParse(parts[0]);
+  final int? month = int.tryParse(parts[1]);
+  final int? day = int.tryParse(parts[2]);
+  if (year == null || month == null || day == null) {
+    return dayKey;
+  }
+  return intl.DateFormat.yMMMMd(
+    l10n.localeName,
+  ).format(DateTime(year, month, day));
 }

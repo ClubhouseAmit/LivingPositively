@@ -5571,21 +5571,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moodMedicineAssociation => 'Activity association';
 
   @override
-  String get moodMedicineAssociationExplanation =>
-      'This compares daily mood averages on days with an activity and days without it. It shows an association, not a cause.';
+  String get moodMedicineNudgeRecentLow =>
+      'Your last few check-ins were low or going down. That happens, and you don\'t have to fix everything now. What usually does you good? Personal Medicine is the everyday things that help you feel well. Your Personal Plan may remind you of some of yours.';
 
   @override
-  String get moodMedicineAssociationUnavailable =>
-      'At least three logged days with and three without an activity are needed to show an association.';
+  String get moodMedicineNudgeOpenPlan => 'Open my Personal Plan';
 
   @override
-  String moodMedicineAssociationSummary(
-    String activity,
-    String withMood,
-    String withoutMood,
-  ) {
-    return 'On days you logged $activity, the daily average was $withMood; on other logged days it was $withoutMood.';
+  String get moodMedicineNudgeNotNow => 'Not now';
+
+  @override
+  String get moodMedicineNudgeProlongedLow =>
+      'Your mood has been low for a while, and you don\'t have to carry it alone. Talking with someone can help: a person you trust, or a support line if it\'s easier to talk with someone who doesn\'t know you. You can also share your Personal Plan with someone close, so they know how to help.';
+
+  @override
+  String get moodMedicineNudgeFindSupport => 'Find someone to talk to';
+
+  @override
+  String get moodMedicineCredit =>
+      'Personal Medicine: a concept developed by Dr. Patricia Deegan.';
+
+  @override
+  String get moodMedicineBetterDaysTitle =>
+      'What tends to go with your better days';
+
+  @override
+  String moodMedicineBetterDaysInsight(String activity) {
+    return 'On days you logged $activity, your mood was higher on average.';
   }
+
+  @override
+  String get moodMedicineBetterDaysCaveat =>
+      'Based only on your own check-ins. It doesn\'t show that one thing causes another, other things matter too, and it isn\'t medical advice.';
+
+  @override
+  String get moodMedicineBetterDaysMoreEntries =>
+      'As you add check-ins, this is where you\'ll see what tends to go with your better days.';
+
+  @override
+  String get moodMedicineBetterDaysNoPattern =>
+      'No clear pattern right now, and that\'s fine. What does you good can change from day to day.';
+
+  @override
+  String get moodMedicineIdeasTitle => 'Ideas for you';
+
+  @override
+  String get moodMedicineIdeasFromPlan => 'From your plan';
+
+  @override
+  String get moodMedicineIdeasActivity =>
+      'Something to try, if you feel like it';
+
+  @override
+  String get moodMedicineIdeasMoreTools => 'More wellness tools';
+
+  @override
+  String get moodMedicineResearchMusic =>
+      'Research suggests regular listening may help. In one study, older adults who listened to music they chose for about 30 minutes a week, over eight weeks, had lower levels of depression.';
+
+  @override
+  String get moodMedicineResearchNature =>
+      'Research suggests a link between about 120 minutes a week in nature and better mental health.';
+
+  @override
+  String get moodMedicineResearchLimits =>
+      'This comes from a review that isn\'t exhaustive or formal advice, and much of this research isn\'t rigorous. It isn\'t a prescription or a promise.';
+
+  @override
+  String get moodMedicineResearchSource =>
+      'Mad in America: review of research (2021)';
 
   @override
   String get moodMedicineWithActivity => 'Days with activity';

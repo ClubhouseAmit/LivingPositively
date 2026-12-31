@@ -4,13 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_models.dart';
+import 'package:mazilon/features/mood_medicine/data/mood_medicine_nudge_models.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_exporter.dart'; // TODO: 0.11 go through mood_medicine_repository
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_renderer.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_repository.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_source_link_service.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_insights.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_nudge_rules.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_state.dart';
 import 'package:mazilon/util/async/logger_service.dart';
+
+part 'mood_medicine_check_in_intent.dart';
 
 /// Feature-local MVVM state holder for Mood Tracker and Personal Medicine.
 ///
@@ -44,6 +48,7 @@ final class MoodMedicineViewModel extends ChangeNotifier {
       StreamController<MoodMedicineUiEffect>.broadcast();
 
   MoodMedicineViewState _state = const MoodMedicineLoadingState();
+  MoodMedicineNudge? _nudge;
   int _loadGeneration = 0;
   bool _isDisposed = false;
   MoodMedicineSnapshotMutation? _pendingMutation;
@@ -67,6 +72,17 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     MoodMedicineReadyState ready => ready,
     _ => null,
   };
+
+  /// The gentle card to show above the insights, or null.
+  ///
+  /// It lives only as long as this page, so leaving the page closes it.
+  MoodMedicineNudge? get nudge => _nudge;
+
+  /// The current local calendar day, in the form check-ins store.
+  String get today => moodMedicineLocalDayKey(_clock());
+
+  /// Closes the visible nudge. Its shown date was stored before it appeared.
+  void dismissNudge() => _showNudge(null);
 
   /// One-shot UI effects such as retry snackbars and report preview requests.
   Stream<MoodMedicineUiEffect> get effects => _effects.stream;
@@ -1298,8 +1314,51 @@ final class MoodMedicineViewModel extends ChangeNotifier {
     );
     if (savedCheckIn) {
       _emit(const MoodMedicineCheckInSavedEffect());
+      if (!_isDisposed) {
+        unawaited(_updateNudge(next));
+      }
     }
     return true;
+  }
+
+  /// Re-evaluates the nudge after a saved check-in.
+  ///
+  /// The date is stored before the card appears. If that fails, no card is
+  /// shown and the next check-in tries again, so one can never repeat early.
+  Future<void> _updateNudge(MoodMedicineSnapshot snapshot) async {
+    final MoodMedicineNudge? met = MoodMedicineNudgeRules.ruleMet(
+      snapshot.entries,
+    );
+    final String day = today;
+    MoodMedicineNudge? claimed;
+    try {
+      claimed = await _repository.claimNudge(
+        // Once the page is gone nobody can see the card, so don't use it up.
+        (MoodMedicineNudgeDays shown) =>
+            met != null &&
+                !_isDisposed &&
+                MoodMedicineNudgeRules.isDue(met, shown, day)
+            ? met
+            : null,
+        today: day,
+      );
+    } catch (_) {
+      // The memory service already logged the failure. The check-in itself is
+      // saved, so there is nothing for the person to retry.
+    }
+    // Another check-in may have been saved meanwhile, so the newest one decides
+    // whether the claimed or already open card still applies.
+    final MoodMedicineNudge? current = MoodMedicineNudgeRules.ruleMet(
+      readyState?.snapshot.entries ?? const <MoodMedicineEntry>[],
+    );
+    _showNudge(claimed == current || _nudge == current ? current : null);
+  }
+
+  void _showNudge(MoodMedicineNudge? value) {
+    if (!_isDisposed && _nudge != value) {
+      _nudge = value;
+      notifyListeners();
+    }
   }
 
   MoodMedicineReadyState? _writableReadyState() {
@@ -1416,113 +1475,4 @@ final class _MoodMedicineSourceOpenFailureLog implements Exception {
   @override
   String toString() =>
       'MoodMedicineFailure(stage: sourceOpen, errorType: $errorType)';
-}
-
-/// A single immutable check-in save intent retained across an awaited retry.
-///
-/// The draft, identifier, UTC timestamp, and original local day are captured
-/// once. Its pure mutation is then rebased on the latest persisted snapshot so
-/// visibility and custom labels cannot become stale while a write is queued.
-@immutable
-final class _MoodMedicineCheckInIntent {
-  _MoodMedicineCheckInIntent({
-    required String id,
-    required DateTime occurredAt,
-    required MoodMedicineCheckInDraft draft,
-    required this.isSelectableActivity,
-  }) : id = id.trim(),
-       occurredAtUtc = occurredAt.toUtc(),
-       localDayKey = moodMedicineLocalDayKey(occurredAt),
-       draft = MoodMedicineCheckInDraft(
-         mood: draft.mood,
-         emotionIds: draft.emotionIds,
-         activityIds: draft.activityIds,
-         note: draft.note,
-       );
-
-  final String id;
-  final DateTime occurredAtUtc;
-  final String localDayKey;
-  final MoodMedicineCheckInDraft draft;
-  final bool Function(MoodMedicineSnapshot snapshot, String activityId)
-  isSelectableActivity;
-
-  /// Applies this intent to the latest snapshot without mutating captured data.
-  MoodMedicineSnapshot apply(MoodMedicineSnapshot currentSnapshot) {
-    final MoodMedicineEntry intendedEntry = _entryFor(currentSnapshot);
-    final MoodMedicineEntry? existingEntry = _entryWithId(currentSnapshot, id);
-    if (existingEntry != null) {
-      if (_entriesMatch(existingEntry, intendedEntry)) {
-        return currentSnapshot;
-      }
-      throw const _MoodMedicineCheckInCollision();
-    }
-    return currentSnapshot.copyWith(
-      entries: <MoodMedicineEntry>[...currentSnapshot.entries, intendedEntry],
-    );
-  }
-
-  /// Whether a repository result contains this exact rebased check-in entry.
-  bool isCommittedIn(MoodMedicineSnapshot snapshot) {
-    final MoodMedicineEntry intendedEntry = _entryFor(snapshot);
-    final MoodMedicineEntry? existingEntry = _entryWithId(snapshot, id);
-    return existingEntry != null && _entriesMatch(existingEntry, intendedEntry);
-  }
-
-  MoodMedicineEntry _entryFor(MoodMedicineSnapshot snapshot) {
-    final List<String> activityIds = draft.activityIds
-        .where(
-          (String activityId) => isSelectableActivity(snapshot, activityId),
-        )
-        .toList(growable: false);
-    final Map<String, String> customActivityLabelSnapshots = <String, String>{
-      for (final String activityId in activityIds)
-        if (snapshot.customActivityForId(activityId)
-            case final MoodMedicineCustomActivity activity)
-          activityId: activity.label,
-    };
-    return MoodMedicineEntry(
-      id: id,
-      occurredAtUtc: occurredAtUtc,
-      localDayKey: localDayKey,
-      mood: draft.mood,
-      emotionIds: draft.emotionIds,
-      activityIds: activityIds,
-      note: draft.note,
-      customActivityLabelSnapshots: customActivityLabelSnapshots,
-    );
-  }
-}
-
-MoodMedicineEntry? _entryWithId(MoodMedicineSnapshot snapshot, String id) {
-  for (final MoodMedicineEntry entry in snapshot.entries) {
-    if (entry.id == id) {
-      return entry;
-    }
-  }
-  return null;
-}
-
-bool _entriesMatch(MoodMedicineEntry first, MoodMedicineEntry second) {
-  return first.id == second.id &&
-      first.occurredAtUtc == second.occurredAtUtc &&
-      first.localDayKey == second.localDayKey &&
-      first.mood == second.mood &&
-      listEquals(first.emotionIds, second.emotionIds) &&
-      listEquals(first.activityIds, second.activityIds) &&
-      first.note == second.note &&
-      mapEquals(
-        first.customActivityLabelSnapshots,
-        second.customActivityLabelSnapshots,
-      );
-}
-
-/// A generated check-in id already belongs to different persisted content.
-final class _MoodMedicineCheckInCollision implements Exception {
-  const _MoodMedicineCheckInCollision();
-}
-
-/// A repository claimed success without returning the intended check-in entry.
-final class _MoodMedicineCheckInPostconditionFailure implements Exception {
-  const _MoodMedicineCheckInPostconditionFailure();
 }

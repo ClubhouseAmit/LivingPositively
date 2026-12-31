@@ -86,11 +86,15 @@ class _ButtonState extends State<Button> {
             vertical: AppSpacing.md,
           ),
           child: Center(
-            child: Text(
-              widget.label,
-              style: AppTextStyle.labelLarge,
-              color: foreground,
-              textAlign: TextAlign.center,
+            // The Semantics below already carries the label. Without this, a
+            // screen reader announces it twice.
+            child: ExcludeSemantics(
+              child: Text(
+                widget.label,
+                style: AppTextStyle.labelLarge,
+                color: foreground,
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),

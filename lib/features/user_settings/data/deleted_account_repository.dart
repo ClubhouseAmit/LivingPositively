@@ -46,6 +46,7 @@ final class DeletedAccountRepository {
     'notificationHour',
     'notificationMinute',
     'mood_medicine.snapshot.v1',
+    'mood_medicine.card_days.v1',
     'remember_to_breathe.snapshot.v1',
   };
 

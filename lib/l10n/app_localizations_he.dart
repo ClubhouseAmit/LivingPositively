@@ -5561,21 +5561,74 @@ class AppLocalizationsHe extends AppLocalizations {
   String get moodMedicineAssociation => 'קשר עם פעילות';
 
   @override
-  String get moodMedicineAssociationExplanation =>
-      'ההשוואה היא בין ממוצעי מצב הרוח היומיים בימים עם פעילות ובימים בלעדיה. היא מציגה קשר, לא סיבה.';
+  String get moodMedicineNudgeRecentLow =>
+      'בבדיקות האחרונות מצב הרוח היה נמוך או בירידה. זה קורה, ולא חייבים לפתור הכול עכשיו. מה בדרך כלל עושה לך טוב? רפואה אישית היא הדברים היומיומיים שעוזרים לך להרגיש טוב. אולי התוכנית האישית שלך תזכיר לך כמה מהם.';
 
   @override
-  String get moodMedicineAssociationUnavailable =>
-      'כדי להציג קשר נדרשים לפחות שלושה ימי דיווח עם הפעילות ושלושה ימים בלעדיה.';
+  String get moodMedicineNudgeOpenPlan => 'לתוכנית האישית שלי';
 
   @override
-  String moodMedicineAssociationSummary(
-    String activity,
-    String withMood,
-    String withoutMood,
-  ) {
-    return 'בימים שבהם נרשמה $activity, הממוצע היומי היה $withMood; בימי דיווח אחרים הוא היה $withoutMood.';
+  String get moodMedicineNudgeNotNow => 'לא עכשיו';
+
+  @override
+  String get moodMedicineNudgeProlongedLow =>
+      'כבר תקופה שמצב הרוח נמוך, ולא צריך להתמודד עם זה לבד. שיחה עם מישהו יכולה לעזור: אדם שסומכים עליו, או קו תמיכה, אם קל יותר לדבר עם מי שלא מכיר אותך. אפשר גם לשתף את התוכנית האישית עם אדם קרוב, כדי שיידע איך לעזור.';
+
+  @override
+  String get moodMedicineNudgeFindSupport => 'למצוא עם מי לדבר';
+
+  @override
+  String get moodMedicineCredit =>
+      'רפואה אישית: מושג שפיתחה ד\"ר פטרישיה דיגן.';
+
+  @override
+  String get moodMedicineBetterDaysTitle =>
+      'מה נוטה ללכת יחד עם הימים הטובים יותר';
+
+  @override
+  String moodMedicineBetterDaysInsight(String activity) {
+    return 'בימים שבהם סימנת $activity, מצב הרוח שלך היה גבוה יותר בממוצע.';
   }
+
+  @override
+  String get moodMedicineBetterDaysCaveat =>
+      'מבוסס רק על הבדיקות שלך. זה לא מראה שדבר אחד גורם לאחר, גם דברים אחרים משפיעים, וזה אינו ייעוץ רפואי.';
+
+  @override
+  String get moodMedicineBetterDaysMoreEntries =>
+      'ככל שיתווספו בדיקות, כאן יופיע מה נוטה ללכת יחד עם הימים הטובים יותר שלך.';
+
+  @override
+  String get moodMedicineBetterDaysNoPattern =>
+      'אין כרגע דפוס ברור, וזה בסדר. מה שעושה לך טוב יכול להשתנות מיום ליום.';
+
+  @override
+  String get moodMedicineIdeasTitle => 'רעיונות בשבילך';
+
+  @override
+  String get moodMedicineIdeasFromPlan => 'מתוך התוכנית שלך';
+
+  @override
+  String get moodMedicineIdeasActivity => 'משהו לנסות, אם מתחשק';
+
+  @override
+  String get moodMedicineIdeasMoreTools => 'עוד כלים לרווחה נפשית';
+
+  @override
+  String get moodMedicineResearchMusic =>
+      'מחקרים מצביעים על כך שהאזנה קבועה עשויה לעזור. במחקר אחד, רמת הדיכאון ירדה אצל בני הגיל השלישי שהאזינו למוזיקה שבחרו כ-30 דקות בשבוע, במשך שמונה שבועות.';
+
+  @override
+  String get moodMedicineResearchNature =>
+      'מחקרים מצביעים על קשר בין כ-120 דקות בשבוע בטבע לבין בריאות נפשית טובה יותר.';
+
+  @override
+  String get moodMedicineResearchLimits =>
+      'המידע לקוח מסקירה שאינה מקיפה ואינה ייעוץ רשמי, וחלק גדול מהמחקר בתחום אינו קפדני. זה אינו מרשם ואינו הבטחה.';
+
+  @override
+  String get moodMedicineResearchSource =>
+      'Mad in America: סקירת מחקרים (2021)';
 
   @override
   String get moodMedicineWithActivity => 'ימים עם פעילות';

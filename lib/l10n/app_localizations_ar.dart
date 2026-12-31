@@ -5571,21 +5571,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moodMedicineAssociation => 'ارتباط النشاط';
 
   @override
-  String get moodMedicineAssociationExplanation =>
-      'تقارن هذه الميزة متوسطات المزاج اليومية في الأيام التي تضم النشاط والأيام التي لا تضمه. إنها تعرض ارتباطًا لا سببًا.';
+  String get moodMedicineNudgeRecentLow =>
+      'في تسجيلاتك الأخيرة كان المزاج منخفضًا أو في تراجع. هذا يحدث، ولا يلزم حل كل شيء الآن. ما الذي يفيدك عادةً؟ الطب الشخصي هو الأشياء اليومية التي تساعدك على الشعور بالتحسن. قد تذكّرك خطتك الشخصية ببعضها.';
 
   @override
-  String get moodMedicineAssociationUnavailable =>
-      'يلزم ثلاثة أيام مسجلة على الأقل مع النشاط وثلاثة أيام بدونه لإظهار ارتباط.';
+  String get moodMedicineNudgeOpenPlan => 'فتح خطتي الشخصية';
 
   @override
-  String moodMedicineAssociationSummary(
-    String activity,
-    String withMood,
-    String withoutMood,
-  ) {
-    return 'في الأيام التي سُجل فيها $activity، كان المتوسط اليومي $withMood؛ وفي الأيام المسجلة الأخرى كان $withoutMood.';
+  String get moodMedicineNudgeNotNow => 'ليس الآن';
+
+  @override
+  String get moodMedicineNudgeProlongedLow =>
+      'مزاجك منخفض منذ فترة، ولا داعي لمواجهة ذلك وحدك. قد يفيد الحديث مع أحد: شخص تثق به، أو خط دعم إن كان الأسهل الحديث مع من لا يعرفك. يمكنك أيضًا مشاركة خطتك الشخصية مع شخص قريب ليعرف كيف يساعدك.';
+
+  @override
+  String get moodMedicineNudgeFindSupport => 'العثور على من أتحدث معه';
+
+  @override
+  String get moodMedicineCredit =>
+      'الطب الشخصي: مفهوم طوّرته الدكتورة باتريشيا ديغان.';
+
+  @override
+  String get moodMedicineBetterDaysTitle => 'ما يرافق عادةً أيامك الأفضل';
+
+  @override
+  String moodMedicineBetterDaysInsight(String activity) {
+    return 'في الأيام التي سجّلت فيها $activity، كان مزاجك أعلى في المتوسط.';
   }
+
+  @override
+  String get moodMedicineBetterDaysCaveat =>
+      'يعتمد هذا على تسجيلاتك فقط. لا يعني أن شيئًا يسبب آخر، وهناك أمور أخرى تؤثر أيضًا، وهو ليس نصيحة طبية.';
+
+  @override
+  String get moodMedicineBetterDaysMoreEntries =>
+      'كلما أضفت تسجيلات، سيظهر هنا ما يرافق عادةً أيامك الأفضل.';
+
+  @override
+  String get moodMedicineBetterDaysNoPattern =>
+      'لا يوجد نمط واضح الآن، ولا بأس بذلك. ما يفيدك قد يتغير من يوم إلى آخر.';
+
+  @override
+  String get moodMedicineIdeasTitle => 'أفكار لك';
+
+  @override
+  String get moodMedicineIdeasFromPlan => 'من خطتك';
+
+  @override
+  String get moodMedicineIdeasActivity => 'شيء للتجربة، إن رغبت';
+
+  @override
+  String get moodMedicineIdeasMoreTools => 'المزيد من أدوات العافية';
+
+  @override
+  String get moodMedicineResearchMusic =>
+      'تشير أبحاث إلى أن الاستماع المنتظم قد يساعد. في إحدى الدراسات، انخفض مستوى الاكتئاب لدى كبار سن استمعوا إلى موسيقى اختاروها نحو 30 دقيقة أسبوعيًا لمدة ثمانية أسابيع.';
+
+  @override
+  String get moodMedicineResearchNature =>
+      'تشير أبحاث إلى ارتباط بين قضاء نحو 120 دقيقة أسبوعيًا في الطبيعة وصحة نفسية أفضل.';
+
+  @override
+  String get moodMedicineResearchLimits =>
+      'هذه المعلومات من مراجعة غير شاملة وليست نصيحة رسمية، وكثير من هذه الأبحاث ليس صارمًا علميًا. هذه ليست وصفة ولا وعدًا.';
+
+  @override
+  String get moodMedicineResearchSource =>
+      'Mad in America: مراجعة أبحاث (2021)';
 
   @override
   String get moodMedicineWithActivity => 'أيام مع النشاط';

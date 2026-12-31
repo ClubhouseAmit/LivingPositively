@@ -7,10 +7,14 @@ import 'package:mazilon/design_system/widgets/button.dart';
 import 'package:mazilon/design_system/widgets/sheet.dart';
 import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_models.dart';
+import 'package:mazilon/features/mood_medicine/data/mood_medicine_nudge_models.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_delivery_types.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_models.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_content.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_ideas_card.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_insights.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_nudge_card.dart';
+import 'package:mazilon/features/mood_medicine/ui/mood_medicine_personal_insights_card.dart';
 import 'package:mazilon/pages/mood_medicine_report_preview_page.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_trend_chart.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_model.dart';
@@ -36,6 +40,9 @@ class MoodMedicinePage extends StatefulWidget {
     super.key,
     required this.viewModel,
     this.initialView = MoodMedicineInitialView.insights,
+    this.onOpenPlan,
+    this.onOpenSos,
+    this.onOpenWellnessTools,
   });
 
   /// Fresh factory-scoped view model composed by Menu or a focused test.
@@ -43,6 +50,11 @@ class MoodMedicinePage extends StatefulWidget {
 
   /// Feature surface selected after snapshot loading finishes.
   final MoodMedicineInitialView initialView;
+
+  /// Open other Menu screens. A null callback disables its button.
+  final VoidCallback? onOpenPlan;
+  final VoidCallback? onOpenSos;
+  final VoidCallback? onOpenWellnessTools;
 
   @override
   State<MoodMedicinePage> createState() => _MoodMedicinePageState();
@@ -331,37 +343,6 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
   String _rangeLabel(AppLocalizations l10n, MoodMedicineInsightRange range) =>
       _rangeLabels(l10n)[range]!;
 
-  String _trendSummary(
-    AppLocalizations l10n,
-    MoodMedicineTrendSeries trendSeries,
-  ) {
-    return trendSeries.checkIns
-        .map(
-          (MoodMedicineTrendCheckIn checkIn) =>
-              '${_formatTrendDay(l10n, checkIn.localDayKey)}: ${checkIn.mood}',
-        )
-        .join(', ');
-  }
-
-  /// UI-only accessibility formatting; the ViewModel keeps [dayKey] as the
-  /// persisted local-day key for filtering and analytics. Parsing is local
-  /// calendar arithmetic, never a UTC conversion.
-  String _formatTrendDay(AppLocalizations l10n, String dayKey) {
-    final List<String> parts = dayKey.split('-');
-    if (parts.length != 3) {
-      return dayKey;
-    }
-    final int? year = int.tryParse(parts[0]);
-    final int? month = int.tryParse(parts[1]);
-    final int? day = int.tryParse(parts[2]);
-    if (year == null || month == null || day == null) {
-      return dayKey;
-    }
-    return intl.DateFormat.yMMMMd(
-      l10n.localeName,
-    ).format(DateTime(year, month, day));
-  }
-
   Future<void> _openActivityManager() => buildMoodMedicineActivityManager(this);
 
   Future<void> _showActivityEditor({MoodMedicineCustomActivity? activity}) {
@@ -411,8 +392,10 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (BuildContext sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -434,6 +417,10 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
               Text(activity.description),
               const SizedBox(height: AppSpacing.md),
               Text(activity.guidance),
+              if (activity.research case final String research) ...<Widget>[
+                const SizedBox(height: AppSpacing.md),
+                Text('$research\n\n${l10n.moodMedicineResearchLimits}'),
+              ],
               const SizedBox(height: AppSpacing.md),
               TextButton.icon(
                 key: Key('moodMedicineActivitySource${activity.id}'),
@@ -444,6 +431,17 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
                   '${l10n.moodMedicineOpenSource}: ${activity.sourceLabel}',
                 ),
               ),
+              if (activity.research != null)
+                TextButton.icon(
+                  key: Key('moodMedicineActivityResearch${activity.id}'),
+                  onPressed: () => _viewModel.openEducationSource(
+                    MoodMedicineContent.researchReviewUri,
+                  ),
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(
+                    '${l10n.moodMedicineOpenSource}: ${l10n.moodMedicineResearchSource}',
+                  ),
+                ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
@@ -540,6 +538,7 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
       }
     });
   }
+
   Future<void> _openCheckInSheet({bool leavePageOnDismiss = false}) async {
     if (!mounted || _checkInSheetOpen) {
       return;
@@ -560,6 +559,7 @@ class _MoodMedicinePageState extends State<MoodMedicinePage> {
       await Navigator.of(context).maybePop();
     }
   }
+
   void _popCheckInSheet() {
     if (!_checkInSheetOpen || !mounted) {
       return;
@@ -832,7 +832,7 @@ class _MoodSurface extends StatelessWidget {
 }
 
 class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({required this.child});
+  const _FeatureCard({super.key, required this.child});
 
   final Widget child;
 

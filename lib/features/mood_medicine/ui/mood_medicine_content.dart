@@ -19,6 +19,7 @@ final class MoodMedicineActivityContent {
     required this.sourceLabel,
     required this.sourceUri,
     required this.icon,
+    this.research,
   });
 
   /// Stable nonlocalized activity identifier persisted with check-ins.
@@ -47,6 +48,10 @@ final class MoodMedicineActivityContent {
 
   /// Visual identifier for the activity in the feature UI.
   final IconData icon;
+
+  /// Extra research text shown after [guidance], where the main source gives
+  /// no amount. Its source is [MoodMedicineContent.researchReviewUri].
+  final String? research;
 }
 
 /// Stable, nonlocalized categories used to colour the D.O.S.E. education card.
@@ -149,6 +154,11 @@ final class MoodMedicineContent {
     'https://www.cdc.gov/social-connectedness/improving/index.html',
   );
 
+  /// The review behind every [MoodMedicineActivityContent.research] text.
+  static final Uri researchReviewUri = Uri.parse(
+    'https://www.madinamerica.com/2021/11/recommended-doses-art-music-exercise/',
+  );
+
   /// Returns the eight default activities in their display order.
   static List<MoodMedicineActivityContent> activities(AppLocalizations l10n) {
     return <MoodMedicineActivityContent>[
@@ -201,6 +211,7 @@ final class MoodMedicineContent {
         sourceLabel: l10n.moodMedicineSourceNimhSelfCare,
         sourceUri: _nimhSelfCareUri,
         icon: Icons.wb_sunny_outlined,
+        research: l10n.moodMedicineResearchNature,
       ),
       MoodMedicineActivityContent(
         id: musicId,
@@ -211,6 +222,7 @@ final class MoodMedicineContent {
         sourceLabel: l10n.moodMedicineSourceNimhSelfCare,
         sourceUri: _nimhSelfCareUri,
         icon: Icons.music_note_rounded,
+        research: l10n.moodMedicineResearchMusic,
       ),
       MoodMedicineActivityContent(
         id: laughterId,

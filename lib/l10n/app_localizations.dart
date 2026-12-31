@@ -4252,27 +4252,119 @@ abstract class AppLocalizations {
   /// **'Activity association'**
   String get moodMedicineAssociation;
 
-  /// No description provided for @moodMedicineAssociationExplanation.
+  /// No description provided for @moodMedicineNudgeRecentLow.
   ///
   /// In en, this message translates to:
-  /// **'This compares daily mood averages on days with an activity and days without it. It shows an association, not a cause.'**
-  String get moodMedicineAssociationExplanation;
+  /// **'Your last few check-ins were low or going down. That happens, and you don\'t have to fix everything now. What usually does you good? Personal Medicine is the everyday things that help you feel well. Your Personal Plan may remind you of some of yours.'**
+  String get moodMedicineNudgeRecentLow;
 
-  /// No description provided for @moodMedicineAssociationUnavailable.
+  /// No description provided for @moodMedicineNudgeOpenPlan.
   ///
   /// In en, this message translates to:
-  /// **'At least three logged days with and three without an activity are needed to show an association.'**
-  String get moodMedicineAssociationUnavailable;
+  /// **'Open my Personal Plan'**
+  String get moodMedicineNudgeOpenPlan;
 
-  /// Association comparison between daily mood averages.
+  /// No description provided for @moodMedicineNudgeNotNow.
   ///
   /// In en, this message translates to:
-  /// **'On days you logged {activity}, the daily average was {withMood}; on other logged days it was {withoutMood}.'**
-  String moodMedicineAssociationSummary(
-    String activity,
-    String withMood,
-    String withoutMood,
-  );
+  /// **'Not now'**
+  String get moodMedicineNudgeNotNow;
+
+  /// No description provided for @moodMedicineNudgeProlongedLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mood has been low for a while, and you don\'t have to carry it alone. Talking with someone can help: a person you trust, or a support line if it\'s easier to talk with someone who doesn\'t know you. You can also share your Personal Plan with someone close, so they know how to help.'**
+  String get moodMedicineNudgeProlongedLow;
+
+  /// No description provided for @moodMedicineNudgeFindSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Find someone to talk to'**
+  String get moodMedicineNudgeFindSupport;
+
+  /// No description provided for @moodMedicineCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Medicine: a concept developed by Dr. Patricia Deegan.'**
+  String get moodMedicineCredit;
+
+  /// No description provided for @moodMedicineBetterDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What tends to go with your better days'**
+  String get moodMedicineBetterDaysTitle;
+
+  /// No description provided for @moodMedicineBetterDaysInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'On days you logged {activity}, your mood was higher on average.'**
+  String moodMedicineBetterDaysInsight(String activity);
+
+  /// No description provided for @moodMedicineBetterDaysCaveat.
+  ///
+  /// In en, this message translates to:
+  /// **'Based only on your own check-ins. It doesn\'t show that one thing causes another, other things matter too, and it isn\'t medical advice.'**
+  String get moodMedicineBetterDaysCaveat;
+
+  /// No description provided for @moodMedicineBetterDaysMoreEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'As you add check-ins, this is where you\'ll see what tends to go with your better days.'**
+  String get moodMedicineBetterDaysMoreEntries;
+
+  /// No description provided for @moodMedicineBetterDaysNoPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear pattern right now, and that\'s fine. What does you good can change from day to day.'**
+  String get moodMedicineBetterDaysNoPattern;
+
+  /// No description provided for @moodMedicineIdeasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas for you'**
+  String get moodMedicineIdeasTitle;
+
+  /// No description provided for @moodMedicineIdeasFromPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'From your plan'**
+  String get moodMedicineIdeasFromPlan;
+
+  /// No description provided for @moodMedicineIdeasActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Something to try, if you feel like it'**
+  String get moodMedicineIdeasActivity;
+
+  /// No description provided for @moodMedicineIdeasMoreTools.
+  ///
+  /// In en, this message translates to:
+  /// **'More wellness tools'**
+  String get moodMedicineIdeasMoreTools;
+
+  /// No description provided for @moodMedicineResearchMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Research suggests regular listening may help. In one study, older adults who listened to music they chose for about 30 minutes a week, over eight weeks, had lower levels of depression.'**
+  String get moodMedicineResearchMusic;
+
+  /// No description provided for @moodMedicineResearchNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Research suggests a link between about 120 minutes a week in nature and better mental health.'**
+  String get moodMedicineResearchNature;
+
+  /// No description provided for @moodMedicineResearchLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'This comes from a review that isn\'t exhaustive or formal advice, and much of this research isn\'t rigorous. It isn\'t a prescription or a promise.'**
+  String get moodMedicineResearchLimits;
+
+  /// No description provided for @moodMedicineResearchSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Mad in America: review of research (2021)'**
+  String get moodMedicineResearchSource;
 
   /// No description provided for @moodMedicineWithActivity.
   ///
