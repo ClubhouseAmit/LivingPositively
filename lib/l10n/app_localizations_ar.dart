@@ -5249,6 +5249,150 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moodMedicineEmotionEnergized => 'مفعم بالطاقة';
 
   @override
+  String get moodMedicineManageEmotions => 'إدارة المشاعر';
+
+  @override
+  String get moodMedicineEmotionsInList => 'في قائمتي';
+
+  @override
+  String get moodMedicineMoreEmotions => 'المزيد من المشاعر';
+
+  @override
+  String get moodMedicineCustomEmotions => 'مشاعري';
+
+  @override
+  String get moodMedicineAdd => 'إضافة';
+
+  @override
+  String get moodMedicineAddCustomEmotion => 'إضافة شعور شخصي';
+
+  @override
+  String get moodMedicineEditCustomEmotion => 'تعديل شعور شخصي';
+
+  @override
+  String get moodMedicineEmotionName => 'اسم الشعور';
+
+  @override
+  String get moodMedicineEmotionNameRequired => 'أدخل اسمًا للشعور.';
+
+  @override
+  String get moodMedicineEmotionDuplicate =>
+      'هذا الشعور موجود بالفعل. إن لم يظهر في قائمتك، فابحث عنه ضمن \"المزيد من المشاعر\".';
+
+  @override
+  String get moodMedicineDeleteEmotionTitle => 'حذف هذا الشعور؟';
+
+  @override
+  String get moodMedicineDeleteEmotionBody =>
+      'لن يظهر في التسجيلات المستقبلية. ستحتفظ التسجيلات السابقة باسمه المحفوظ.';
+
+  @override
+  String get moodMedicineDeleteEmotionConfirm => 'حذف الشعور';
+
+  @override
+  String get moodMedicineEmotionsEmpty =>
+      'لا توجد مشاعر في قائمتك. يمكنك إضافتها من \"إدارة المشاعر\".';
+
+  @override
+  String get moodMedicineActivityIcon => 'الرمز';
+
+  @override
+  String get moodMedicineActivityIconDefault => 'قلب (افتراضي)';
+
+  @override
+  String get moodMedicineActivityColor => 'اللون';
+
+  @override
+  String get moodMedicineColorGrey => 'رمادي';
+
+  @override
+  String get moodMedicineColorPurple => 'بنفسجي';
+
+  @override
+  String get moodMedicineColorBlue => 'أزرق';
+
+  @override
+  String get moodMedicineColorGreen => 'أخضر';
+
+  @override
+  String get moodMedicineColorOrange => 'برتقالي';
+
+  @override
+  String get moodMedicineColorRed => 'أحمر';
+
+  @override
+  String get moodMedicineEmotionJoyful => 'مبتهج';
+
+  @override
+  String get moodMedicineEmotionContent => 'راضٍ';
+
+  @override
+  String get moodMedicineEmotionProud => 'فخور';
+
+  @override
+  String get moodMedicineEmotionLoved => 'محبوب';
+
+  @override
+  String get moodMedicineEmotionConnected => 'مرتبط بالآخرين';
+
+  @override
+  String get moodMedicineEmotionExcited => 'متحمس';
+
+  @override
+  String get moodMedicineEmotionMotivated => 'متحفز';
+
+  @override
+  String get moodMedicineEmotionRelieved => 'ارتياح';
+
+  @override
+  String get moodMedicineEmotionPeaceful => 'سكينة';
+
+  @override
+  String get moodMedicineEmotionCurious => 'فضولي';
+
+  @override
+  String get moodMedicineEmotionInspired => 'ملهم';
+
+  @override
+  String get moodMedicineEmotionConfident => 'واثق بنفسي';
+
+  @override
+  String get moodMedicineEmotionAngry => 'غاضب';
+
+  @override
+  String get moodMedicineEmotionFrustrated => 'محبط';
+
+  @override
+  String get moodMedicineEmotionStressed => 'متوتر';
+
+  @override
+  String get moodMedicineEmotionDisappointed => 'خائب الأمل';
+
+  @override
+  String get moodMedicineEmotionHurt => 'مجروح';
+
+  @override
+  String get moodMedicineEmotionInsecure => 'غير واثق';
+
+  @override
+  String get moodMedicineEmotionConfused => 'مشوّش';
+
+  @override
+  String get moodMedicineEmotionFearful => 'خوف';
+
+  @override
+  String get moodMedicineEmotionBored => 'ملول';
+
+  @override
+  String get moodMedicineEmotionEmpty => 'فراغ';
+
+  @override
+  String get moodMedicineEmotionRestless => 'مضطرب';
+
+  @override
+  String get moodMedicineEmotionGuilt => 'شعور بالذنب';
+
+  @override
   String get moodMedicineOptionalNote => 'ملاحظة اختيارية';
 
   @override

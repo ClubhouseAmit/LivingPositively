@@ -5247,6 +5247,150 @@ class AppLocalizationsHe extends AppLocalizations {
   String get moodMedicineEmotionEnergized => 'אנרגטי.ת';
 
   @override
+  String get moodMedicineManageEmotions => 'ניהול רגשות';
+
+  @override
+  String get moodMedicineEmotionsInList => 'ברשימה שלי';
+
+  @override
+  String get moodMedicineMoreEmotions => 'עוד רגשות';
+
+  @override
+  String get moodMedicineCustomEmotions => 'הרגשות שלי';
+
+  @override
+  String get moodMedicineAdd => 'הוספה';
+
+  @override
+  String get moodMedicineAddCustomEmotion => 'הוספת רגש אישי';
+
+  @override
+  String get moodMedicineEditCustomEmotion => 'עריכת רגש אישי';
+
+  @override
+  String get moodMedicineEmotionName => 'שם הרגש';
+
+  @override
+  String get moodMedicineEmotionNameRequired => 'יש להזין שם לרגש.';
+
+  @override
+  String get moodMedicineEmotionDuplicate =>
+      'הרגש הזה כבר קיים. אם הוא לא מופיע ברשימה, אפשר למצוא אותו תחת \"עוד רגשות\".';
+
+  @override
+  String get moodMedicineDeleteEmotionTitle => 'למחוק את הרגש?';
+
+  @override
+  String get moodMedicineDeleteEmotionBody =>
+      'הוא לא יופיע בבדיקות עתידיות. בדיקות קודמות ישמרו את השם שנשמר.';
+
+  @override
+  String get moodMedicineDeleteEmotionConfirm => 'מחיקת רגש';
+
+  @override
+  String get moodMedicineEmotionsEmpty =>
+      'אין רגשות ברשימה. אפשר להוסיף דרך \"ניהול רגשות\".';
+
+  @override
+  String get moodMedicineActivityIcon => 'סמל';
+
+  @override
+  String get moodMedicineActivityIconDefault => 'לב (ברירת מחדל)';
+
+  @override
+  String get moodMedicineActivityColor => 'צבע';
+
+  @override
+  String get moodMedicineColorGrey => 'אפור';
+
+  @override
+  String get moodMedicineColorPurple => 'סגול';
+
+  @override
+  String get moodMedicineColorBlue => 'כחול';
+
+  @override
+  String get moodMedicineColorGreen => 'ירוק';
+
+  @override
+  String get moodMedicineColorOrange => 'כתום';
+
+  @override
+  String get moodMedicineColorRed => 'אדום';
+
+  @override
+  String get moodMedicineEmotionJoyful => 'שמח.ה';
+
+  @override
+  String get moodMedicineEmotionContent => 'מסופק.ת';
+
+  @override
+  String get moodMedicineEmotionProud => 'גאה';
+
+  @override
+  String get moodMedicineEmotionLoved => 'אהוב.ה';
+
+  @override
+  String get moodMedicineEmotionConnected => 'מחובר.ת';
+
+  @override
+  String get moodMedicineEmotionExcited => 'נרגש.ת';
+
+  @override
+  String get moodMedicineEmotionMotivated => 'מלא.ת מוטיבציה';
+
+  @override
+  String get moodMedicineEmotionRelieved => 'הקלה';
+
+  @override
+  String get moodMedicineEmotionPeaceful => 'שלווה';
+
+  @override
+  String get moodMedicineEmotionCurious => 'סקרן.ית';
+
+  @override
+  String get moodMedicineEmotionInspired => 'מלא.ת השראה';
+
+  @override
+  String get moodMedicineEmotionConfident => 'בטוח.ה בעצמי';
+
+  @override
+  String get moodMedicineEmotionAngry => 'כועס.ת';
+
+  @override
+  String get moodMedicineEmotionFrustrated => 'מתוסכל.ת';
+
+  @override
+  String get moodMedicineEmotionStressed => 'לחוץ.ה';
+
+  @override
+  String get moodMedicineEmotionDisappointed => 'מאוכזב.ת';
+
+  @override
+  String get moodMedicineEmotionHurt => 'פגוע.ה';
+
+  @override
+  String get moodMedicineEmotionInsecure => 'חסר.ת ביטחון';
+
+  @override
+  String get moodMedicineEmotionConfused => 'מבולבל.ת';
+
+  @override
+  String get moodMedicineEmotionFearful => 'פחד';
+
+  @override
+  String get moodMedicineEmotionBored => 'משועמם.ת';
+
+  @override
+  String get moodMedicineEmotionEmpty => 'ריקנות';
+
+  @override
+  String get moodMedicineEmotionRestless => 'חסר.ת מנוחה';
+
+  @override
+  String get moodMedicineEmotionGuilt => 'אשמה';
+
+  @override
   String get moodMedicineOptionalNote => 'הערה אופציונלית';
 
   @override

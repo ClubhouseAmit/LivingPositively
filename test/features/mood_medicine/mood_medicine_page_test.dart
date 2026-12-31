@@ -21,6 +21,7 @@ import 'package:mazilon/pages/mood_medicine_page.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_trend_chart.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_model.dart';
 import 'package:mazilon/features/mood_medicine/ui/mood_medicine_view_state.dart';
+import 'package:mazilon/features/shell/ui/app_builder.dart';
 import 'package:mazilon/util/async/app_theme.dart';
 
 import '../../helpers/widget_test_scaffold.dart';
@@ -173,6 +174,7 @@ Widget _app({
   return MaterialApp(
     locale: locale,
     theme: theme,
+    builder: appBuilder,
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     home: MoodMedicinePage(viewModel: viewModel, initialView: initialView),
@@ -631,6 +633,10 @@ void main() {
 
       await tester.tap(find.byKey(const Key('moodMedicineMood4')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('moodMedicineSaveCheckIn')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('moodMedicineSaveCheckIn')));
       await tester.pumpAndSettle();
 
@@ -686,6 +692,10 @@ void main() {
 
         await tester.tap(find.byKey(const Key('moodMedicineMood4')));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('moodMedicineSaveCheckIn')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('moodMedicineSaveCheckIn')));
         await tester.pumpAndSettle();
         expect(find.text('Try again'), findsOneWidget);
@@ -699,6 +709,10 @@ void main() {
         expect(find.byType(SnackBarAction), findsNothing);
         expect(find.text('Try again'), findsNothing);
 
+        await tester.ensureVisible(
+          find.byKey(const Key('moodMedicineSaveCheckIn')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('moodMedicineSaveCheckIn')));
         await tester.pumpAndSettle();
         expect(

@@ -3700,6 +3700,288 @@ abstract class AppLocalizations {
   /// **'Energized'**
   String get moodMedicineEmotionEnergized;
 
+  /// No description provided for @moodMedicineManageEmotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage emotions'**
+  String get moodMedicineManageEmotions;
+
+  /// No description provided for @moodMedicineEmotionsInList.
+  ///
+  /// In en, this message translates to:
+  /// **'In your list'**
+  String get moodMedicineEmotionsInList;
+
+  /// No description provided for @moodMedicineMoreEmotions.
+  ///
+  /// In en, this message translates to:
+  /// **'More emotions'**
+  String get moodMedicineMoreEmotions;
+
+  /// No description provided for @moodMedicineCustomEmotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Your emotions'**
+  String get moodMedicineCustomEmotions;
+
+  /// No description provided for @moodMedicineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get moodMedicineAdd;
+
+  /// No description provided for @moodMedicineAddCustomEmotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add personal emotion'**
+  String get moodMedicineAddCustomEmotion;
+
+  /// No description provided for @moodMedicineEditCustomEmotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit personal emotion'**
+  String get moodMedicineEditCustomEmotion;
+
+  /// No description provided for @moodMedicineEmotionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Emotion name'**
+  String get moodMedicineEmotionName;
+
+  /// No description provided for @moodMedicineEmotionNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an emotion name.'**
+  String get moodMedicineEmotionNameRequired;
+
+  /// No description provided for @moodMedicineEmotionDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This emotion already exists. If you don\'t see it in your list, look under \"More emotions\".'**
+  String get moodMedicineEmotionDuplicate;
+
+  /// No description provided for @moodMedicineDeleteEmotionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this emotion?'**
+  String get moodMedicineDeleteEmotionTitle;
+
+  /// No description provided for @moodMedicineDeleteEmotionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer appear in future check-ins. Past check-ins keep its saved name.'**
+  String get moodMedicineDeleteEmotionBody;
+
+  /// No description provided for @moodMedicineDeleteEmotionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete emotion'**
+  String get moodMedicineDeleteEmotionConfirm;
+
+  /// No description provided for @moodMedicineEmotionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No emotions in your list. You can add some in \"Manage emotions\".'**
+  String get moodMedicineEmotionsEmpty;
+
+  /// No description provided for @moodMedicineActivityIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get moodMedicineActivityIcon;
+
+  /// No description provided for @moodMedicineActivityIconDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart (default)'**
+  String get moodMedicineActivityIconDefault;
+
+  /// No description provided for @moodMedicineActivityColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get moodMedicineActivityColor;
+
+  /// No description provided for @moodMedicineColorGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get moodMedicineColorGrey;
+
+  /// No description provided for @moodMedicineColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get moodMedicineColorPurple;
+
+  /// No description provided for @moodMedicineColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get moodMedicineColorBlue;
+
+  /// No description provided for @moodMedicineColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get moodMedicineColorGreen;
+
+  /// No description provided for @moodMedicineColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get moodMedicineColorOrange;
+
+  /// No description provided for @moodMedicineColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get moodMedicineColorRed;
+
+  /// No description provided for @moodMedicineEmotionJoyful.
+  ///
+  /// In en, this message translates to:
+  /// **'Joyful'**
+  String get moodMedicineEmotionJoyful;
+
+  /// No description provided for @moodMedicineEmotionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get moodMedicineEmotionContent;
+
+  /// No description provided for @moodMedicineEmotionProud.
+  ///
+  /// In en, this message translates to:
+  /// **'Proud'**
+  String get moodMedicineEmotionProud;
+
+  /// No description provided for @moodMedicineEmotionLoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Loved'**
+  String get moodMedicineEmotionLoved;
+
+  /// No description provided for @moodMedicineEmotionConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get moodMedicineEmotionConnected;
+
+  /// No description provided for @moodMedicineEmotionExcited.
+  ///
+  /// In en, this message translates to:
+  /// **'Excited'**
+  String get moodMedicineEmotionExcited;
+
+  /// No description provided for @moodMedicineEmotionMotivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Motivated'**
+  String get moodMedicineEmotionMotivated;
+
+  /// No description provided for @moodMedicineEmotionRelieved.
+  ///
+  /// In en, this message translates to:
+  /// **'Relieved'**
+  String get moodMedicineEmotionRelieved;
+
+  /// No description provided for @moodMedicineEmotionPeaceful.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaceful'**
+  String get moodMedicineEmotionPeaceful;
+
+  /// No description provided for @moodMedicineEmotionCurious.
+  ///
+  /// In en, this message translates to:
+  /// **'Curious'**
+  String get moodMedicineEmotionCurious;
+
+  /// No description provided for @moodMedicineEmotionInspired.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspired'**
+  String get moodMedicineEmotionInspired;
+
+  /// No description provided for @moodMedicineEmotionConfident.
+  ///
+  /// In en, this message translates to:
+  /// **'Confident'**
+  String get moodMedicineEmotionConfident;
+
+  /// No description provided for @moodMedicineEmotionAngry.
+  ///
+  /// In en, this message translates to:
+  /// **'Angry'**
+  String get moodMedicineEmotionAngry;
+
+  /// No description provided for @moodMedicineEmotionFrustrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Frustrated'**
+  String get moodMedicineEmotionFrustrated;
+
+  /// No description provided for @moodMedicineEmotionStressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stressed'**
+  String get moodMedicineEmotionStressed;
+
+  /// No description provided for @moodMedicineEmotionDisappointed.
+  ///
+  /// In en, this message translates to:
+  /// **'Disappointed'**
+  String get moodMedicineEmotionDisappointed;
+
+  /// No description provided for @moodMedicineEmotionHurt.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurt'**
+  String get moodMedicineEmotionHurt;
+
+  /// No description provided for @moodMedicineEmotionInsecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Insecure'**
+  String get moodMedicineEmotionInsecure;
+
+  /// No description provided for @moodMedicineEmotionConfused.
+  ///
+  /// In en, this message translates to:
+  /// **'Confused'**
+  String get moodMedicineEmotionConfused;
+
+  /// No description provided for @moodMedicineEmotionFearful.
+  ///
+  /// In en, this message translates to:
+  /// **'Fearful'**
+  String get moodMedicineEmotionFearful;
+
+  /// No description provided for @moodMedicineEmotionBored.
+  ///
+  /// In en, this message translates to:
+  /// **'Bored'**
+  String get moodMedicineEmotionBored;
+
+  /// No description provided for @moodMedicineEmotionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get moodMedicineEmotionEmpty;
+
+  /// No description provided for @moodMedicineEmotionRestless.
+  ///
+  /// In en, this message translates to:
+  /// **'Restless'**
+  String get moodMedicineEmotionRestless;
+
+  /// No description provided for @moodMedicineEmotionGuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Guilt'**
+  String get moodMedicineEmotionGuilt;
+
   /// No description provided for @moodMedicineOptionalNote.
   ///
   /// In en, this message translates to:
