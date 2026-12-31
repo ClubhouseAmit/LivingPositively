@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mazilon/util/appInformation.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_models.dart';
 import 'package:mazilon/util/Firebase/firebase_functions.dart';
 import 'package:mockito/mockito.dart';
 
@@ -101,6 +102,41 @@ FakeFirebaseFirestore _firestoreWithVersion(String version) {
 
 void main() {
   group('loadAppInfoFromJson', () {
+    test('intro video content is cached, and optional in old caches', () async {
+      final tempDir = await Directory.systemTemp.createTemp('maz_test_');
+      addTearDown(() => tempDir.delete(recursive: true));
+      final firestore = _firestoreWithVersion('1.0.0');
+      Future<AppInformation> load(Map<String, dynamic> json) async {
+        final file = await _writeJsonFile(tempDir, json);
+        final appInfo = AppInformation();
+        final loaded = await loadAppInfoFromJson(
+          appInfo,
+          file.path,
+          firestore: firestore,
+        );
+        expect(loaded, isTrue);
+        return appInfo;
+      }
+
+      final old = await load(_buildValidJson('1.0.0'));
+      expect(old.introVideo.onboardingEnabled, isTrue);
+      expect(old.introVideo.defaultVideoId, 'DudnTRCNONQ');
+
+      old.introVideo = const IntroVideoConfig(onboardingEnabled: false);
+      final cached = await load({
+        ..._buildValidJson('1.0.0'),
+        'introVideo': createJson(old)['introVideo'],
+      });
+      expect(cached.introVideo.onboardingEnabled, isFalse);
+
+      // The previous app version cached the current content without it.
+      await firestore.collection('IntroVideo').add({
+        'videoIdDefault': 'englishVide',
+      });
+      final updated = await load(_buildValidJson('1.0.0'));
+      expect(updated.introVideo.defaultVideoId, 'englishVide');
+    });
+
     test('should load local content when Firestore is unavailable', () async {
       final tempDir = await Directory.systemTemp.createTemp('maz_test_');
       addTearDown(() => tempDir.delete(recursive: true));

@@ -784,7 +784,7 @@
     "description": ""
   },
 
-  "informationCollectionDisclaimer": "Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n",
+  "informationCollectionDisclaimer": "Information Collected:\n\nThe application only collects anonymous and statistical data for the purpose of analysis and service improvement. This data cannot identify any individual user. Among the data collected:\n• General app usage data (e.g., pages viewed, frequency of use).\n• Technical information about the device and system (Device type, OS version).\n• Anonymous location data – collected solely for analyzing trends and usage patterns, without linking to any identifiable user.\n\nThe app includes videos from YouTube. When a video or its preview image loads, YouTube (Google) may receive technical data, such as your IP address, under its own privacy policy.",
   "@informationCollectionDisclaimer": {
     "description": ""
   },
@@ -2456,5 +2456,45 @@
   "reminderQuickStretch": "Stretch",
   "reminderQuickBreathe": "Breathe",
   "reminderQuickMusic": "Play Music",
-  "reminderQuickFriend": "Connect with a Friend"
+  "reminderQuickFriend": "Connect with a Friend",
+  "introVideoLabel": "Living Positively introduction video",
+  "@introVideoLabel": {
+    "description": "Screen-reader name of the intro video itself."
+  },
+  "introVideoSkip": "Skip",
+  "@introVideoSkip": {
+    "description": "Leaves the onboarding intro video. Wording fixed by issue 476."
+  },
+  "introVideoMute": "Mute",
+  "@introVideoMute": {
+    "description": "Screen-reader label of the sound button while sound is on."
+  },
+  "introVideoUnmute": "Unmute",
+  "@introVideoUnmute": {
+    "description": "Screen-reader label of the sound button while the video is muted."
+  },
+  "introVideoPlay": "Play",
+  "@introVideoPlay": {
+    "description": "Screen-reader label that resumes the intro video."
+  },
+  "introVideoPause": "Pause",
+  "@introVideoPause": {
+    "description": "Screen-reader label that pauses the intro video."
+  },
+  "introVideoOpen": "Play the introduction video",
+  "@introVideoOpen": {
+    "description": "Screen-reader label of the intro video thumbnail in About."
+  },
+  "introVideoClose": "Close",
+  "@introVideoClose": {
+    "description": "Closes the intro video in About."
+  },
+  "introVideoRetry": "Retry",
+  "@introVideoRetry": {
+    "description": "Tries to play the intro video again in About."
+  },
+  "introVideoFailed": "The video can’t be played right now. Check your connection and try again.",
+  "@introVideoFailed": {
+    "description": "Shown in About when the intro video fails to play."
+  }
 }

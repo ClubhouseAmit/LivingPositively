@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 import 'package:mazilon/util/userInformation.dart';
@@ -24,6 +25,10 @@ Future<void> restoreAuthenticatedSession(
   required Duration authStateTimeout,
   Future<void> Function()? onAuthenticatedSessionRestored,
 }) async {
+  final introVideo = GetIt.instance.isRegistered<IntroVideoRepository>()
+      ? GetIt.instance<IntroVideoRepository>()
+      : null;
+  await introVideo?.hydrate();
   User? currentUser;
   var authStateResolved = false;
   var restoredFromAuthStateChanges = false;
@@ -68,6 +73,8 @@ Future<void> restoreAuthenticatedSession(
     userInfo.email = '';
     userInfo.displayName = '';
   }
+  // A restored session gets past the login screen without showing it.
+  if (hasAuthenticatedSession) introVideo?.passLogin(showStep: false);
   if (restoredFromAuthStateChanges && hasAuthenticatedSession) {
     final synchronizeFcmToken =
         onAuthenticatedSessionRestored ?? FcmService.onUserSignedIn;

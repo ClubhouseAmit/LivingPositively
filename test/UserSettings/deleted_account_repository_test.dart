@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/notifications/data/notification_models.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
 import 'package:mazilon/features/user_settings/data/deleted_account_repository.dart';
@@ -83,6 +84,17 @@ void main() {
       expect(await export.exists(), isTrue);
     },
   );
+
+  test('the used intro video chance belongs to the install', () async {
+    await prefs.setBool(IntroVideoRepository.chanceUsedKey, true);
+    await repository.erase(
+      memory,
+      'alice',
+      directory: documents,
+      temporary: temporary,
+    );
+    expect(prefs.getBool(IntroVideoRepository.chanceUsedKey), isTrue);
+  });
 
   test('an explicit different owner protects both storage and files', () async {
     final manifest = File('${documents.path}/imagePaths.txt');

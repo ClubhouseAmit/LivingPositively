@@ -3,6 +3,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mazilon/features/auth/data/auth_session_restoration.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_models.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/util/async/global_enums.dart';
 import 'package:mazilon/util/async/logger_service.dart';
 import 'package:mazilon/util/async/persistent_memory_service.dart';
@@ -291,6 +293,7 @@ Map<String, dynamic> createJson(AppInformation appInfo) {
     'disclaimerPageText': appInfo.disclaimerText,
     'disclaimerPageNext': appInfo.disclaimerNext,
     'wellnessVideos': appInfo.wellnessVideos,
+    'introVideo': appInfo.introVideo.toJson(),
     'formSkipButtonText': appInfo.formSkipButtonText,
     'feelGoodPageTitles': appInfo.feelGoodPageTitles,
     'extraMenuStrings': appInfo.extraMenuStrings,
@@ -458,10 +461,11 @@ Future<bool> loadAppInfoFromJson(
           (json['wellnessVideos'] as Map<String, dynamic>).map(
             (key, value) => MapEntry(key, List<String>.from(value)),
           );
-      /*List<Map<String, String>> wellnessVideos = (json['welnessVideos'] as List)
-          .map((item) => Map<String, String>.from(item))
-          .toList();*/
       appInfo.updateWellnessVideos(wellnessVideos);
+      // An older app version can have cached the current content without it.
+      appInfo.introVideo = json['introVideo'] == null && appVersion != null
+          ? await loadIntroVideoConfig(firestore ?? FirebaseFirestore.instance)
+          : IntroVideoConfig.fromMap(json['introVideo']);
       appInfo.updateFormSkipButtonText(
         json['formSkipButtonText'].cast<String, String>(),
       );
@@ -476,12 +480,6 @@ Future<bool> loadAppInfoFromJson(
 
       return true;
     } catch (error) {
-      /*  IncidentLoggerService loggerService =
-          GetIt.instance<IncidentLoggerService>();
-      await loggerService.captureLog(
-        error,
-        stackTrace: stackTrace,
-      );*/
       return false;
     }
   }
@@ -833,6 +831,7 @@ Future<void> loadAppFromFirebase(
   appInfo.updatePositiveTraitsSuggestionsList(positiveTraitsSuggestionsList);
   appInfo.updatePhonePageTitles(phonePageTitles);
   appInfo.updateWellnessVideos(wellnessVideos);
+  appInfo.introVideo = await loadIntroVideoConfig(fs);
   appInfo.updateDisclaimerPageText(disclaimerPageText[0]);
   appInfo.updateDisclaimerPageNext(disclaimerPageText[1]);
   appInfo.updateFormSkipButtonText(formSkipButtonText);

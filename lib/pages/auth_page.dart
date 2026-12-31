@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:lp_phosphor/lp_phosphor.dart';
 import 'package:mazilon/design_system/tokens/button_sizes.dart';
@@ -15,6 +17,7 @@ import 'package:mazilon/design_system/widgets/text.dart';
 import 'package:mazilon/features/auth/data/auth_repository.dart';
 import 'package:mazilon/features/auth/data/google_auth_models.dart';
 import 'package:mazilon/features/auth/ui/auth_error_reporting.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/notifications/data/fcm_scheduled_notification_service.dart';
 import 'package:mazilon/features/notifications/data/fcm_service.dart';
 import 'package:mazilon/features/shell/ui/LP_extended_state.dart';
@@ -22,6 +25,7 @@ import 'package:mazilon/features/shell/ui/directional_widgets.dart';
 import 'package:mazilon/features/user_settings/ui/account_deletion_gate.dart';
 import 'package:mazilon/l10n/app_localizations.dart';
 import 'package:mazilon/pages/forgot_password_page.dart';
+import 'package:mazilon/util/appInformation.dart';
 import 'package:mazilon/util/userInformation.dart';
 import 'package:provider/provider.dart';
 
@@ -35,10 +39,13 @@ bool isSocialSignInCancellation(Object error) =>
     error is FirebaseAuthException &&
     (error.code == 'canceled' || error.code == 'web-context-canceled');
 
+/// Not knowing whether the account is new counts as an existing one.
+typedef _AuthSuccess = Future<void> Function(User user, {bool isNewUser});
+
 // ─── Shared mixin ─────────────────────────────────────────────────────────────
 
 mixin _SocialSignIn<T extends StatefulWidget> on LPExtendedState<T> {
-  Future<void> Function(User user) get _socialSuccessCallback;
+  _AuthSuccess get _socialSuccessCallback;
   void _setSocialLoading(bool v);
   void _setSocialError(String? msg);
 
@@ -70,7 +77,8 @@ mixin _SocialSignIn<T extends StatefulWidget> on LPExtendedState<T> {
           '$providerName authentication completed without a user.',
         );
       }
-      await _socialSuccessCallback(user);
+      final isNewUser = result.additionalUserInfo?.isNewUser ?? false;
+      await _socialSuccessCallback(user, isNewUser: isNewUser);
     } catch (error, stackTrace) {
       if (isSocialSignInCancellation(error)) {
         return;
@@ -139,6 +147,7 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
     User user,
     UserInformation userInfo, {
     required bool fromNotifications,
+    required bool isNewUser,
   }) async {
     userInfo.updateLoggedIn(true);
     userInfo.updateUserId(user.uid);
@@ -154,8 +163,21 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
     if (fromNotifications) {
       if (mounted) Navigator.pop(context);
     } else {
+      _useIntroVideoChance(isNewUser: isNewUser);
       userInfo.updateAuthDecisionMade(true);
     }
+  }
+
+  /// Runs before the login decision, which makes FirstPage choose a screen.
+  void _useIntroVideoChance({required bool isNewUser}) {
+    if (!GetIt.instance.isRegistered<IntroVideoRepository>()) return;
+    GetIt.instance<IntroVideoRepository>().passLogin(
+      showStep:
+          isNewUser &&
+          !kIsWeb &&
+          mounted &&
+          context.read<AppInformation>().introVideo.onboardingEnabled,
+    );
   }
 
   void _syncAccount(User user, UserInformation userInfo) {
@@ -178,6 +200,7 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
   }
 
   void _onSkip() {
+    _useIntroVideoChance(isNewUser: true);
     final userInfo = Provider.of<UserInformation>(context, listen: false);
     userInfo.updateAuthDecisionMade(true);
   }
@@ -188,8 +211,13 @@ class _AuthPageState extends LPExtendedState<AuthPage> {
 
   Widget _buildView(UserInformation userInfo) {
     final fromNotifications = widget.fromNotifications;
-    Future<void> onSuccess(User user) =>
-        _onAuthSuccess(user, userInfo, fromNotifications: fromNotifications);
+    Future<void> onSuccess(User user, {bool isNewUser = false}) =>
+        _onAuthSuccess(
+          user,
+          userInfo,
+          fromNotifications: fromNotifications,
+          isNewUser: isNewUser,
+        );
     void onBack() => _show(_AuthView.landing);
     return switch (_view) {
       _AuthView.landing => _AuthLanding(

@@ -5,6 +5,8 @@ import 'package:get_it/get_it.dart';
 import 'package:mazilon/util/async/analytics_service.dart';
 import 'package:mazilon/util/async/locale_service.dart';
 import 'package:mazilon/features/feel_good/data/image_picker_repository.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
+import 'package:mazilon/features/intro_video/ui/intro_video_player.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_report_exporter.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_repository.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_source_link_service.dart';
@@ -29,6 +31,12 @@ void setupLocator() {
   // Register YoutubePlayer as a singleton for the VideoPlayerController interface
   getIt.registerLazySingleton<VideoPlayerPageFactory>(
     () => VideoPlayerPageFactoryImpl(),
+  );
+  getIt.registerSingleton<IntroVideoPlayerFactory>(
+    YoutubeIntroVideoPlayer.new,
+  );
+  getIt.registerLazySingleton<IntroVideoRepository>(
+    () => IntroVideoRepository(getIt<PersistentMemoryService>()),
   );
   getIt.registerLazySingleton<ImagePickerService>(
     () => ImagePickerServiceImpl(),

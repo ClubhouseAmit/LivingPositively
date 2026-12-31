@@ -2295,7 +2295,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get informationCollectionDisclaimer =>
-      'المعلومات التي يتم جمعها:\n\nيقوم التطبيق فقط بجمع البيانات مجهولة المصدر والإحصائية لغرض التحليل وتحسين الخدمة. لا يمكن لهذه البيانات تحديد أي مستخدم فردي. ومن بين البيانات التي يتم جمعها:\n• بيانات استخدام التطبيق العامة (على سبيل المثال، الصفحات التي تم عرضها، وتكرار الاستخدام).\n• معلومات فنية عن الجهاز والنظام (نوع الجهاز، إصدار نظام التشغيل).\n• بيانات الموقع مجهولة المصدر - يتم جمعها فقط لتحليل الاتجاهات وأنماط الاستخدام، دون الارتباط بأي مستخدم يمكن تحديده.';
+      'المعلومات التي يتم جمعها:\n\nيقوم التطبيق فقط بجمع البيانات مجهولة المصدر والإحصائية لغرض التحليل وتحسين الخدمة. لا يمكن لهذه البيانات تحديد أي مستخدم فردي. ومن بين البيانات التي يتم جمعها:\n• بيانات استخدام التطبيق العامة (على سبيل المثال، الصفحات التي تم عرضها، وتكرار الاستخدام).\n• معلومات فنية عن الجهاز والنظام (نوع الجهاز، إصدار نظام التشغيل).\n• بيانات الموقع مجهولة المصدر - يتم جمعها فقط لتحليل الاتجاهات وأنماط الاستخدام، دون الارتباط بأي مستخدم يمكن تحديده.\n\nيتضمن التطبيق مقاطع فيديو من YouTube. عند تحميل فيديو أو صورة المعاينة الخاصة به، قد تتلقى YouTube (Google) بيانات تقنية، مثل عنوان IP، وفقًا لسياسة الخصوصية الخاصة بها.';
 
   @override
   String get addingContactDisclaimer =>
@@ -6030,4 +6030,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderQuickFriend => 'التواصل مع صديق';
+
+  @override
+  String get introVideoLabel => 'فيديو تعريفي عن Living Positively';
+
+  @override
+  String get introVideoSkip => 'تخطي';
+
+  @override
+  String get introVideoMute => 'كتم الصوت';
+
+  @override
+  String get introVideoUnmute => 'تشغيل الصوت';
+
+  @override
+  String get introVideoPlay => 'تشغيل';
+
+  @override
+  String get introVideoPause => 'إيقاف مؤقت';
+
+  @override
+  String get introVideoOpen => 'تشغيل الفيديو التعريفي';
+
+  @override
+  String get introVideoClose => 'إغلاق';
+
+  @override
+  String get introVideoRetry => 'إعادة المحاولة';
+
+  @override
+  String get introVideoFailed =>
+      'لا يمكن تشغيل الفيديو الآن. يُرجى التحقق من الاتصال والمحاولة مرة أخرى.';
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import 'package:mazilon/pages/disclaimer_page.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
+import 'package:mazilon/pages/intro_video_page.dart';
 import 'package:mazilon/pages/onboarding_page.dart';
 import 'package:mazilon/pages/auth_page.dart';
 
@@ -13,7 +16,8 @@ import 'package:mazilon/menu.dart';
 // Routing order:
 //   1. !disclaimerSigned  → DisclaimerPage
 //   2. !authDecisionMade  → AuthPage  (login / sign up / skip)
-//   3. firsttime          → InitialFormProgressIndicator
+//   3. firsttime          → IntroVideoPage once per install, then
+//                           InitialFormProgressIndicator
 //   4. else               → Menu
 class FirstPage extends StatefulWidget {
   final PhonePageData phonePageData; // Data related to phone page
@@ -35,6 +39,13 @@ class FirstPage extends StatefulWidget {
 }
 
 class _FirstPageState extends State<FirstPage> {
+  IntroVideoRepository? get _introVideo =>
+      GetIt.instance.isRegistered<IntroVideoRepository>()
+      ? GetIt.instance<IntroVideoRepository>()
+      : null;
+
+  void _finishIntroVideo() => setState(() => _introVideo?.finishStep());
+
   @override
   Widget build(BuildContext context) {
     final userInfoProvider = Provider.of<UserInformation>(
@@ -51,6 +62,9 @@ class _FirstPageState extends State<FirstPage> {
     }
 
     if (widget.firsttime) {
+      if (_introVideo?.stepPending ?? false) {
+        return IntroVideoPage(onFinished: _finishIntroVideo);
+      }
       return InitialFormProgressIndicator(
         phonePageData: widget.phonePageData,
         changeLocale: widget.changeLocale,

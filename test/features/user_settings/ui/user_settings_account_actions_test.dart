@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/user_settings/ui/user_settings_account_actions.dart';
 import 'package:mazilon/util/userInformation.dart';
 
@@ -37,6 +39,31 @@ void main() {
     });
 
     tearDown(resetTestServices);
+
+    for (final loggedIn in [false, true]) {
+      test('a data reset keeps the used intro video chance '
+          '(signed in: $loggedIn)', () async {
+        final memory = FakePersistentMemoryService();
+        final introVideo = IntroVideoRepository(memory);
+        await introVideo.hydrate();
+        introVideo.passLogin(showStep: false);
+        GetIt.instance.registerSingleton<IntroVideoRepository>(introVideo);
+        await actions.resetData(
+          UserInformation(
+            service: memory,
+            loggedIn: loggedIn,
+            userId: loggedIn ? 'account-a' : '',
+            localeName: 'en',
+          ),
+        );
+
+        final relaunched = IntroVideoRepository(memory);
+        await relaunched.hydrate();
+        relaunched.passLogin(showStep: true);
+        expect(relaunched.stepPending, isFalse);
+        expect(memory.store[IntroVideoRepository.chanceUsedKey], isTrue);
+      });
+    }
 
     test(
       'should return null when account activation cannot be persisted',

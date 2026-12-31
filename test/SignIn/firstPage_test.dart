@@ -10,7 +10,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
+import 'package:mazilon/features/intro_video/ui/intro_video_player.dart';
 import 'package:mazilon/pages/disclaimer_page.dart';
+import 'package:mazilon/pages/intro_video_page.dart';
 import 'package:mazilon/pages/onboarding_page.dart';
 import 'package:mazilon/menu.dart';
 import 'package:mazilon/pages/first_page.dart';
@@ -18,6 +22,7 @@ import 'package:mazilon/pages/auth_page.dart';
 import 'package:mazilon/features/personal_plan/data/phone_models.dart';
 import 'package:mazilon/util/userInformation.dart';
 
+import '../helpers/fake_intro_video_player.dart';
 import '../helpers/widget_test_scaffold.dart';
 
 PhonePageData _phoneData() => PhonePageData(
@@ -96,6 +101,41 @@ void main() {
       expect(find.byType(Menu), findsNothing);
     },
   );
+
+  testWidgets('a pending intro video opens before the questionnaires', (
+    tester,
+  ) async {
+    final players = registerFakeIntroVideoPlayers();
+    final introVideo = IntroVideoRepository(FakePersistentMemoryService());
+    await introVideo.hydrate();
+    introVideo.passLogin(showStep: true);
+    GetIt.instance.registerSingleton<IntroVideoRepository>(introVideo);
+    userInformation
+      ..disclaimerSigned = true
+      ..authDecisionMade = true;
+
+    await pumpWithProviders(
+      tester,
+      FirstPage(
+        firsttime: true,
+        hasFilled: false,
+        changeLocale: (_) {},
+        phonePageData: _phoneData(),
+      ),
+      userInformation: userInformation,
+      surfaceSize: const Size(1024, 1800),
+    );
+    expect(find.byType(IntroVideoPage), findsOneWidget);
+    expect(find.byType(InitialFormProgressIndicator), findsNothing);
+
+    players.single
+      ..send(IntroVideoSignal.playing)
+      ..send(IntroVideoSignal.ended);
+    await tester.pump();
+    expect(find.byType(IntroVideoPage), findsNothing);
+    expect(find.byType(InitialFormProgressIndicator), findsOneWidget);
+    expect(introVideo.stepPending, isFalse);
+  });
 
   testWidgets('disclaimerSigned=true + firsttime=false → Menu', (tester) async {
     userInformation.disclaimerSigned = true;

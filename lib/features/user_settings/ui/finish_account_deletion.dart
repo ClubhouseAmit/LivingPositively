@@ -1,6 +1,8 @@
 import 'package:flutter/painting.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mazilon/features/auth/data/account_deletion_repository.dart';
 import 'package:mazilon/features/auth/data/auth_repository.dart';
+import 'package:mazilon/features/intro_video/data/intro_video_repository.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
 import 'package:mazilon/features/user_settings/data/deleted_account_repository.dart';
 import 'package:mazilon/util/userInformation.dart';
@@ -21,6 +23,10 @@ Future<void> finishAccountDeletion(UserInformation userInfo, String uid) async {
   await deletion.requireAcceptance(uid);
   if (AuthService.registeredUser != null) {
     await AuthService.signOut();
+  }
+  // Startup recovery can get here before the login state was read.
+  if (GetIt.instance.isRegistered<IntroVideoRepository>()) {
+    await GetIt.instance<IntroVideoRepository>().hydrate();
   }
   await userInfo.reset(userInfo.localeName);
   await deletion.requireAcceptance(uid);
