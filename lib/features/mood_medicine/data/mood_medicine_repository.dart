@@ -1,4 +1,5 @@
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_models.dart';
+import 'package:mazilon/features/mood_medicine/data/mood_medicine_nudge_models.dart';
 
 /// A synchronous, pure change applied to the latest feature snapshot.
 ///
@@ -36,6 +37,19 @@ abstract interface class MoodMedicineRepository {
   /// recovery action reaches the repository, it returns that value without
   /// replacing it.
   Future<MoodMedicineLoadResult> discardUnreadableSnapshot();
+
+  /// Lets [choose] pick a nudge from the stored dates, then stores [today] as
+  /// the day it was shown.
+  ///
+  /// Call it after every check-in, even when no nudge can apply. It always
+  /// writes, so a reported write failure says nothing about the mood.
+  ///
+  /// Returns the picked nudge only once its date is stored, so a caller can
+  /// show it knowing it won't come back early. Storage failures propagate.
+  Future<MoodMedicineNudge?> claimNudge(
+    MoodMedicineNudge? Function(MoodMedicineNudgeDays shown) choose, {
+    required String today,
+  });
 }
 
 /// Typed result of a [MoodMedicineRepository.loadSnapshot] attempt.

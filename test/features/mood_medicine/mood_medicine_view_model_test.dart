@@ -987,7 +987,13 @@ void main() {
           snapshot.entries.map((MoodMedicineEntry entry) => entry.id),
           <String>['entry-first', 'entry-second'],
         );
-        expect(memory.completedWrites, hasLength(2));
+        expect(
+          memory.completedWrites.where(
+            (ContractPersistentMemoryWrite write) =>
+                write.key == MoodMedicineStore.snapshotKey,
+          ),
+          hasLength(2),
+        );
         second.dispose();
       },
     );

@@ -204,11 +204,7 @@ class _MenuState extends LPExtendedState<Menu> {
 
       if (index == PagesCode.FullPlan) {
         mixPanelService.trackEvent("Viewed full Personal Plan");
-        currentScreen = MyPlanPageFull(
-          phonePageData: widget.phonePageData,
-          hasFilled: widget.hasFilled,
-          changeLocale: widget.changeLocale,
-        );
+        _setPlanScreen();
       } else if (index == PagesCode.QualitiesList) {
         mixPanelService.trackEvent("Viewed full Qualities List");
         currentScreen = Positive();
@@ -221,10 +217,7 @@ class _MenuState extends LPExtendedState<Menu> {
           ),
         );
       } else if (index == PagesCode.EmergencyPhones) {
-        currentScreen = PhonePage(
-          phonePageData: widget.phonePageData,
-          sosLocationService: GetIt.instance<SosLocationService>(),
-        );
+        _setSosScreen();
       } else if (index == PagesCode.About) {
         currentScreen = About(version: version);
       } else if (index == PagesCode.NotificationPage) {
@@ -233,14 +226,8 @@ class _MenuState extends LPExtendedState<Menu> {
         currentScreen = FeelGood();
       } else if (index == PagesCode.MoodMedicinePage) {
         mixPanelService.trackEvent("Viewed Mood Medicine Insights");
-        currentScreen = MoodMedicinePage(viewModel: moodMedicineViewModel!);
-      } /*else if (index == 9) {
-        currentScreen = syncDevicesRealTime(
-            collections: widget.collections,
-
-            gender: userInformation.gender,
-            phonePageData: widget.phonePageData);
-      }*/
+        _setMoodMedicineScreen(moodMedicineViewModel!);
+      }
     });
   }
 
@@ -269,10 +256,6 @@ class _MenuState extends LPExtendedState<Menu> {
     for (var i = 0; i < videos["videoLocale"]!.length; i++) {
       var video = videos["videoLocale"]![i];
       if (video == Localizations.localeOf(context).languageCode) {
-        /*    'videoId': [],
-    'videoHeadline': [],
-    'videoDescription': [],
-    'videoLocal': []*/
         localizedVideos['videoId']?.add(videos["videoId"]![i]);
         localizedVideos['videoHeadline']?.add(videos["videoHeadline"]![i]);
         localizedVideos['videoDescription']?.add(
@@ -308,6 +291,51 @@ class _MenuState extends LPExtendedState<Menu> {
         GetIt.instance.isRegistered<MoodMedicineViewModel>();
   }
 
+  void _setPlanScreen() {
+    current = PagesCode.FullPlan;
+    currentScreen = MyPlanPageFull(
+      phonePageData: widget.phonePageData,
+      hasFilled: widget.hasFilled,
+      changeLocale: widget.changeLocale,
+    );
+  }
+
+  void _setSosScreen() {
+    current = PagesCode.EmergencyPhones;
+    isFullScreen = false;
+    currentScreen = PhonePage(
+      phonePageData: widget.phonePageData,
+      sosLocationService: GetIt.instance<SosLocationService>(),
+    );
+  }
+
+  /// Opens the plan without an analytics event. A low-mood card also leads
+  /// here, and an event at that moment would give the mood away (#474).
+  void _showPlan() {
+    _detachBreathing();
+    setState(_setPlanScreen);
+  }
+
+  void _showSos() {
+    _detachBreathing(emergency: true);
+    setState(_setSosScreen);
+  }
+
+  void _setMoodMedicineScreen(
+    MoodMedicineViewModel viewModel, [
+    MoodMedicineInitialView initialView = MoodMedicineInitialView.insights,
+  ]) {
+    current = PagesCode.MoodMedicinePage;
+    currentScreen = MoodMedicinePage(
+      viewModel: viewModel,
+      initialView: initialView,
+      onOpenPlan: _showPlan,
+      onOpenSos: _showSos,
+      onOpenWellnessTools: () =>
+          _showWellnessTools(context.read<AppInformation>()),
+    );
+  }
+
   void _showMoodMedicineCheckIn() {
     final MoodMedicineViewModel? viewModel = _createMoodMedicineViewModel();
     if (viewModel == null) {
@@ -315,11 +343,7 @@ class _MenuState extends LPExtendedState<Menu> {
     }
     _detachBreathing();
     setState(() {
-      current = PagesCode.MoodMedicinePage;
-      currentScreen = MoodMedicinePage(
-        viewModel: viewModel,
-        initialView: MoodMedicineInitialView.checkIn,
-      );
+      _setMoodMedicineScreen(viewModel, MoodMedicineInitialView.checkIn);
     });
   }
 
@@ -339,11 +363,7 @@ class _MenuState extends LPExtendedState<Menu> {
     }
     if (viewModel.shouldPromptFor(DateTime.now())) {
       setState(() {
-        current = PagesCode.MoodMedicinePage;
-        currentScreen = MoodMedicinePage(
-          viewModel: viewModel,
-          initialView: MoodMedicineInitialView.checkIn,
-        );
+        _setMoodMedicineScreen(viewModel, MoodMedicineInitialView.checkIn);
       });
     } else {
       // A recovery state must not open a check-in or write over unreadable
@@ -508,6 +528,7 @@ class _MenuState extends LPExtendedState<Menu> {
                 ? const Color(0xCC0F2851)
                 : const Color(0xFF0F2851),
             tooltip: appLocale.sosTooltip,
+            onPressed: _showSos,
             child: isFullScreen
                 ? const Icon(Icons.phone)
                 : Center(
@@ -524,17 +545,6 @@ class _MenuState extends LPExtendedState<Menu> {
                       ),
                     ),
                   ),
-            onPressed: () {
-              _detachBreathing(emergency: true);
-              setState(() {
-                currentScreen = PhonePage(
-                  phonePageData: widget.phonePageData,
-                  sosLocationService: GetIt.instance<SosLocationService>(),
-                );
-                current = PagesCode.EmergencyPhones;
-                isFullScreen = false;
-              });
-            },
           ),
         ),
         floatingActionButtonLocation: isFullScreen
@@ -576,17 +586,7 @@ class _MenuState extends LPExtendedState<Menu> {
                     Expanded(
                       child: _bottomNavigationButton(
                         key: const Key('bottomNavMyPlan'),
-                        onPressed: () {
-                          _detachBreathing();
-                          setState(() {
-                            currentScreen = MyPlanPageFull(
-                              phonePageData: widget.phonePageData,
-                              hasFilled: widget.hasFilled,
-                              changeLocale: widget.changeLocale,
-                            );
-                            current = PagesCode.FullPlan;
-                          });
-                        },
+                        onPressed: _showPlan,
                         selected: current == PagesCode.FullPlan,
                         iconBuilder: _bottomNavigationSvgIcon(
                           'assets/images/task_icon.svg',

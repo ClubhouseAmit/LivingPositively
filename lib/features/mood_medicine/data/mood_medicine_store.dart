@@ -1,5 +1,6 @@
 import 'package:mazilon/util/async/global_enums.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_models.dart';
+import 'package:mazilon/features/mood_medicine/data/mood_medicine_nudge_models.dart';
 import 'package:mazilon/features/mood_medicine/data/mood_medicine_repository.dart';
 import 'package:mazilon/util/async/persistent_memory_service.dart';
 
@@ -11,6 +12,14 @@ final class MoodMedicineStore implements MoodMedicineRepository {
 
   /// Namespaced key containing the one atomic Mood Medicine v1 snapshot.
   static const String snapshotKey = 'mood_medicine.snapshot.v1';
+
+  /// Key holding the day each nudge was last shown.
+  ///
+  /// The memory service names the key when it reports a rejected write. So the
+  /// name is neutral and [claimNudge] writes after every check-in, or the
+  /// report alone would reveal a low mood. Account deletion erases a fixed
+  /// list of keys that includes this one.
+  static const String cardDaysKey = 'mood_medicine.card_days.v1';
 
   final PersistentMemoryService _memoryService;
   Future<void> _pendingOperation = Future<void>.value();
@@ -63,6 +72,33 @@ final class MoodMedicineStore implements MoodMedicineRepository {
       const MoodMedicineSnapshot empty = MoodMedicineSnapshot.empty();
       await _writeSnapshot(empty);
       return const MoodMedicineLoadedSnapshot(empty);
+    });
+  }
+
+  @override
+  Future<MoodMedicineNudge?> claimNudge(
+    MoodMedicineNudge? Function(MoodMedicineNudgeDays shown) choose, {
+    required String today,
+  }) {
+    return _enqueue(() async {
+      // Not getItem: after a rejected write its cache still holds the date,
+      // which would hide a nudge that nobody saw.
+      final Map<String, Object?> stored = await _memoryService.readSnapshot(
+        const <String, PersistentMemoryType>{
+          cardDaysKey: PersistentMemoryType.String,
+        },
+      );
+      final Object? raw = stored[cardDaysKey];
+      final MoodMedicineNudgeDays shown = MoodMedicineNudgeDays.decode(
+        raw is String ? raw : '',
+      );
+      final MoodMedicineNudge? nudge = choose(shown);
+      await _memoryService.setItem(
+        cardDaysKey,
+        PersistentMemoryType.String,
+        (nudge == null ? shown : shown.withShown(nudge, today)).encode(),
+      );
+      return nudge;
     });
   }
 

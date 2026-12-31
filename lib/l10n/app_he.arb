@@ -951,9 +951,30 @@
   },
   "moodMedicineOneEntry": "נשמרה בדיקה אחת. בדיקות נוספות יעזרו להבהיר את המגמה.",
   "moodMedicineAssociation": "קשר עם פעילות",
-  "moodMedicineAssociationExplanation": "ההשוואה היא בין ממוצעי מצב הרוח היומיים בימים עם פעילות ובימים בלעדיה. היא מציגה קשר, לא סיבה.",
-  "moodMedicineAssociationUnavailable": "כדי להציג קשר נדרשים לפחות שלושה ימי דיווח עם הפעילות ושלושה ימים בלעדיה.",
-  "moodMedicineAssociationSummary": "בימים שבהם נרשמה {activity}, הממוצע היומי היה {withMood}; בימי דיווח אחרים הוא היה {withoutMood}.",
+  "moodMedicineNudgeRecentLow": "בבדיקות האחרונות מצב הרוח היה נמוך או בירידה. זה קורה, ולא חייבים לפתור הכול עכשיו. מה בדרך כלל עושה לך טוב? רפואה אישית היא הדברים היומיומיים שעוזרים לך להרגיש טוב. אולי התוכנית האישית שלך תזכיר לך כמה מהם.",
+  "moodMedicineNudgeOpenPlan": "לתוכנית האישית שלי",
+  "moodMedicineNudgeNotNow": "לא עכשיו",
+  "moodMedicineNudgeProlongedLow": "כבר תקופה שמצב הרוח נמוך, ולא צריך להתמודד עם זה לבד. שיחה עם מישהו יכולה לעזור: אדם שסומכים עליו, או קו תמיכה, אם קל יותר לדבר עם מי שלא מכיר אותך. אפשר גם לשתף את התוכנית האישית עם אדם קרוב, כדי שיידע איך לעזור.",
+  "moodMedicineNudgeFindSupport": "למצוא עם מי לדבר",
+  "moodMedicineCredit": "רפואה אישית: מושג שפיתחה ד\"ר פטרישיה דיגן.",
+  "moodMedicineBetterDaysTitle": "מה נוטה ללכת יחד עם הימים הטובים יותר",
+  "moodMedicineBetterDaysInsight": "בימים שבהם סימנת {activity}, מצב הרוח שלך היה גבוה יותר בממוצע.",
+  "@moodMedicineBetterDaysInsight": {
+    "placeholders": {
+      "activity": {"type": "String"}
+    }
+  },
+  "moodMedicineBetterDaysCaveat": "מבוסס רק על הבדיקות שלך. זה לא מראה שדבר אחד גורם לאחר, גם דברים אחרים משפיעים, וזה אינו ייעוץ רפואי.",
+  "moodMedicineBetterDaysMoreEntries": "ככל שיתווספו בדיקות, כאן יופיע מה נוטה ללכת יחד עם הימים הטובים יותר שלך.",
+  "moodMedicineBetterDaysNoPattern": "אין כרגע דפוס ברור, וזה בסדר. מה שעושה לך טוב יכול להשתנות מיום ליום.",
+  "moodMedicineIdeasTitle": "רעיונות בשבילך",
+  "moodMedicineIdeasFromPlan": "מתוך התוכנית שלך",
+  "moodMedicineIdeasActivity": "משהו לנסות, אם מתחשק",
+  "moodMedicineIdeasMoreTools": "עוד כלים לרווחה נפשית",
+  "moodMedicineResearchMusic": "מחקרים מצביעים על כך שהאזנה קבועה עשויה לעזור. במחקר אחד, רמת הדיכאון ירדה אצל בני הגיל השלישי שהאזינו למוזיקה שבחרו כ-30 דקות בשבוע, במשך שמונה שבועות.",
+  "moodMedicineResearchNature": "מחקרים מצביעים על קשר בין כ-120 דקות בשבוע בטבע לבין בריאות נפשית טובה יותר.",
+  "moodMedicineResearchLimits": "המידע לקוח מסקירה שאינה מקיפה ואינה ייעוץ רשמי, וחלק גדול מהמחקר בתחום אינו קפדני. זה אינו מרשם ואינו הבטחה.",
+  "moodMedicineResearchSource": "Mad in America: סקירת מחקרים (2021)",
   "moodMedicineWithActivity": "ימים עם פעילות",
   "moodMedicineWithoutActivity": "ימים ללא פעילות",
   "moodMedicineAssociationNotCausation": "קשר אינו מעיד על סיבתיות.",
@@ -991,14 +1012,6 @@
     "placeholders": {
       "range": {"type": "String"},
       "summary": {"type": "String"}
-    }
-  },
-  "@moodMedicineAssociationSummary": {
-    "description": "Association comparison between daily mood averages.",
-    "placeholders": {
-      "activity": {"type": "String"},
-      "withMood": {"type": "String"},
-      "withoutMood": {"type": "String"}
     }
   },
   "breathingTitle": "לזכור לנשום",

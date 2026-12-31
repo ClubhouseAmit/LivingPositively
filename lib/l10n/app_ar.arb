@@ -863,9 +863,30 @@
   },
   "moodMedicineOneEntry": "تم حفظ تسجيل واحد. ستجعل التسجيلات الإضافية الاتجاه أوضح.",
   "moodMedicineAssociation": "ارتباط النشاط",
-  "moodMedicineAssociationExplanation": "تقارن هذه الميزة متوسطات المزاج اليومية في الأيام التي تضم النشاط والأيام التي لا تضمه. إنها تعرض ارتباطًا لا سببًا.",
-  "moodMedicineAssociationUnavailable": "يلزم ثلاثة أيام مسجلة على الأقل مع النشاط وثلاثة أيام بدونه لإظهار ارتباط.",
-  "moodMedicineAssociationSummary": "في الأيام التي سُجل فيها {activity}، كان المتوسط اليومي {withMood}؛ وفي الأيام المسجلة الأخرى كان {withoutMood}.",
+  "moodMedicineNudgeRecentLow": "في تسجيلاتك الأخيرة كان المزاج منخفضًا أو في تراجع. هذا يحدث، ولا يلزم حل كل شيء الآن. ما الذي يفيدك عادةً؟ الطب الشخصي هو الأشياء اليومية التي تساعدك على الشعور بالتحسن. قد تذكّرك خطتك الشخصية ببعضها.",
+  "moodMedicineNudgeOpenPlan": "فتح خطتي الشخصية",
+  "moodMedicineNudgeNotNow": "ليس الآن",
+  "moodMedicineNudgeProlongedLow": "مزاجك منخفض منذ فترة، ولا داعي لمواجهة ذلك وحدك. قد يفيد الحديث مع أحد: شخص تثق به، أو خط دعم إن كان الأسهل الحديث مع من لا يعرفك. يمكنك أيضًا مشاركة خطتك الشخصية مع شخص قريب ليعرف كيف يساعدك.",
+  "moodMedicineNudgeFindSupport": "العثور على من أتحدث معه",
+  "moodMedicineCredit": "الطب الشخصي: مفهوم طوّرته الدكتورة باتريشيا ديغان.",
+  "moodMedicineBetterDaysTitle": "ما يرافق عادةً أيامك الأفضل",
+  "moodMedicineBetterDaysInsight": "في الأيام التي سجّلت فيها {activity}، كان مزاجك أعلى في المتوسط.",
+  "@moodMedicineBetterDaysInsight": {
+    "placeholders": {
+      "activity": {"type": "String"}
+    }
+  },
+  "moodMedicineBetterDaysCaveat": "يعتمد هذا على تسجيلاتك فقط. لا يعني أن شيئًا يسبب آخر، وهناك أمور أخرى تؤثر أيضًا، وهو ليس نصيحة طبية.",
+  "moodMedicineBetterDaysMoreEntries": "كلما أضفت تسجيلات، سيظهر هنا ما يرافق عادةً أيامك الأفضل.",
+  "moodMedicineBetterDaysNoPattern": "لا يوجد نمط واضح الآن، ولا بأس بذلك. ما يفيدك قد يتغير من يوم إلى آخر.",
+  "moodMedicineIdeasTitle": "أفكار لك",
+  "moodMedicineIdeasFromPlan": "من خطتك",
+  "moodMedicineIdeasActivity": "شيء للتجربة، إن رغبت",
+  "moodMedicineIdeasMoreTools": "المزيد من أدوات العافية",
+  "moodMedicineResearchMusic": "تشير أبحاث إلى أن الاستماع المنتظم قد يساعد. في إحدى الدراسات، انخفض مستوى الاكتئاب لدى كبار سن استمعوا إلى موسيقى اختاروها نحو 30 دقيقة أسبوعيًا لمدة ثمانية أسابيع.",
+  "moodMedicineResearchNature": "تشير أبحاث إلى ارتباط بين قضاء نحو 120 دقيقة أسبوعيًا في الطبيعة وصحة نفسية أفضل.",
+  "moodMedicineResearchLimits": "هذه المعلومات من مراجعة غير شاملة وليست نصيحة رسمية، وكثير من هذه الأبحاث ليس صارمًا علميًا. هذه ليست وصفة ولا وعدًا.",
+  "moodMedicineResearchSource": "Mad in America: مراجعة أبحاث (2021)",
   "moodMedicineWithActivity": "أيام مع النشاط",
   "moodMedicineWithoutActivity": "أيام بدون النشاط",
   "moodMedicineAssociationNotCausation": "الارتباط لا يعني السببية.",
@@ -903,14 +924,6 @@
     "placeholders": {
       "range": {"type": "String"},
       "summary": {"type": "String"}
-    }
-  },
-  "@moodMedicineAssociationSummary": {
-    "description": "Association comparison between daily mood averages.",
-    "placeholders": {
-      "activity": {"type": "String"},
-      "withMood": {"type": "String"},
-      "withoutMood": {"type": "String"}
     }
   },
   "breathingTitle": "تذكّر أن تتنفّس",

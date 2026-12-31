@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mazilon/features/mood_medicine/data/mood_medicine_store.dart';
 import 'package:mazilon/features/notifications/data/notification_models.dart';
 import 'package:mazilon/features/notifications/data/notification_repository.dart';
 import 'package:mazilon/features/user_settings/data/deleted_account_repository.dart';
@@ -29,6 +30,7 @@ void main() {
       'userSelectionPersonalPlan-1': ['entry'],
       'thankYous': ['guest entry'],
       'mood_medicine.snapshot.v1': 'journal',
+      MoodMedicineStore.cardDaysKey: '{"recentLow":"2026-12-09"}',
       'remember_to_breathe.snapshot.v1': 'session',
       'friendsSavedPhoneNumbers': ['number'],
       'accountDeletion.inFlight': 'receipt',

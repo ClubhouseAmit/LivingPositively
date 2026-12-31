@@ -316,6 +316,11 @@ Widget buildMoodMedicineEducation(
               l10n.moodMedicineEducationDisclaimer,
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.moodMedicineCredit,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
         ),
       ),
